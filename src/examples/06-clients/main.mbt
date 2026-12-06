@@ -45,7 +45,7 @@ async fn main {
   let base = "http://127.0.0.1:\{port}"
   // The server's own log lines would interleave with the client's, so the tour
   // keeps only what the clients see.
-  @zero.set_log_writer(_ => ())
+  @moonlog_global.set_writer(_ => ())
   let config = @config.Config::new(
     port~,
     logger=@config.Logger::new(access=false),

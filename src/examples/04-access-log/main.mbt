@@ -7,8 +7,8 @@ async fn main {
   let lines : Array[String] = []
   // The process logger hides anything below `Severe` until told otherwise, which
   // is why a freshly started service looks silent.
-  @zero.set_log_level(Info)
-  @zero.set_log_writer(line => lines.push(line))
+  @moonlog_global.set_level(@moonlog.info)
+  @moonlog_global.set_writer(line => lines.push(line))
   let app = @moonapi.App::new()
   app.get("/ping", _ctx => @moonapi.text(200, "pong"))
   let asgi = @zero.Server::new(@zero.ServiceConf::new(name="greet"), app)

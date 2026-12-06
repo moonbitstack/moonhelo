@@ -38,22 +38,23 @@ description = "The end-to-end greet slice of the MoonBit backend stack: one .api
 source = "src"
 
 import {
-  "moonbitstack/moonasgi@0.11.4",
-  "moonbitstack/moonapi@0.18.4",
+  "moonbitstack/moonasgi@0.12.0",
+  "moonbitstack/moonapi@0.19.0",
   "moonbitstack/moonctl@0.13.3",
   "moonbitstack/moonorm@0.12.2",
   "moonbitstack/moondb@0.3.3",
   "moonbitstack/moonsqlite@0.4.3",
   "moonbitstack/mooncat@0.21.3",
-  "moonbitstack/moonzero@0.15.2",
+  "moonbitstack/moonzero@0.16.0",
   "moonbitstack/moonrpc@0.22.4",
-  "moonbitstack/moongql@0.11.2",
+  "moonbitstack/moongql@0.11.3",
   "moonbitstack/moonhttp@0.16.2",
   "moonbitstack/moonjson@0.5.2",
-  "moonbitstack/moonmuse@0.2.2",
+  "moonbitstack/moonmuse@0.3.0",
   "moonbitstack/moonfetch@0.2.2",
-  "moonbitstack/moonmcp@0.2.3",
+  "moonbitstack/moonmcp@0.2.4",
   "moonbitstack/moonstate@0.2.3",
+  "moonbitstack/moonlog@0.4.0",
   "moonbitlang/async@0.22.11",
 }
 
@@ -69,5 +70,5 @@ rule(
 
 rule(
   name: "routes",
-  command: "moonx moonbitstack/moonapi/cmd/routes@0.18.4 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonapi/cmd/routes@0.19.0 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )

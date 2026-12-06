@@ -10,8 +10,8 @@
 /// is a gate, not a filter applied after the fact.
 async test "one line per call, and the level gates the write" {
   let lines : Array[String] = []
-  @zero.set_log_level(Info)
-  @zero.set_log_writer(line => lines.push(line))
+  @moonlog_global.set_level(@moonlog.info)
+  @moonlog_global.set_writer(line => lines.push(line))
   let app = @moonapi.App::new()
   app.get("/ping", _ctx => @moonapi.text(200, "pong"))
   let asgi = @zero.Server::new(@zero.ServiceConf::new(name="greet"), app)
@@ -24,8 +24,8 @@ async test "one line per call, and the level gates the write" {
   assert_eq(lines[0].contains("GET /ping"), true)
   assert_eq(lines[1].contains("GET /nope"), true)
   lines.clear()
-  @zero.set_log_level(Severe)
+  @moonlog_global.set_level(@moonlog.fatal)
   ignore(client.get("/ping"))
   assert_eq(lines.length(), 0)
-  @zero.set_log_level(Info)
+  @moonlog_global.set_level(@moonlog.info)
 }
