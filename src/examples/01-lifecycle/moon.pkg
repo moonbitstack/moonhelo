@@ -9,6 +9,5 @@ import {
   "moonbitstack/moonrpc",
   "moonbitstack/moonstate",
   "moonbitstack/moonasgi/testing",
-  "moonbitlang/async",
   "moonbitlang/core/json",
 }

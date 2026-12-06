@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonhelo/genmodel"
+
+import {
+  "moonbitstack/moondb",
+  "moonbitstack/moonorm/schema",
+  "moonbitstack/moonorm/session",
+}
+
+// Values
+pub fn user_down(@session.Session) -> @moondb.ExecResult raise @moondb.DbError
+
+pub fn user_up(@session.Session) -> @moondb.ExecResult raise @moondb.DbError
+
+// Errors
+
+// Types and methods
+pub(all) struct User {
+  id : Int32
+  name : String
+}
+pub fn User::model() -> @schema.Model[Self]
+
+// Type aliases
+
+// Traits

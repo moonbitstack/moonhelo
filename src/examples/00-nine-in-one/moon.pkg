@@ -17,6 +17,5 @@ import {
   "moonbitstack/moonmuse",
   "moonbitstack/moonmuse/prompt",
   "moonbitstack/moonmuse/fake",
-  "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
 }

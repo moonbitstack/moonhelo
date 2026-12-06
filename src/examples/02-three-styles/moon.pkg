@@ -12,6 +12,9 @@ dev_build(rule: "routes", input: "routes.mbt", output: "routes.g.mbt")
 import {
   "moonbitstack/moonasgi",
   "moonbitstack/moonapi",
-  "moonbitlang/async",
   "moonbitlang/core/encoding/utf8",
 }
+
+import {
+  "moonbitlang/async",
+} for "wbtest"
