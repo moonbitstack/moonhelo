@@ -15,6 +15,7 @@
   --accent-ink: #fbfaf6;
   --second: #a05a3c;
   --wash: color-mix(in srgb, var(--accent) 7%, transparent);
+  --sheet-shadow: 0 1px 0 rgba(23,22,15,.04), 0 14px 36px -24px rgba(23,22,15,.22);
   /* the two glyphs a styled control needs, as tokens so the theme can swap ink */
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236c685c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2.4 7.3 5.6 10.4 11.6 4' fill='none' stroke='%23fbfaf6' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -69,6 +70,7 @@ html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--top) + 16px);
+  scrollbar-gutter: stable;
 }
 
 html, button, input, textarea, select { font-variant-ligatures: no-contextual; }
@@ -1613,3 +1615,6 @@ label.inline {
   border-color: transparent;
   color: var(--accent);
 }
+
+.topbar { backdrop-filter: blur(10px) saturate(1.1); background: color-mix(in srgb, var(--paper) 88%, transparent); }
+.sheet { box-shadow: var(--sheet-shadow, none); }
