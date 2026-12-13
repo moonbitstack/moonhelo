@@ -40,7 +40,7 @@ source = "src"
 import {
   "moonbitstack/moonasgi@0.13.1",
   "moonbitstack/moonapi@0.20.1",
-  "moonbitstack/moonctl@0.14.2",
+  "moonbitstack/moonctl@0.14.3",
   "moonbitstack/moonorm@0.12.3",
   "moonbitstack/moondb@0.4.0",
   "moonbitstack/moonsqlite@0.4.3",
