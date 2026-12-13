@@ -65,6 +65,12 @@ jobs:
       - name: moon test (REST over a socket, SQLite persistence, GraphQL, gRPC reflection)
         run: moon test --target native
 
+      - name: formal proof (moon prove)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y z3
+          moon prove src/laws
+
       - name: examples run
         if: runner.os == 'Linux'
         run: |
