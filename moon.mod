@@ -38,37 +38,37 @@ description = "The end-to-end greet slice of the MoonBit backend stack: one .api
 source = "src"
 
 import {
-  "moonbitstack/moonasgi@0.12.0",
-  "moonbitstack/moonapi@0.19.0",
-  "moonbitstack/moonctl@0.13.3",
-  "moonbitstack/moonorm@0.12.2",
-  "moonbitstack/moondb@0.3.3",
+  "moonbitstack/moonasgi@0.13.1",
+  "moonbitstack/moonapi@0.20.1",
+  "moonbitstack/moonctl@0.14.2",
+  "moonbitstack/moonorm@0.12.3",
+  "moonbitstack/moondb@0.4.0",
   "moonbitstack/moonsqlite@0.4.3",
-  "moonbitstack/mooncat@0.21.3",
-  "moonbitstack/moonzero@0.16.0",
-  "moonbitstack/moonrpc@0.22.4",
-  "moonbitstack/moongql@0.11.3",
-  "moonbitstack/moonhttp@0.16.2",
-  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/mooncat@0.21.5",
+  "moonbitstack/moonzero@0.16.2",
+  "moonbitstack/moonrpc@0.22.6",
+  "moonbitstack/moongql@0.12.1",
+  "moonbitstack/moonhttp@0.16.3",
+  "moonbitstack/moonjson@0.5.3",
   "moonbitstack/moonmuse@0.3.0",
-  "moonbitstack/moonfetch@0.2.2",
-  "moonbitstack/moonmcp@0.2.4",
+  "moonbitstack/moonfetch@0.3.0",
+  "moonbitstack/moonmcp@0.2.5",
   "moonbitstack/moonstate@0.2.3",
-  "moonbitstack/moonlog@0.4.0",
+  "moonbitstack/moonlog@0.5.1",
   "moonbitlang/async@0.22.11",
 }
 
 rule(
   name: "orm",
-  command: "moonx moonbitstack/moonorm/cmd/orm@0.12.2 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonorm/cmd/orm@0.12.3 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
 
 rule(
   name: "sql",
-  command: "moonx moonbitstack/moonorm/cmd/sql@0.12.2 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonorm/cmd/sql@0.12.3 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
 
 rule(
   name: "routes",
-  command: "moonx moonbitstack/moonapi/cmd/routes@0.19.0 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonapi/cmd/routes@0.20.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
