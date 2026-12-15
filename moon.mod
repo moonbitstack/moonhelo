@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhelo"
 
-version = "0.6.4"
+version = "0.6.5"
 
 readme = "README.md"
 
@@ -39,21 +39,21 @@ source = "src"
 
 import {
   "moonbitstack/moonasgi@0.13.4",
-  "moonbitstack/moonapi@0.20.5",
-  "moonbitstack/moonctl@0.14.8",
+  "moonbitstack/moonapi@0.20.7",
+  "moonbitstack/moonctl@0.14.9",
   "moonbitstack/moonorm@0.12.6",
-  "moonbitstack/moondb@0.4.3",
+  "moonbitstack/moondb@0.4.4",
   "moonbitstack/moonsqlite@0.4.5",
-  "moonbitstack/mooncat@0.21.8",
-  "moonbitstack/moonzero@0.16.6",
-  "moonbitstack/moonrpc@0.22.10",
-  "moonbitstack/moongql@0.12.5",
+  "moonbitstack/mooncat@0.21.10",
+  "moonbitstack/moonzero@0.16.7",
+  "moonbitstack/moonrpc@0.22.11",
+  "moonbitstack/moongql@0.12.6",
   "moonbitstack/moonhttp@0.16.3",
   "moonbitstack/moonjson@0.5.3",
-  "moonbitstack/moonmuse@0.3.0",
+  "moonbitstack/moonmuse@0.3.3",
   "moonbitstack/moonfetch@0.3.0",
-  "moonbitstack/moonmcp@0.2.8",
-  "moonbitstack/moonstate@0.2.3",
+  "moonbitstack/moonmcp@0.2.9",
+  "moonbitstack/moonstate@0.2.7",
   "moonbitstack/moonlog@0.5.1",
   "moonbitlang/async@0.22.11",
 }
@@ -70,5 +70,5 @@ rule(
 
 rule(
   name: "routes",
-  command: "moonx moonbitstack/moonapi/cmd/routes@0.20.5 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonapi/cmd/routes@0.20.7 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
