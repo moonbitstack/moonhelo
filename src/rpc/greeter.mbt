@@ -1,19 +1,19 @@
 ///|
 /// The `HelloRequest { string name = 1 }` wire bytes for `name`.
 pub fn hello_request(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @wire.Writer::new()
   w.string_(1, name)
   w.to_bytes()
 }
 
 ///|
 /// Read `name` (field 1) out of a `HelloRequest`.
-pub fn parse_hello_request(body : Bytes) -> String raise @moonrpc.PbError {
-  let r = @moonrpc.PbReader::new(body)
+pub fn parse_hello_request(body : Bytes) -> String raise @wire.Refused {
+  let r = @wire.Reader::new(body)
   let mut name = ""
   while !r.eof() {
     match r.read_tag() {
-      (1, LengthDelim) => name = r.read_string()
+      (1, LengthDelimited) => name = r.read_string()
       (_, w) => r.skip(w)
     }
   }
@@ -23,19 +23,19 @@ pub fn parse_hello_request(body : Bytes) -> String raise @moonrpc.PbError {
 ///|
 /// The `HelloReply { string message = 1 }` wire bytes for `message`.
 pub fn hello_reply(message : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @wire.Writer::new()
   w.string_(1, message)
   w.to_bytes()
 }
 
 ///|
 /// Read `message` (field 1) out of a `HelloReply`.
-pub fn parse_hello_reply(body : Bytes) -> String raise @moonrpc.PbError {
-  let r = @moonrpc.PbReader::new(body)
+pub fn parse_hello_reply(body : Bytes) -> String raise @wire.Refused {
+  let r = @wire.Reader::new(body)
   let mut message = ""
   while !r.eof() {
     match r.read_tag() {
-      (1, LengthDelim) => message = r.read_string()
+      (1, LengthDelimited) => message = r.read_string()
       (_, w) => r.skip(w)
     }
   }
@@ -51,21 +51,59 @@ fn say_hello(request : Bytes) -> Bytes {
 }
 
 ///|
+fn string_field(name : String, number : Int32) -> @desc.FieldDescriptorProto {
+  {
+    name,
+    number,
+    label: 1,
+    type_code: 9,
+    type_name: None,
+    json_name: Some(@desc.to_json_name(name)),
+    default_value: None,
+    oneof_index: None,
+    proto3_optional: false,
+    packed_off: false,
+    extendee: None,
+    features: @desc.features_auto,
+    options: [],
+  }
+}
+
+///|
+fn simple_message(
+  name : String,
+  fields : Array[@desc.FieldDescriptorProto],
+) -> @desc.DescriptorProto {
+  {
+    name,
+    field: fields,
+    nested_type: [],
+    enum_type: [],
+    extension: [],
+    oneof_decl: [],
+    reserved_range: [],
+    reserved_name: [],
+    extension_range: [],
+    map_entry: false,
+    features: @desc.features_auto,
+    options: [],
+  }
+}
+
+///|
 /// The `greet.proto` descriptor, registered with reflection so a client can
 /// discover greet.Greeter and its messages over the wire.
-fn greet_descriptor() -> @moonrpc.FileDescriptor {
-  @moonrpc.FileDescriptor::new(
-    "greet.proto",
-    "greet",
-    messages=[
-      @moonrpc.MessageDescriptor::new("HelloRequest", [
-        @moonrpc.FieldDescriptor::new("name", 1, TypeString),
-      ]),
-      @moonrpc.MessageDescriptor::new("HelloReply", [
-        @moonrpc.FieldDescriptor::new("message", 1, TypeString),
-      ]),
+fn greet_descriptor() -> @reflect.FileDescriptor {
+  let proto : @desc.FileDescriptorProto = {
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [
+      simple_message("HelloRequest", [string_field("name", 1)]),
+      simple_message("HelloReply", [string_field("message", 1)]),
     ],
-    services=[
+    enum_type: [],
+    service: [
       {
         name: "Greeter",
         methods: [
@@ -79,7 +117,16 @@ fn greet_descriptor() -> @moonrpc.FileDescriptor {
         ],
       },
     ],
-  )
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  }
+  @desc.build_file(proto) catch {
+    e => abort("invalid greet.proto descriptor: \{e}")
+  }
 }
 
 ///|

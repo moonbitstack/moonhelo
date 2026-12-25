@@ -5,10 +5,14 @@
 supported_targets = "native"
 
 import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/wire",
   "moonbitstack/moonrpc",
   "moonbitstack/moonrpc/net",
 }
 
 import {
   "moonbitlang/async",
+  "moonbitstack/moonproto/desc",
 } for "test"

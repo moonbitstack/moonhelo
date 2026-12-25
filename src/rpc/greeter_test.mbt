@@ -31,8 +31,8 @@ async test "greet rpc: reflection lists+describes and SayHello answers over h2c"
       FileDescriptors(p) => p
       _ => abort("reflection FileContainingSymbol did not return descriptors")
     }
-    let described = @moonrpc.FileDescriptor::decode(protos[0])
-    assert_eq(described.services[0].name, "Greeter")
+    let described = @desc.decode_file_proto(protos[0][:])
+    assert_eq(described.service[0].name, "Greeter")
 
     // unary SayHello over the wire.
     let reply = ch.unary("/greet.Greeter/SayHello", @rpc.hello_request("Ada"))

@@ -11,7 +11,7 @@ test "hello messages round-trip" {
   assert_eq(parse_hello_request(b""), "")
 
   // Field 2 is not HelloRequest's, and it does not disturb field 1.
-  let w = @moonrpc.PbWriter::new()
+  let w = @wire.Writer::new()
   w.int32(2, 7)
   w.string_(1, "Ada")
   assert_eq(parse_hello_request(w.to_bytes()), "Ada")
