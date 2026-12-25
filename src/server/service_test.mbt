@@ -28,6 +28,26 @@ fn temp_db(name : String) -> String {
 }
 
 ///|
+async fn probe_ping(url : String) -> Bool {
+  let (resp, _body) = @http.get(url) catch { _ => return false }
+  resp.code == 200
+}
+
+///|
+/// Poll `/ping` until `serve_greet` finishes its SQLite migration and ASGI lifespan
+/// startup and binds `port`, avoiding fixed-sleep races on loaded CI runners.
+async fn wait_ready(port : Int32) -> Unit {
+  let url = "http://127.0.0.1:" + port.to_string() + "/ping"
+  for attempt = 0; attempt < 100; attempt = attempt + 1 {
+    if probe_ping(url) {
+      return
+    }
+    @async.sleep(50)
+  }
+  abort("greet server did not bind port " + port.to_string() + " within 5s")
+}
+
+///|
 /// The greet acceptance: mooncat serves the assembled moonzero/moonapi app on a
 /// real socket, a real async HTTP client walks the whole chain, and every hop is
 /// asserted. `/ping` answers pong (through the request-id middleware), `/users`
@@ -42,7 +62,7 @@ async test "greet e2e: assembled server answers over the wire and persists to SQ
     setup.exec_script("DROP TABLE IF EXISTS user;")
     setup.close()
     let task = g.spawn(() => @server.serve_greet(port=18096, db_path~))
-    @async.sleep(300)
+    wait_ready(18096)
 
     // GET /ping -> 200 "pong", with the request-id middleware header.
     let (ping, pbody) = @http.get("http://127.0.0.1:18096/ping")
@@ -122,7 +142,7 @@ async test "greet e2e: an unusable request is refused with its own status" {
     setup.exec_script("DROP TABLE IF EXISTS user;")
     setup.close()
     let task = g.spawn(() => @server.serve_greet(port=18097, db_path~))
-    @async.sleep(300)
+    wait_ready(18097)
 
     // A JSON object without `name` -> 422, and the detail names the field.
     let (empty, ebody) = @http.post("http://127.0.0.1:18097/users", "{}")
@@ -177,7 +197,7 @@ async test "greet e2e: the document describes the routes and not its readers" {
     setup.exec_script("DROP TABLE IF EXISTS user;")
     setup.close()
     let task = g.spawn(() => @server.serve_greet(port=18098, db_path~))
-    @async.sleep(300)
+    wait_ready(18098)
 
     let (doc, body) = @http.get("http://127.0.0.1:18098/openapi.json")
     assert_eq(doc.code, 200)
@@ -211,7 +231,7 @@ async test "greet e2e: graphql demands its content type and reports its errors" 
     setup.exec_script("DROP TABLE IF EXISTS user;")
     setup.close()
     let task = g.spawn(() => @server.serve_greet(port=18099, db_path~))
-    @async.sleep(300)
+    wait_ready(18099)
 
     // No content-type -> 415, per GraphQL-over-HTTP.
     let (refused, _rb) = @http.post(
