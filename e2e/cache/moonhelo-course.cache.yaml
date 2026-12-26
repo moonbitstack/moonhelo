@@ -1,0 +1,43 @@
+midsceneVersion: 1.17.7
+cacheId: moonhelo-course
+caches:
+  - type: plan
+    prompt: Click the "Start with chapter 01" link
+    yamlWorkflow: |
+      tasks:
+        - name: Click the "Start with chapter 01" link
+          flow:
+            - aiTap: ''
+              locate: the "Start with chapter 01 →" link
+  - type: plan
+    prompt: Click the "Rows and sessions" link
+    yamlWorkflow: |
+      tasks:
+        - name: Click the "Rows and sessions" link
+          flow:
+            - aiTap: ''
+              locate: the "Rows and sessions" link in the left sidebar navigation
+            - aiTap: ''
+              locate: the "Rows and sessions" link (item 03) in the left sidebar
+            - aiTap: ''
+              locate: the "Rows and sessions" link (item 03) in the left sidebar
+  - type: locate
+    prompt: the "Start with chapter 01 →" link
+    cache:
+      xpaths:
+        - /html/body/main[1]/section[1]/div[2]/div[1]/div[1]/p[3]/a[normalize-space()="Start with chapter 01从第 1 章开始"]
+  - type: locate
+    prompt: the "Rows and sessions" link in the left sidebar navigation
+    cache:
+      xpaths:
+        - /html/body/div[1]/aside[1]/nav[1]/div[3]/ul[1]/li[3]/a[1]/span[normalize-space()="A second surface"]
+  - type: locate
+    prompt: the "Rows and sessions" link (item 03) in the left sidebar
+    cache:
+      xpaths:
+        - /html/body/div[1]/aside[1]/nav[1]/div[3]/ul[1]/li[3]/a[1]/span[2]
+  - type: locate
+    prompt: the "Rows and sessions" link (item 03) in the left sidebar
+    cache:
+      xpaths:
+        - /html/body/div[1]/aside[1]/nav[1]/div[3]/ul[1]/li[2]/a[1]/span[2]

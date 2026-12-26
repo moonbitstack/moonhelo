@@ -585,8 +585,7 @@ def crumb(page: dict) -> str:
 
 
 def render_chapter(site: dict, page: dict) -> str:
-    body = f"""<!DOCTYPE html>
-{head(site, page)}
+    body = f"""{head(site, page)}
 <div class="shell">
 {sidebar(site, page, "")}
   <main id="content" class="main">
@@ -712,8 +711,7 @@ def render_cover(site: dict, page: dict) -> str:
         if r["style"]
     )
 
-    body = f"""<!DOCTYPE html>
-{head(site, {**page, "is_cover": True})}
+    body = f"""{head(site, {**page, "is_cover": True})}
 <main id="content" class="cover">
   <section class="sheet sheet--first">
     <div class="sheet__gutter"><span class="sheet__num">00</span>{bi(page["gutter"][0])}</div>
