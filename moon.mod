@@ -1,6 +1,6 @@
 name = "moonbitstack/moonhelo"
 
-version = "0.6.6"
+version = "0.6.7"
 
 readme = "README.md"
 
@@ -37,38 +37,38 @@ description = "The end-to-end greet slice of the MoonBit backend stack: one .api
 source = "src"
 
 import {
-  "moonbitstack/moonasgi@0.15.2",
-  "moonbitstack/moonapi@0.24.1",
-  "moonbitstack/moonctl@0.16.1",
-  "moonbitstack/moonorm@0.15.1",
-  "moonbitstack/moondb@0.5.2",
-  "moonbitstack/moonsqlite@0.5.2",
-  "moonbitstack/mooncat@0.24.3",
-  "moonbitstack/moonzero@0.18.2",
-  "moonbitstack/moonrpc@0.25.2",
-  "moonbitstack/moonproto@0.4.3",
-  "moonbitstack/moongql@0.14.1",
-  "moonbitstack/moonhttp@0.18.1",
-  "moonbitstack/moonjson@0.6.1",
-  "moonbitstack/moonmuse@0.4.1",
-  "moonbitstack/moonfetch@0.4.1",
-  "moonbitstack/moonmcp@0.3.3",
-  "moonbitstack/moonstate@0.3.1",
-  "moonbitstack/moonlog@0.6.1",
+  "moonbitstack/moonasgi@0.15.4",
+  "moonbitstack/moonapi@0.25.1",
+  "moonbitstack/moonctl@0.17.1",
+  "moonbitstack/moonorm@0.16.1",
+  "moonbitstack/moondb@0.5.3",
+  "moonbitstack/moonsqlite@0.5.3",
+  "moonbitstack/mooncat@0.24.4",
+  "moonbitstack/moonzero@0.19.1",
+  "moonbitstack/moonrpc@0.26.1",
+  "moonbitstack/moonproto@0.4.4",
+  "moonbitstack/moongql@0.15.1",
+  "moonbitstack/moonhttp@0.19.1",
+  "moonbitstack/moonjson@0.7.0",
+  "moonbitstack/moonmuse@0.4.2",
+  "moonbitstack/moonfetch@0.5.0",
+  "moonbitstack/moonmcp@0.3.4",
+  "moonbitstack/moonstate@0.3.2",
+  "moonbitstack/moonlog@0.7.1",
   "moonbitlang/async@0.22.11",
 }
 
 rule(
   name: "orm",
-  command: "moonx moonbitstack/moonorm/cmd/orm@0.15.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonorm/cmd/orm@0.16.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
 
 rule(
   name: "sql",
-  command: "moonx moonbitstack/moonorm/cmd/sql@0.15.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonorm/cmd/sql@0.16.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
 
 rule(
   name: "routes",
-  command: "moonx moonbitstack/moonapi/cmd/routes@0.24.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+  command: "moonx moonbitstack/moonapi/cmd/routes@0.25.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
