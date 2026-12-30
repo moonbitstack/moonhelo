@@ -50,7 +50,7 @@ test "json bodies keep their shape" {
   let refused = error_json(422, "field required: name")
   assert_eq(refused.status, 422)
   let detail = match
-    @moonjson.loads(@utf8.decode_lossy(refused.body), @moonjson.strict) {
+    @moonjson.loads(@utf8.decode_lossy(refused.body), flavor=@moonjson.strict) {
     Object(m) =>
       match m.get("detail") {
         Some(String(s)) => s

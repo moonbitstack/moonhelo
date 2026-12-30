@@ -209,7 +209,7 @@
               "style": "function",
               "file": "src/examples/05-production/wallets.mbt",
               "lang": "moonbit",
-              "code": "pub fn transfer_funds(\n  sess : @moonorm.Session,\n  from : Int64,\n  to : Int64,\n  cents : Int64,\n) -> Unit raise @moondb.DbError {\n  sess.transaction(() => {\n    sess.execute(\"UPDATE wallet SET cents = cents - ? WHERE id = ?\", [\n      @moondb.Int64(cents),\n      @moondb.Int64(from),\n    ])\n    |> ignore\n    sess.execute(\"UPDATE wallet SET cents = cents + ? WHERE id = ?\", [\n      @moondb.Int64(cents),\n      @moondb.Int64(to),\n    ])\n    |> ignore\n  })\n}"
+              "code": "pub fn transfer_funds(\n  sess : @moonorm.Session,\n  from : Int64,\n  to : Int64,\n  cents : Int64,\n) -> Unit raise @moondb.DbError {\n  sess.transaction(() => {\n    sess.execute(\"UPDATE wallet SET cents = cents - ? WHERE id = ?\", [\n      @moondb.Value::Int64(cents),\n      @moondb.Value::Int64(from),\n    ])\n    |> ignore\n    sess.execute(\"UPDATE wallet SET cents = cents + ? WHERE id = ?\", [\n      @moondb.Value::Int64(cents),\n      @moondb.Value::Int64(to),\n    ])\n    |> ignore\n  })\n}"
             }
           ]
         },
@@ -525,6 +525,58 @@
               "en": "Read a metric through `request_count` without parsing the exposition.",
               "zh": "用 `request_count` 读指标，而不去解析 exposition。"
             }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-native",
+      "patterns": ["P01", "P05", "P09"],
+      "title": {
+        "en": "Beyond one process",
+        "zh": "超出单进程"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Once the service runs behind more than one replica, five small packages complete the microservice surface without changing a single handler signature.",
+            "zh": "服务跑起多个副本后，五个小包在不改动处理器签名的前提下补齐微服务治理面。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Role", "zh": "职责" },
+            { "en": "Boundary", "zh": "边界" }
+          ],
+          "rows": [
+            [
+              { "en": "`moontask`", "zh": "`moontask`" },
+              { "en": "Scheduled jobs and DAG orchestration with retries", "zh": "定时任务与带重试的 DAG 编排" },
+              { "en": "Runs off the request path", "zh": "脱离请求链路执行" }
+            ],
+            [
+              { "en": "`moonsd`", "zh": "`moonsd`" },
+              { "en": "Service discovery and endpoint health lists", "zh": "服务发现与实例健康表" },
+              { "en": "Supplies upstream addresses to clients", "zh": "向客户端提供上游地址" }
+            ],
+            [
+              { "en": "`moonward`", "zh": "`moonward`" },
+              { "en": "Circuit breaker, timeout budget, and rate limiting", "zh": "熔断器、超时预算与限流" },
+              { "en": "Wraps any async call as middleware", "zh": "以中间件包裹任意异步调用" }
+            ],
+            [
+              { "en": "`moontel` / `moonlens`", "zh": "`moontel` / `moonlens`" },
+              { "en": "Distributed spans, structured logs, and trace correlation", "zh": "分布式 Span、结构化日志与链路关联" },
+              { "en": "Correlates requests and agent steps", "zh": "串联请求与智能体步骤" }
+            ],
+            [
+              { "en": "`@moonknob`", "zh": "`@moonknob`" },
+              { "en": "Three-layer configuration precedence (defaults → file → env)", "zh": "三层配置优先级（默认 → 文件 → 环境变量）" },
+              { "en": "Shared conflict rule across all libraries", "zh": "全栈共用的覆盖与冲突裁定规则" }
+            ]
           ]
         }
       ]

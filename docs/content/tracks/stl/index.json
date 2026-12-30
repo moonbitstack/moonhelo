@@ -1,0 +1,68 @@
+{
+  "id": "stl",
+  "num": "T4",
+  "mode": "step",
+  "title": {
+    "en": "Data structures & graphs track",
+    "zh": "数据结构与图算法轨"
+  },
+  "lead": {
+    "en": "Hands-on engineering track for generational handle arenas, e-graph equality saturation, balanced trees, probabilistic sketches, transducers, and semiring graph algorithms.",
+    "zh": "工程实战学习轨：覆盖世代句柄池、E-Graph 等式饱和、平衡树、概率草图、零分配 Transducer 与半环图算法。"
+  },
+  "foot": {
+    "en": "Track 4 · Data Structures & Graphs",
+    "zh": "第四轨 · 数据结构与图算法"
+  },
+  "sections": [
+    {
+      "id": "handles",
+      "patterns": ["P08", "P09"],
+      "title": {
+        "en": "Generational handles over raw pointers",
+        "zh": "用世代句柄替代裸指针环"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moonstl` avoids cyclic GC pointer graphs by storing nodes in dense arrays addressed by `(index, generation)` handles.",
+            "zh": "`moonstl` 将节点存入紧凑数组并以（下标，世代号）句柄寻址，消除循环引用与悬空别名。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "preview/handle.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// Illustrative Phase A handle-arena snippet\nstruct Handle {\n  index : Int\n  gen : Int\n}\n\nfn matches_slot(h : Handle, slot_gen : Int) -> Bool {\n  h.gen == slot_gen\n}"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Key primitives", "zh": "核心原语" },
+            { "en": "Why it matters", "zh": "工程价值" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonstl`", "zh": "`moonstl`" },
+              { "en": "`Arena`, `DenseSlotMap`, `egraph`, `iter`, `Transducer`", "zh": "`Arena`、`DenseSlotMap`、`egraph`、`iter`、`Transducer`" },
+              { "en": "Cache-friendly storage and zero-allocation pipelines", "zh": "缓存友好存储与零分配变换管线" }
+            ],
+            [
+              { "en": "`moongraph`", "zh": "`moongraph`" },
+              { "en": "Semiring shortest paths, max flow, SCC, MST", "zh": "半环最短路、最大流、强连通分量与最小生成树" },
+              { "en": "Unified algebraic view over weighted graphs", "zh": "加权图算法的统一代数抽象" }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

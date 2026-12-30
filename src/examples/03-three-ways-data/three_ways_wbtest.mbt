@@ -19,14 +19,15 @@ test "one row, three readers" {
   let sess = @moonorm.Session::new(db)
   sess.execute("CREATE TABLE note (id INTEGER PRIMARY KEY, text TEXT)", [])
   |> ignore
-  sess.add(@moonorm.insert("note").set("text", @moondb.Text("first"))) |> ignore
+  sess.add(@moonorm.insert("note").set("text", @moondb.Value::Text("first")))
+  |> ignore
   let by_model = sess.fetch_as(
     Note::model(),
-    Note::model().select().eq("id", @moondb.Int(1)),
+    Note::model().select().eq("id", @moondb.Value::Int(1)),
   )
   let by_hand = sess.fetch_as(
     note_by_hand,
-    note_by_hand.select().eq("id", @moondb.Int(1)),
+    note_by_hand.select().eq("id", @moondb.Value::Int(1)),
   )
   let by_sql = find_note(db, 1L)
   assert_eq(by_model.length(), 1)
@@ -46,7 +47,7 @@ test "a row that is not there" {
   |> ignore
   let by_model = sess.fetch_as(
     Note::model(),
-    Note::model().select().eq("id", @moondb.Int(99)),
+    Note::model().select().eq("id", @moondb.Value::Int(99)),
   )
   assert_eq(by_model.length(), 0)
   assert_eq(find_note(db, 99L) is None, true)

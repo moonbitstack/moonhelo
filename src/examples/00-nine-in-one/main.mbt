@@ -95,7 +95,7 @@ async fn main {
   let (sql, params) = @query.select("greets")
     .column("id")
     .column("name")
-    .eq("name", @moondb.Text(who))
+    .eq("name", @moondb.Value::Text(who))
     .build()
   ignore(params)
   println("moonorm : " + sql)

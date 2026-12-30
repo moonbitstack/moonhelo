@@ -79,8 +79,8 @@ fn seed(sess : @moonorm.Session) -> Unit raise @moondb.DbError {
   let rows = [("ada", 60000L), ("bob", 90000L), ("cy", 100L), ("dee", 250L)]
   for row in rows {
     sess.execute("INSERT INTO wallet (owner, cents) VALUES (?, ?)", [
-      @moondb.Text(row.0),
-      @moondb.Int64(row.1),
+      @moondb.Value::Text(row.0),
+      @moondb.Value::Int64(row.1),
     ])
     |> ignore
   }
@@ -105,7 +105,7 @@ fn balances(sess : @moonorm.Session) -> String {
 /// A 422 body is a list of violations; this prints the first one's type, which is
 /// the pydantic name for what the descriptor refused.
 fn errors_of(text : String) -> String {
-  let parsed = try @moonjson.loads(text, @moonjson.strict) catch {
+  let parsed = try @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => None
   } noraise {
     v => Some(v)
@@ -146,7 +146,7 @@ fn frames(text : String) -> String {
 /// where the next page starts. The body itself is a JSON document; the transcript
 /// is for reading.
 fn page_line(text : String) -> String {
-  let parsed = try @moonjson.loads(text, @moonjson.strict) catch {
+  let parsed = try @moonjson.loads(text, flavor=@moonjson.strict) catch {
     _ => return text
   } noraise {
     v => Some(v)

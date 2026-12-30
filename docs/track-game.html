@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Game engine &amp; rollback track — Hello MoonBit Stack</title>
+<meta name="description" content="Step-by-step track assembling reactive ECS, 2D/3D rendering, deterministic physics, skeletal IK, navigation meshes, behavior trees, audio mixing, and GGPO-style rollback netcode.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Regular.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Medium.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Bold.css">
+
+<link rel="stylesheet" href="assets/site.css?v=bc414a9cbd">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar">
+  <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html">
+    <img src="assets/logo.svg" alt="" width="24" height="24" style="flex:none">
+    <span class="brand__name" lang="en" data-lang="en">Hello MoonBit Stack</span><span class="brand__name" lang="zh" data-lang="zh">Hello MoonBit Stack</span>
+  </a>
+  <div class="topbar__end">
+    <div class="lang" data-lang-menu>
+      <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <span data-lang-current>en</span>
+        <svg class="lang__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang__list" role="listbox" aria-label="Language" hidden>
+        <li class="lang__opt" role="option" data-lang-option="en" aria-selected="true" tabindex="-1">en</li>
+        <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
+      </ul>
+    </div>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true"><span lang="en" data-lang="en">System</span><span lang="zh" data-lang="zh">跟随系统</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false"><span lang="en" data-lang="en">Light</span><span lang="zh" data-lang="zh">浅色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span lang="en" data-lang="en">Dark</span><span lang="zh" data-lang="zh">深色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false"><span lang="en" data-lang="en">Scheduled</span><span lang="zh" data-lang="zh">定时切换</span></button>
+        <label class="theme-tz">
+          <span><span lang="en" data-lang="en">Timezone</span><span lang="zh" data-lang="zh">时区</span></span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
+    <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="sidebar" data-sidebar><nav aria-label="Tracks"><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Six tracks</span><span lang="zh" data-lang="zh">六大轨道</span></div><ul><li><a href="ch01-service.html"><span class="n">T3</span><span lang="en" data-lang="en">Backend & microservices (ch01–ch10)</span><span lang="zh" data-lang="zh">后端与微服务（第 01–10 章）</span></a></li><li><a href="track-ui.html"><span class="n">T1</span><span lang="en" data-lang="en">Frontend &amp; UI track</span><span lang="zh" data-lang="zh">前端与界面轨</span></a></li><li><a href="track-ai.html"><span class="n">T2</span><span lang="en" data-lang="en">AI &amp; scientific track</span><span lang="zh" data-lang="zh">智能与科学计算轨</span></a></li><li><a href="track-stl.html"><span class="n">T4</span><span lang="en" data-lang="en">Data structures &amp; graphs track</span><span lang="zh" data-lang="zh">数据结构与图算法轨</span></a></li><li><a class="on" aria-current="page" href="track-game.html"><span class="n">T5</span><span lang="en" data-lang="en">Game engine &amp; rollback track</span><span lang="zh" data-lang="zh">游戏引擎与回滚联机轨</span></a></li><li><a href="track-sys.html"><span class="n">T6</span><span lang="en" data-lang="en">Systems, registers &amp; protocols track</span><span lang="zh" data-lang="zh">底层驱动、寄存器与协议轨</span></a></li></ul></div></nav></aside>
+  <main id="content" class="main">
+    <article class="doc">
+      <p class="crumb">T5 · canvas</p>
+      <h1><span class="h1__t" lang="en" data-lang="en">Game engine &amp; rollback track</span><span class="h1__t" lang="zh" data-lang="zh">游戏引擎与回滚联机轨</span></h1>
+      <p class="lead"><span lang="en" data-lang="en">Step-by-step track assembling reactive ECS, 2D/3D rendering, deterministic physics, skeletal IK, navigation meshes, behavior trees, audio mixing, and GGPO-style rollback netcode.</span><span lang="zh" data-lang="zh">渐进搭建学习轨：串联响应式 ECS、2D/3D 渲染、确定性物理、骨骼 IK、寻路避障、行为树、混音与 GGPO 式回滚联机。</span></p>
+<section id="stack"><h2><span class="n">01</span><span lang="en" data-lang="en">Deterministic simulation stack</span><span lang="zh" data-lang="zh">确定性仿真栈</span></h2><div class="pbadges"><span class="pbadge" data-pattern="P08" tabindex="0"><span class="pbadge__id">P08</span><span class="pcard" role="tooltip"><span class="pcard__head">P08 · <span lang="en" data-lang="en">Generational Handle Arena</span><span lang="zh" data-lang="zh">世代句柄池</span></span><span class="pcard__lin">Flyweight / Handle Table</span><span class="pcard__body"><span lang="en" data-lang="en">Store graph/ECS nodes in dense arrays addressed by (index, generation) handles to prevent stale aliases.</span><span lang="zh" data-lang="zh">用紧凑数组 +（下标，世代号）句柄替代裸指针环，消除悬空引用并利于缓存局部性。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Always validate generation before mutating the slot.</span><span lang="zh" data-lang="zh">写入槽位前务必校验世代号。</span></span></span></span><span class="pbadge" data-pattern="P11" tabindex="0"><span class="pbadge__id">P11</span><span class="pcard" role="tooltip"><span class="pcard__head">P11 · <span lang="en" data-lang="en">Deterministic Rollback Snapshot</span><span lang="zh" data-lang="zh">确定性回滚快照</span></span><span class="pcard__lin">Memento (GoF) + Command</span><span class="pcard__body"><span lang="en" data-lang="en">Capture fixed-step world state and replay inputs so remote peers converge to identical hashes.</span><span lang="zh" data-lang="zh">捕获定长帧世界状态并按输入重放，让远端对端收敛到完全一致的状态哈希。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Eliminate non-deterministic map iteration and wall clocks from simulation ticks.</span><span lang="zh" data-lang="zh">仿真帧内禁止引入非确定性遍历与墙钟时间。</span></span></span></span><span class="pbadge" data-pattern="P09" tabindex="0"><span class="pbadge__id">P09</span><span class="pcard" role="tooltip"><span class="pcard__head">P09 · <span lang="en" data-lang="en">Fast/Slow Path Split</span><span lang="zh" data-lang="zh">快慢路径拆分</span></span><span class="pcard__lin">Strategy / Proxy</span><span class="pcard__body"><span lang="en" data-lang="en">Keep the hot loop allocation-free and push logging, retries, and cold recovery off to the slow path.</span><span lang="zh" data-lang="zh">热路径保持零分配与确定耗时，把日志、重试与冷恢复剥离到慢路径。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Measure before optimizing so the split stays simple.</span><span lang="zh" data-lang="zh">先量化再拆分，避免无收益的复杂度。</span></span></span></span></div><div class="table-wrap scroll"><table><thead><tr><th><span lang="en" data-lang="en">Package</span><span lang="zh" data-lang="zh">包</span></th><th><span lang="en" data-lang="en">Responsibility</span><span lang="zh" data-lang="zh">职责</span></th><th><span lang="en" data-lang="en">Determinism rule</span><span lang="zh" data-lang="zh">确定性铁律</span></th></tr></thead><tbody><tr><td><span lang="en" data-lang="en"><code class="ic">moonecs</code></span><span lang="zh" data-lang="zh"><code class="ic">moonecs</code></span></td><td><span lang="en" data-lang="en">Archetype/sparse ECS with reactive queries</span><span lang="zh" data-lang="zh">响应式 ECS 与组件查询</span></td><td><span lang="en" data-lang="en">Stable entity ID order across peers</span><span lang="zh" data-lang="zh">各端实体迭代顺序严格一致</span></td></tr><tr><td><span lang="en" data-lang="en"><code class="ic">moongfx</code> / <code class="ic">moon3d</code></span><span lang="zh" data-lang="zh"><code class="ic">moongfx</code> / <code class="ic">moon3d</code></span></td><td><span lang="en" data-lang="en">Rendering pipeline, meshes, shaders</span><span lang="zh" data-lang="zh">渲染管线、网格与着色器</span></td><td><span lang="en" data-lang="en">Reads snapshot; never mutates simulation</span><span lang="zh" data-lang="zh">只读快照，禁止反向修改仿真态</span></td></tr><tr><td><span lang="en" data-lang="en"><code class="ic">moonphys</code> / <code class="ic">moonskel</code></span><span lang="zh" data-lang="zh"><code class="ic">moonphys</code> / <code class="ic">moonskel</code></span></td><td><span lang="en" data-lang="en">Fixed-step rigid physics &amp; IK</span><span lang="zh" data-lang="zh">定步长刚体物理与骨骼 IK</span></td><td><span lang="en" data-lang="en">Fixed timestep <code class="ic">dt</code>, no wall-clock delta</span><span lang="zh" data-lang="zh">固定步长 <code class="ic">dt</code>，禁用墙钟抖动</span></td></tr><tr><td><span lang="en" data-lang="en"><code class="ic">moonpath</code> / <code class="ic">moonmind</code></span><span lang="zh" data-lang="zh"><code class="ic">moonpath</code> / <code class="ic">moonmind</code></span></td><td><span lang="en" data-lang="en">Pathfinding, steering, behavior trees/GOAP</span><span lang="zh" data-lang="zh">寻路避障、行为树与 GOAP</span></td><td><span lang="en" data-lang="en">Seeded PRNG only</span><span lang="zh" data-lang="zh">仅允许带种子的伪随机数</span></td></tr><tr><td><span lang="en" data-lang="en"><code class="ic">moonaudio</code> / <code class="ic">moonroll</code></span><span lang="zh" data-lang="zh"><code class="ic">moonaudio</code> / <code class="ic">moonroll</code></span></td><td><span lang="en" data-lang="en">Spatial audio mixing &amp; rollback netcode</span><span lang="zh" data-lang="zh">空间混音与回滚联机</span></td><td><span lang="en" data-lang="en">Frame state hash matches across latency injection</span><span lang="zh" data-lang="zh">延迟注入下各端帧状态哈希一致</span></td></tr></tbody></table></div><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">preview/rollback.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit"><span class="c">// Illustrative Phase A rollback tick snippet</span>
+<span class="k">struct</span> <span class="t">TickState</span> {
+  frame : <span class="t">Int</span>
+  pos_x : <span class="t">Int</span>
+  vel_x : <span class="t">Int</span>
+}
+
+<span class="k">fn</span> step(s : <span class="t">TickState</span>, input_dx : <span class="t">Int</span>) -&gt; <span class="t">TickState</span> {
+  <span class="k">let</span> vel = s.vel_x + input_dx
+  { frame: s.frame + <span class="n">1</span>, pos_x: s.pos_x + vel, vel_x: vel }
+}</code></pre></div></div></section>
+    </article>
+<footer class="foot"><span>Apache-2.0</span><a href="https://github.com/moonbitstack/moonhelo">github.com/moonbitstack/moonhelo</a><span class="foot__end"><span lang="en" data-lang="en">Track 5 · Game Engine &amp; Rollback</span><span lang="zh" data-lang="zh">第五轨 · 游戏引擎与回滚联机</span></span></footer>
+  </main>
+<aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><ol><li><a href="#stack"><span lang="en" data-lang="en">Deterministic simulation stack</span><span lang="zh" data-lang="zh">确定性仿真栈</span></a></li></ol></aside>
+</div>
+<script src="assets/site.js?v=a249103559"></script>
+</body>
+</html>

@@ -145,7 +145,7 @@
               "style": "spec",
               "file": "src/server/service.mbt",
               "lang": "moonbit",
-              "code": "  let rows = try\n    sess.fetch_as(\n      @genmodel.User::model(),\n      @genmodel.User::model().select().eq(\"id\", @moondb.Int(id)),\n    )"
+              "code": "  let rows = try\n    sess.fetch_as(\n      @genmodel.User::model(),\n      @genmodel.User::model().select().eq(\"id\", @moondb.Value::Int(id)),\n    )"
             }
           ]
         },

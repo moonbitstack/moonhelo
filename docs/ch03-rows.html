@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Bold.css">
 
-<link rel="stylesheet" href="assets/site.css?v=153c120a2a">
+<link rel="stylesheet" href="assets/site.css?v=bc414a9cbd">
 </head>
 <body data-slug="ch03-rows">
 <a class="skip" href="#content">Skip to content</a>
@@ -40,7 +40,19 @@
         <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
       </ul>
     </div>
-    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true"><span lang="en" data-lang="en">System</span><span lang="zh" data-lang="zh">跟随系统</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false"><span lang="en" data-lang="en">Light</span><span lang="zh" data-lang="zh">浅色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span lang="en" data-lang="en">Dark</span><span lang="zh" data-lang="zh">深色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false"><span lang="en" data-lang="en">Scheduled</span><span lang="zh" data-lang="zh">定时切换</span></button>
+        <label class="theme-tz">
+          <span><span lang="en" data-lang="en">Timezone</span><span lang="zh" data-lang="zh">时区</span></span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
     <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
   </div>
 </header>
@@ -57,7 +69,9 @@
   <span class="p">@genmodel</span>.user_up(sess) |&gt; ignore
   <span class="p">@mooncat</span>.serve(assemble(sess), host~, port~)</code></pre></div></div><p><span lang="en" data-lang="en">The split earns its keep. A driver speaks one engine and knows nothing about tables; a session knows the dialect and the model, and every fallible call raises <code class="ic">@moondb.DbError</code> at the call site instead of returning a quiet zero.</span><span lang="zh" data-lang="zh">这个分工是有回报的。驱动只认一种引擎，不知道表；会话知道方言和模型，每个可能失败的调用都在调用点抛 <code class="ic">@moondb.DbError</code>，而不是悄悄返回一个零。</span></p></section>
 <section id="write"><h2><span class="n">02</span><span lang="en" data-lang="en">A bound value</span><span lang="zh" data-lang="zh">绑定，而不是拼接</span></h2><p><span lang="en" data-lang="en">The insert is one statement and one parameter array. The name never reaches the SQL text, so no input can change the shape of the statement.</span><span lang="zh" data-lang="zh">插入是一条语句加一个参数数组。name 从不进入 SQL 文本，任何输入都改不了语句的形状。</span></p><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">src/server/service.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit">  <span class="k">let</span> res = <span class="k">try</span>
-    sess.execute(<span class="s">&quot;INSERT INTO user (name) VALUES (?)&quot;</span>, [<span class="p">@moondb</span>.<span class="t">Text</span>(name)])
+    sess.execute(<span class="s">&quot;INSERT INTO user (name) VALUES (?)&quot;</span>, [
+      <span class="p">@moondb</span>.<span class="t">Value</span>::<span class="t">Text</span>(name),
+    ])
   <span class="k">catch</span> {
     e =&gt; <span class="k">return</span> error_json(<span class="n">500</span>, <span class="s">&quot;insert failed: &quot;</span> + e.to_string())
   } <span class="k">noraise</span> {
@@ -66,7 +80,7 @@
 <section id="read"><h2><span class="n">03</span><span lang="en" data-lang="en">Typed rows</span><span lang="zh" data-lang="zh">读回来的行</span></h2><p><span lang="en" data-lang="en">Reading goes back through the same model. <code class="ic">fetch_as</code> decodes every row, so the handler works with <code class="ic">User</code>, not with a bag of columns.</span><span lang="zh" data-lang="zh">读取还是走同一个模型。<code class="ic">fetch_as</code> 把每一行都解码，处理函数拿到的是 <code class="ic">User</code>，不是一包列。</span></p><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">src/server/service.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit">  <span class="k">let</span> rows = <span class="k">try</span>
     sess.fetch_as(
       <span class="p">@genmodel</span>.<span class="t">User</span>::model(),
-      <span class="p">@genmodel</span>.<span class="t">User</span>::model().select().eq(<span class="s">&quot;id&quot;</span>, <span class="p">@moondb</span>.<span class="t">Int</span>(id)),
+      <span class="p">@genmodel</span>.<span class="t">User</span>::model().select().eq(<span class="s">&quot;id&quot;</span>, <span class="p">@moondb</span>.<span class="t">Value</span>::<span class="t">Int</span>(id)),
     )</code></pre></div></div><p><span lang="en" data-lang="en">An empty array is a <code class="ic">404</code> here, not a <code class="ic">User</code> full of defaults: the absence of a row is a case the type system makes you write down.</span><span lang="zh" data-lang="zh">空数组在这里就是 <code class="ic">404</code>，而不是一个全是默认值的 <code class="ic">User</code>：行不存在这件事，类型系统逼你写出来。</span></p></section>
 <section id="three"><h2><span class="n">04</span><span lang="en" data-lang="en">Who describes the table</span><span lang="zh" data-lang="zh">表由谁来描述</span></h2><p><span lang="en" data-lang="en">Three spellings, one table. Choose by where the truth already lives: a spec you keep, a struct you have, or a statement you wrote.</span><span lang="zh" data-lang="zh">三种写法，一张表。按「真相已经在哪里」来选：你已经维护的描述、你手上就有的结构体、或你写下的那条语句。</span></p><div class="code" data-code><div class="tabs" role="tablist" aria-label="API style"><button role="tab" type="button" data-style="function" aria-selected="true"><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数</span></button><button role="tab" type="button" data-style="type" aria-selected="false"><span lang="en" data-lang="en">Types</span><span lang="zh" data-lang="zh">类型</span></button><button role="tab" type="button" data-style="annotation" aria-selected="false"><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解</span></button></div><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">src/examples/03-three-ways-data/hand_model.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit"><span class="k">pub</span> <span class="k">let</span> note_by_hand : <span class="p">@moonorm</span>.<span class="t">Model</span>[<span class="t">Note</span>] = <span class="p">@moonorm</span>.<span class="t">Model</span>::new(
   <span class="s">&quot;note&quot;</span>,
@@ -83,7 +97,10 @@
 }
 
 <span class="k">fn</span> note_to_columns(n : <span class="t">Note</span>) -&gt; <span class="t">Array</span>[(<span class="t">String</span>, <span class="p">@moondb</span>.<span class="t">Value</span>)] {
-  [(<span class="s">&quot;id&quot;</span>, <span class="p">@moondb</span>.<span class="t">Int64</span>(n.id.unwrap_or(<span class="n">0L</span>))), (<span class="s">&quot;text&quot;</span>, <span class="p">@moondb</span>.<span class="t">Text</span>(n.text))]
+  [
+    (<span class="s">&quot;id&quot;</span>, <span class="p">@moondb</span>.<span class="t">Value</span>::<span class="t">Int64</span>(n.id.unwrap_or(<span class="n">0L</span>))),
+    (<span class="s">&quot;text&quot;</span>, <span class="p">@moondb</span>.<span class="t">Value</span>::<span class="t">Text</span>(n.text)),
+  ]
 }</code></pre></div><div class="pane" data-style="type" hidden><div class="pane__bar"><span class="pane__file">src/examples/03-three-ways-data/models.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit"><span class="o">#orm.table</span>(name=<span class="s">&quot;note&quot;</span>)
 <span class="k">pub</span> <span class="k">struct</span> <span class="t">Note</span> {
   <span class="o">#orm.column</span>(primary_key=<span class="k">true</span>, autoincrement=<span class="k">true</span>)
@@ -111,6 +128,6 @@ declare <span class="k">fn</span> find_note(db : &amp;<span class="p">@moondb</s
   </main>
 <aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><ol><li><a href="#open"><span lang="en" data-lang="en">Opening</span><span lang="zh" data-lang="zh">打开</span></a></li><li><a href="#write"><span lang="en" data-lang="en">A bound value</span><span lang="zh" data-lang="zh">绑定，而不是拼接</span></a></li><li><a href="#read"><span lang="en" data-lang="en">Typed rows</span><span lang="zh" data-lang="zh">读回来的行</span></a></li><li><a href="#three"><span lang="en" data-lang="en">Who describes the table</span><span lang="zh" data-lang="zh">表由谁来描述</span></a></li><li><a href="#run"><span lang="en" data-lang="en">Run it</span><span lang="zh" data-lang="zh">跑起来</span></a></li><li><a href="#try"><span lang="en" data-lang="en">Try it</span><span lang="zh" data-lang="zh">动手改</span></a></li></ol></aside>
 </div>
-<script src="assets/site.js?v=903b6d428f"></script>
+<script src="assets/site.js?v=a249103559"></script>
 </body>
 </html>

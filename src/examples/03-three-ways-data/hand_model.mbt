@@ -24,5 +24,8 @@ fn note_from_row(r : @moondb.Row) -> Note raise @moondb.DbError {
 /// yet carries no id, and `0` stands in for it — SQLite ignores the value for an
 /// autoincrement column.
 fn note_to_columns(n : Note) -> Array[(String, @moondb.Value)] {
-  [("id", @moondb.Int64(n.id.unwrap_or(0L))), ("text", @moondb.Text(n.text))]
+  [
+    ("id", @moondb.Value::Int64(n.id.unwrap_or(0L))),
+    ("text", @moondb.Value::Text(n.text)),
+  ]
 }

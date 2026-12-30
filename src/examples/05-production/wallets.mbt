@@ -18,9 +18,9 @@ fn wallet_from_row(row : @moondb.Row) -> Wallet raise @moondb.DbError {
 ///|
 fn wallet_to_columns(w : Wallet) -> Array[(String, @moondb.Value)] {
   [
-    ("id", @moondb.Int64(w.id)),
-    ("owner", @moondb.Text(w.owner)),
-    ("cents", @moondb.Int64(w.cents)),
+    ("id", @moondb.Value::Int64(w.id)),
+    ("owner", @moondb.Value::Text(w.owner)),
+    ("cents", @moondb.Value::Int64(w.cents)),
   ]
 }
 
@@ -91,7 +91,7 @@ pub fn find(
 ) -> Wallet? raise @moondb.DbError {
   let rows = sess.fetch_as(
     wallet_model,
-    wallet_model.select().eq("id", @moondb.Int64(id)).limit(1),
+    wallet_model.select().eq("id", @moondb.Value::Int64(id)).limit(1),
   )
   if rows.length() == 0 {
     None
@@ -112,13 +112,13 @@ pub fn transfer_funds(
 ) -> Unit raise @moondb.DbError {
   sess.transaction(() => {
     sess.execute("UPDATE wallet SET cents = cents - ? WHERE id = ?", [
-      @moondb.Int64(cents),
-      @moondb.Int64(from),
+      @moondb.Value::Int64(cents),
+      @moondb.Value::Int64(from),
     ])
     |> ignore
     sess.execute("UPDATE wallet SET cents = cents + ? WHERE id = ?", [
-      @moondb.Int64(cents),
-      @moondb.Int64(to),
+      @moondb.Value::Int64(cents),
+      @moondb.Value::Int64(to),
     ])
     |> ignore
   })

@@ -59,7 +59,9 @@ def is_comment(line: str) -> bool:
 
 def blocks():
     """Every code variant on every page, with the page it came from."""
-    for path in sorted(CONTENT.glob("*.json")):
+    for path in sorted(CONTENT.rglob("*.json")):
+        if path.name in ("site.json", "cover.json", "patterns.json"):
+            continue
         page = json.loads(path.read_text(encoding="utf-8"))
         stack = list(page.get("sections", []))
         # the cover keeps its figures in JSON, no code blocks
@@ -69,7 +71,7 @@ def blocks():
                 if block.get("type") != "code":
                     continue
                 for variant in block.get("variants", []):
-                    yield path.name, block, variant
+                    yield str(path.relative_to(CONTENT)), block, variant
 
 
 def check_quote(variant: dict) -> list:

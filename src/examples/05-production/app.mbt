@@ -147,8 +147,8 @@ fn handle_create(deps : Deps, ctx : @moonapi.Context) -> @moonasgi.Response {
   }
   let inserted = try
     deps.sess.execute("INSERT INTO wallet (owner, cents) VALUES (?, ?)", [
-      @moondb.Text(owner),
-      @moondb.Int64(cents),
+      @moondb.Value::Text(owner),
+      @moondb.Value::Int64(cents),
     ])
   catch {
     _ => return error_json(500, "insert failed")

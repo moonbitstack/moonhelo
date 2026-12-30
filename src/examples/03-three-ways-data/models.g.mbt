@@ -20,3 +20,14 @@ let note_model : @moonorm.Model[Note] = @moonorm.Model::from_fields(
 pub fn Note::model() -> @moonorm.Model[Note] {
   note_model
 }
+
+///|
+pub struct NoteCols {
+  id : String
+  text : String
+}
+
+///|
+pub fn Note::cols() -> NoteCols {
+  { id: "id", text: "text" }
+}

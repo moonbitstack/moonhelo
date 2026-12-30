@@ -1,0 +1,76 @@
+{
+  "id": "game",
+  "num": "T5",
+  "mode": "canvas",
+  "title": {
+    "en": "Game engine & rollback track",
+    "zh": "游戏引擎与回滚联机轨"
+  },
+  "lead": {
+    "en": "Step-by-step track assembling reactive ECS, 2D/3D rendering, deterministic physics, skeletal IK, navigation meshes, behavior trees, audio mixing, and GGPO-style rollback netcode.",
+    "zh": "渐进搭建学习轨：串联响应式 ECS、2D/3D 渲染、确定性物理、骨骼 IK、寻路避障、行为树、混音与 GGPO 式回滚联机。"
+  },
+  "foot": {
+    "en": "Track 5 · Game Engine & Rollback",
+    "zh": "第五轨 · 游戏引擎与回滚联机"
+  },
+  "sections": [
+    {
+      "id": "stack",
+      "patterns": ["P08", "P11", "P09"],
+      "title": {
+        "en": "Deterministic simulation stack",
+        "zh": "确定性仿真栈"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Responsibility", "zh": "职责" },
+            { "en": "Determinism rule", "zh": "确定性铁律" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonecs`", "zh": "`moonecs`" },
+              { "en": "Archetype/sparse ECS with reactive queries", "zh": "响应式 ECS 与组件查询" },
+              { "en": "Stable entity ID order across peers", "zh": "各端实体迭代顺序严格一致" }
+            ],
+            [
+              { "en": "`moongfx` / `moon3d`", "zh": "`moongfx` / `moon3d`" },
+              { "en": "Rendering pipeline, meshes, shaders", "zh": "渲染管线、网格与着色器" },
+              { "en": "Reads snapshot; never mutates simulation", "zh": "只读快照，禁止反向修改仿真态" }
+            ],
+            [
+              { "en": "`moonphys` / `moonskel`", "zh": "`moonphys` / `moonskel`" },
+              { "en": "Fixed-step rigid physics & IK", "zh": "定步长刚体物理与骨骼 IK" },
+              { "en": "Fixed timestep `dt`, no wall-clock delta", "zh": "固定步长 `dt`，禁用墙钟抖动" }
+            ],
+            [
+              { "en": "`moonpath` / `moonmind`", "zh": "`moonpath` / `moonmind`" },
+              { "en": "Pathfinding, steering, behavior trees/GOAP", "zh": "寻路避障、行为树与 GOAP" },
+              { "en": "Seeded PRNG only", "zh": "仅允许带种子的伪随机数" }
+            ],
+            [
+              { "en": "`moonaudio` / `moonroll`", "zh": "`moonaudio` / `moonroll`" },
+              { "en": "Spatial audio mixing & rollback netcode", "zh": "空间混音与回滚联机" },
+              { "en": "Frame state hash matches across latency injection", "zh": "延迟注入下各端帧状态哈希一致" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "preview/rollback.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// Illustrative Phase A rollback tick snippet\nstruct TickState {\n  frame : Int\n  pos_x : Int\n  vel_x : Int\n}\n\nfn step(s : TickState, input_dx : Int) -> TickState {\n  let vel = s.vel_x + input_dx\n  { frame: s.frame + 1, pos_x: s.pos_x + vel, vel_x: vel }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

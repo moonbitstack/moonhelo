@@ -110,20 +110,108 @@
     });
   }
 
-  // ---------- theme ----------
+  // ---------- theme: 4-state (system / light / dark / scheduled) ----------
 
-  const theme = store.get("moonhelo.theme", "");
-  if (theme === "light" || theme === "dark") root.dataset.theme = theme;
+  const sess = {
+    get(k, fallback) {
+      try {
+        return sessionStorage.getItem(k) || fallback;
+      } catch {
+        return fallback;
+      }
+    },
+    set(k, v) {
+      try {
+        sessionStorage.setItem(k, v);
+      } catch {
+        /* ignore when storage is disabled */
+      }
+    },
+  };
 
-  const toggle = document.querySelector("[data-theme-toggle]");
-  if (toggle) {
-    toggle.addEventListener("click", () => {
-      const now =
-        root.dataset.theme ||
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      const next = now === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      store.set("moonhelo.theme", next);
+  const themeModes = ["system", "light", "dark", "scheduled"];
+  const themeMenu = document.querySelector("[data-theme-menu]");
+  const themeToggle = document.querySelector("[data-theme-toggle]");
+  const themePop = themeMenu ? themeMenu.querySelector(".theme-pop") : null;
+  const themeOpts = themeMenu ? [...themeMenu.querySelectorAll("[data-theme-option]")] : [];
+  const themeTzInput = themeMenu ? themeMenu.querySelector("[data-theme-tz]") : null;
+
+  const browserTz = (() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    } catch {
+      return "UTC";
+    }
+  })();
+
+  let themeMode = sess.get("moonhelo.theme", "system");
+  if (!themeModes.includes(themeMode)) themeMode = "system";
+  let themeTz = sess.get("moonhelo.tz", browserTz);
+
+  const scheduledDark = (tz) => {
+    try {
+      const hour = Number(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: tz || browserTz,
+          hour: "2-digit",
+          hour12: false,
+        }).format(new Date())
+      );
+      return hour >= 19 || hour < 7;
+    } catch {
+      const h = new Date().getHours();
+      return h >= 19 || h < 7;
+    }
+  };
+
+  const applyTheme = (mode, tz) => {
+    if (mode === "light" || mode === "dark") {
+      root.dataset.theme = mode;
+    } else if (mode === "scheduled") {
+      root.dataset.theme = scheduledDark(tz) ? "dark" : "light";
+    } else {
+      delete root.dataset.theme;
+    }
+    root.dataset.themeMode = mode;
+    for (const opt of themeOpts) {
+      opt.setAttribute("aria-checked", String(opt.dataset.themeOption === mode));
+    }
+    if (themeTzInput && themeTzInput.value !== tz) themeTzInput.value = tz;
+  };
+  applyTheme(themeMode, themeTz);
+
+  if (themeMenu && themeToggle && themePop) {
+    const isOpen = () => themeToggle.getAttribute("aria-expanded") === "true";
+    const setOpen = (open) => {
+      themeToggle.setAttribute("aria-expanded", String(open));
+      themePop.hidden = !open;
+    };
+    themeToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOpen(!isOpen());
+    });
+    for (const opt of themeOpts) {
+      opt.addEventListener("click", () => {
+        themeMode = opt.dataset.themeOption;
+        sess.set("moonhelo.theme", themeMode);
+        applyTheme(themeMode, themeTz);
+      });
+    }
+    if (themeTzInput) {
+      themeTzInput.addEventListener("change", () => {
+        themeTz = themeTzInput.value.trim() || browserTz;
+        sess.set("moonhelo.tz", themeTz);
+        applyTheme(themeMode, themeTz);
+      });
+    }
+    document.addEventListener("click", (e) => {
+      if (isOpen() && !themeMenu.contains(e.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && isOpen()) {
+        setOpen(false);
+        themeToggle.focus();
+      }
     });
   }
 

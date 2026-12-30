@@ -4,7 +4,7 @@
 /// body is untrusted input, so it is read in strict mode rather than repaired.
 fn parse_name(body : Bytes) -> String? {
   let parsed = try
-    @moonjson.loads(@utf8.decode_lossy(body), @moonjson.strict)
+    @moonjson.loads(@utf8.decode_lossy(body), flavor=@moonjson.strict)
   catch {
     _ => return None
   } noraise {
@@ -64,7 +64,9 @@ fn handle_create_user(
     None => return error_json(422, "field required: name")
   }
   let res = try
-    sess.execute("INSERT INTO user (name) VALUES (?)", [@moondb.Text(name)])
+    sess.execute("INSERT INTO user (name) VALUES (?)", [
+      @moondb.Value::Text(name),
+    ])
   catch {
     e => return error_json(500, "insert failed: " + e.to_string())
   } noraise {
@@ -92,7 +94,7 @@ fn handle_get_user(
   let rows = try
     sess.fetch_as(
       @genmodel.User::model(),
-      @genmodel.User::model().select().eq("id", @moondb.Int(id)),
+      @genmodel.User::model().select().eq("id", @moondb.Value::Int(id)),
     )
   catch {
     e => return error_json(500, "query failed: " + e.to_string())

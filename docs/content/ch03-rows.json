@@ -68,7 +68,7 @@
               "style": "function",
               "file": "src/server/service.mbt",
               "lang": "moonbit",
-              "code": "  let res = try\n    sess.execute(\"INSERT INTO user (name) VALUES (?)\", [@moondb.Text(name)])\n  catch {\n    e => return error_json(500, \"insert failed: \" + e.to_string())\n  } noraise {\n    v => v\n  }"
+              "code": "  let res = try\n    sess.execute(\"INSERT INTO user (name) VALUES (?)\", [\n      @moondb.Value::Text(name),\n    ])\n  catch {\n    e => return error_json(500, \"insert failed: \" + e.to_string())\n  } noraise {\n    v => v\n  }"
             }
           ]
         },
@@ -102,7 +102,7 @@
               "style": "function",
               "file": "src/server/service.mbt",
               "lang": "moonbit",
-              "code": "  let rows = try\n    sess.fetch_as(\n      @genmodel.User::model(),\n      @genmodel.User::model().select().eq(\"id\", @moondb.Int(id)),\n    )"
+              "code": "  let rows = try\n    sess.fetch_as(\n      @genmodel.User::model(),\n      @genmodel.User::model().select().eq(\"id\", @moondb.Value::Int(id)),\n    )"
             }
           ]
         },
@@ -136,7 +136,7 @@
               "style": "function",
               "file": "src/examples/03-three-ways-data/hand_model.mbt",
               "lang": "moonbit",
-              "code": "pub let note_by_hand : @moonorm.Model[Note] = @moonorm.Model::new(\n  \"note\",\n  [\n    @moonorm.column(\"id\", BigIntType, primary_key=true, autoincrement=true),\n    @moonorm.column(\"text\", TextType, nullable=false),\n  ],\n  note_from_row,\n  note_to_columns,\n)\n\nfn note_from_row(r : @moondb.Row) -> Note raise @moondb.DbError {\n  { id: Some(r.int64(0)), text: r.text(1), }\n}\n\nfn note_to_columns(n : Note) -> Array[(String, @moondb.Value)] {\n  [(\"id\", @moondb.Int64(n.id.unwrap_or(0L))), (\"text\", @moondb.Text(n.text))]\n}"
+              "code": "pub let note_by_hand : @moonorm.Model[Note] = @moonorm.Model::new(\n  \"note\",\n  [\n    @moonorm.column(\"id\", BigIntType, primary_key=true, autoincrement=true),\n    @moonorm.column(\"text\", TextType, nullable=false),\n  ],\n  note_from_row,\n  note_to_columns,\n)\n\nfn note_from_row(r : @moondb.Row) -> Note raise @moondb.DbError {\n  { id: Some(r.int64(0)), text: r.text(1), }\n}\n\nfn note_to_columns(n : Note) -> Array[(String, @moondb.Value)] {\n  [\n    (\"id\", @moondb.Value::Int64(n.id.unwrap_or(0L))),\n    (\"text\", @moondb.Value::Text(n.text)),\n  ]\n}"
             },
             {
               "style": "type",

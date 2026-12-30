@@ -14,3 +14,14 @@ let user_model : @moonorm.Model[User] = @moonorm.Model::from_fields(
 pub fn User::model() -> @moonorm.Model[User] {
   user_model
 }
+
+///|
+pub struct UserCols {
+  id : String
+  name : String
+}
+
+///|
+pub fn User::cols() -> UserCols {
+  { id: "id", name: "name" }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "ui",
+  "num": "T1",
+  "mode": "split",
+  "title": {
+    "en": "Frontend & UI track",
+    "zh": "前端与界面轨"
+  },
+  "lead": {
+    "en": "Split-pane interactive track covering browser rendering, desktop GUI, terminal UI, dashboards, and layout panes. Left pane walks through the model; right pane previews real compiled Wasm/JS artifacts.",
+    "zh": "分栏交互学习轨：覆盖浏览器渲染、桌面 GUI、终端 UI、仪表盘与面板布局。左栏讲模型，右栏预留真实编译的 Wasm/JS 实时预览画布。"
+  },
+  "foot": {
+    "en": "Track 1 · Frontend & UI",
+    "zh": "第一轨 · 前端与界面"
+  },
+  "sections": [
+    {
+      "id": "layers",
+      "patterns": ["P01", "P02", "P03"],
+      "title": {
+        "en": "One scene IR, five surfaces",
+        "zh": "同一场景表示，五种界面"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "UI packages share a small layout and event IR so the same widget state can target DOM, GPU canvas, or terminal cells without rewriting business logic.",
+            "zh": "界面包群共用精简布局与事件 IR，使同一组件状态可面向 DOM、GPU 画布或终端字符单元，无需重写业务逻辑。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Surface", "zh": "界面形态" },
+            { "en": "Best for", "zh": "适用场景" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonsurf`", "zh": "`moonsurf`" },
+              { "en": "2D surface & raster primitives", "zh": "二维画布与光栅原语" },
+              { "en": "Custom charts, vector icons, and canvas widgets", "zh": "自定义图表、矢量图标与画布控件" }
+            ],
+            [
+              { "en": "`moonegui`", "zh": "`moonegui`" },
+              { "en": "Immediate-mode desktop/Web GUI", "zh": "即时模式桌面 / Web GUI" },
+              { "en": "Inspector tools and parameter editors", "zh": "调试检查器与参数编辑器" }
+            ],
+            [
+              { "en": "`moonetui`", "zh": "`moonetui`" },
+              { "en": "Terminal UI components", "zh": "终端 UI 组件" },
+              { "en": "CLI consoles, log viewers, and `dbmux`", "zh": "CLI 控制台、日志查看器与 `dbmux`" }
+            ],
+            [
+              { "en": "`moondash` / `moonpane`", "zh": "`moondash` / `moonpane`" },
+              { "en": "Dashboards & dockable split panes", "zh": "仪表盘与可停靠分栏面板" },
+              { "en": "Workbenches and monitoring views", "zh": "工程工作台与监控视图" }
+            ],
+            [
+              { "en": "`moonvite`", "zh": "`moonvite`" },
+              { "en": "Dev server & asset pipeline", "zh": "开发服务器与资源管线" },
+              { "en": "Zero-config Wasm/JS live reload", "zh": "零配置 Wasm/JS 热重载" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split-preview",
+      "patterns": ["P01", "P10"],
+      "title": {
+        "en": "Split-pane reactive loop",
+        "zh": "分栏响应式闭环"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "A view is a pure projection from state to layout nodes. Updating the counter recomputes only the affected node.",
+            "zh": "视图是从状态到布局节点的纯投影；更新计数仅重算受影响的节点。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "preview/counter.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// Illustrative Phase A UI snippet\nstruct Counter {\n  count : Int\n}\n\nfn view(state : Counter) -> String {\n  \"count = \" + state.count.to_string()\n}"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "title": { "en": "Wasm sandbox status", "zh": "Wasm 沙盒状态" },
+          "text": {
+            "en": "Browser Wasm/JS bundle mounting lives in `docs/engine/` (gitignored) and is compiled during Phase A build integration.",
+            "zh": "浏览器端 Wasm/JS 产物挂载于 `docs/engine/`（已忽略不入库），于 Phase A 构建集成阶段按需编入。"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -154,8 +154,29 @@ test("black-box user explores Hello MoonBit Stack course, bilingual toggle, glob
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Rows and sessions");
   await expect(page.getByText(/^[34] \/ 10$/)).toBeVisible();
 
-  // Theme switch & 390px mobile responsive drawer check
-  await page.getByRole("button", { name: "Switch theme" }).click();
+  // 4-state theme switch (system / light / dark / scheduled + timezone) & 390px mobile responsive drawer check
+  const themeBtn = page.getByRole("button", { name: "Switch theme" });
+  await themeBtn.click();
+  await expect(page.getByRole("menuitemradio", { name: "System" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("menuitemradio", { name: "Scheduled" }).click();
+  await expect(page.getByLabel("Timezone")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Six tracks strip and contextual pattern hover badge check
+  await page.goto(`${ORIGIN}/index.html`);
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".tracks .track-card")).toHaveCount(6);
+  await page.getByRole("link", { name: /T1.*Frontend & UI track/i }).click();
+  await page.waitForURL("**/track-ui.html");
+  const badge = page.locator("[data-pattern='P01']").first();
+  await badge.hover();
+  await expect(badge.locator(".pcard")).toBeVisible();
+  await page.goto(`${ORIGIN}/track-sys.html`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Systems, registers & protocols track");
+
+  await page.goto(`${ORIGIN}/ch03-rows.html`);
   await page.waitForTimeout(150);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(150);

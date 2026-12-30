@@ -1,0 +1,66 @@
+{
+  "id": "sys",
+  "num": "T6",
+  "mode": "simbus",
+  "title": {
+    "en": "Systems, registers & protocols track",
+    "zh": "底层驱动、寄存器与协议轨"
+  },
+  "lead": {
+    "en": "Bare-metal and wire-protocol track covering phantom read/write register permissions, virtual SimBus testing, zero-copy fixed structs, QEMU unit tests, and Sans-I/O protocol state machines.",
+    "zh": "裸机与线协议实战轨：覆盖幻影读写权限寄存器、虚拟 SimBus 测试、零拷贝定宽结构投影、QEMU 裸机单测与 Sans-I/O 协议状态机。"
+  },
+  "foot": {
+    "en": "Track 6 · Systems & Protocols",
+    "zh": "第六轨 · 底层驱动与协议"
+  },
+  "sections": [
+    {
+      "id": "registers",
+      "patterns": ["P06", "P04", "P12"],
+      "title": {
+        "en": "Typed register access and SimBus",
+        "zh": "类型化寄存器权限与 SimBus"
+      },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Guarantee", "zh": "保证" },
+            { "en": "Verification", "zh": "验证方式" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonreg`", "zh": "`moonreg`" },
+              { "en": "Phantom `Reg[Access, T]`, `BoundedRegion`, SVD PAC generation", "zh": "幻影权限 `Reg[Access, T]`、`BoundedRegion` 与 SVD PAC 生成" },
+              { "en": "Read-only writes rejected by `compile_fail` tests", "zh": "只读误写由 `compile_fail` 负向测试拦截" }
+            ],
+            [
+              { "en": "`moontest/bare`", "zh": "`moontest/bare`" },
+              { "en": "No-OS bare-metal test harness", "zh": "无操作系统裸机测试框架" },
+              { "en": "Dual-check against `SimBus` and QEMU", "zh": "`SimBus` 与 QEMU 双印证" }
+            ],
+            [
+              { "en": "`moonvar/pod`", "zh": "`moonvar/pod`" },
+              { "en": "Zero-copy fixed-width binary views", "zh": "零拷贝定宽二进制结构投影" },
+              { "en": "Round-trip layout & endian checks", "zh": "往返布局与字节序核验" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "preview/sans_io.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// Illustrative Phase A Sans-I/O transition snippet\nenum State {\n  Idle\n  Open\n  Closed\n}\n\nfn on_event(s : State, ev : String) -> State {\n  match (s, ev) {\n    (Idle, \"syn\") => Open\n    (Open, \"fin\") => Closed\n    _ => s\n  }\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

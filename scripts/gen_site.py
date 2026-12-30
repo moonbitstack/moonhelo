@@ -327,14 +327,37 @@ def render_block(block: dict) -> str:
     raise SystemExit(f"unknown block type: {kind}")
 
 
-def render_sections(page: dict) -> str:
+def render_pattern_badges(ids: list, patterns: dict) -> str:
+    if not ids:
+        return ""
+    chips = []
+    for pid in ids:
+        p = patterns.get(pid)
+        if not p:
+            continue
+        chips.append(
+            f'<span class="pbadge" data-pattern="{html.escape(pid)}" tabindex="0">'
+            f'<span class="pbadge__id">{html.escape(pid)}</span>'
+            f'<span class="pcard" role="tooltip">'
+            f'<span class="pcard__head">{html.escape(pid)} · {bi(p["name"])}</span>'
+            f'<span class="pcard__lin">{html.escape(p["lineage"])}</span>'
+            f'<span class="pcard__body">{bi(p["summary"])}</span>'
+            f'<span class="pcard__warn">{bi(p["warn"])}</span>'
+            f"</span></span>"
+        )
+    return f'<div class="pbadges">{"".join(chips)}</div>' if chips else ""
+
+
+def render_sections(page: dict, patterns: dict | None = None) -> str:
+    pmap = patterns or {}
     out = []
     for i, sec in enumerate(page["sections"], start=1):
+        badges = render_pattern_badges(sec.get("patterns", []), pmap)
         body = "".join(render_block(b) for b in sec["blocks"])
         out.append(
             f'<section id="{sec["id"]}">'
             f'<h2><span class="n">{i:02d}</span>{bi(sec["title"])}</h2>'
-            f"{body}</section>"
+            f"{badges}{body}</section>"
         )
     return "\n".join(out)
 
@@ -355,6 +378,14 @@ UI = {
     "progress": {"en": "Your progress", "zh": "阅读进度"},
     "edit": {"en": "Edit this page", "zh": "编辑此页"},
     "know": {"en": "You can now", "zh": "现在你能"},
+    "tracks": {"en": "Six tracks", "zh": "六大轨道"},
+    "tracksHint": {"en": "pick a domain path", "zh": "按领域选择学习轨"},
+    "trackBackend": {"en": "Backend & microservices (ch01–ch10)", "zh": "后端与微服务（第 01–10 章）"},
+    "themeSystem": {"en": "System", "zh": "跟随系统"},
+    "themeLight": {"en": "Light", "zh": "浅色"},
+    "themeDark": {"en": "Dark", "zh": "深色"},
+    "themeScheduled": {"en": "Scheduled", "zh": "定时切换"},
+    "themeTz": {"en": "Timezone", "zh": "时区"},
 }
 
 
@@ -461,7 +492,19 @@ def head(site: dict, page: dict, css_prefix: str = "") -> str:
         <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
       </ul>
     </div>
-    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">{SUN}{MOON}</button>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme">{SUN}{MOON}</button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true">{ui("themeSystem")}</button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false">{ui("themeLight")}</button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false">{ui("themeDark")}</button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false">{ui("themeScheduled")}</button>
+        <label class="theme-tz">
+          <span>{ui("themeTz")}</span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
     <a class="icon-btn" href="{site["repo"]}" aria-label="Source on GitHub">{GITHUB}</a>
   </div>
 </header>
@@ -584,7 +627,7 @@ def crumb(page: dict) -> str:
     )
 
 
-def render_chapter(site: dict, page: dict) -> str:
+def render_chapter(site: dict, page: dict, patterns: dict | None = None) -> str:
     body = f"""{head(site, page)}
 <div class="shell">
 {sidebar(site, page, "")}
@@ -593,7 +636,7 @@ def render_chapter(site: dict, page: dict) -> str:
       {crumb(page)}
       <h1>{bi(page["title"], "span", "h1__t")}</h1>
       <p class="lead">{bi(page["lead"])}</p>
-{render_sections(page)}
+{render_sections(page, patterns)}
 {pager(site, page, "")}
     </article>
 {footer(site, page, "")}
@@ -607,7 +650,66 @@ def render_chapter(site: dict, page: dict) -> str:
     return body
 
 
-def render_cover(site: dict, page: dict) -> str:
+def render_track(site: dict, track: dict, tracks: list, patterns: dict) -> str:
+    nav_items = [
+        f'<li><a href="ch01-service.html"><span class="n">T3</span>{ui("trackBackend")}</a></li>'
+    ]
+    for t in tracks:
+        cur = ' class="on" aria-current="page"' if t["id"] == track["id"] else ""
+        nav_items.append(
+            f'<li><a{cur} href="track-{t["id"]}.html"><span class="n">{t["num"]}</span>{bi(t["title"])}</a></li>'
+        )
+    nav = (
+        f'<aside class="sidebar" data-sidebar><nav aria-label="Tracks">'
+        f'<div class="side__group"><div class="side__label">{ui("tracks")}</div>'
+        f'<ul>{"".join(nav_items)}</ul></div></nav></aside>'
+    )
+    body = f"""{head(site, track)}
+<div class="shell">
+{nav}
+  <main id="content" class="main">
+    <article class="doc">
+      <p class="crumb">{html.escape(track["num"])} · {html.escape(track["mode"])}</p>
+      <h1>{bi(track["title"], "span", "h1__t")}</h1>
+      <p class="lead">{bi(track["lead"])}</p>
+{render_sections(track, patterns)}
+    </article>
+{footer(site, track, "")}
+  </main>
+{toc(track)}
+</div>
+<script src="assets/site.js?v={stamp("site.js")}"></script>
+</body>
+</html>
+"""
+    return body
+
+
+def render_tracks_sheet(tracks: list) -> str:
+    if not tracks:
+        return ""
+    cards = [
+        f'<a class="track-card" href="ch01-service.html"><span class="track-card__n">T3</span>'
+        f'<span class="track-card__t">{ui("trackBackend")}</span></a>'
+    ]
+    for t in tracks:
+        cards.append(
+            f'<a class="track-card" href="track-{t["id"]}.html"><span class="track-card__n">{t["num"]}</span>'
+            f'<span class="track-card__t">{bi(t["title"])}</span></a>'
+        )
+    return (
+        '  <section class="sheet">\n'
+        f'    <div class="sheet__gutter"><span class="sheet__num">05</span>{ui("tracks")}</div>\n'
+        '    <div class="sheet__body">\n'
+        f'      <div class="sheet__head"><h2 class="sheet__title">{ui("tracks")}</h2>'
+        f'<span class="sheet__hint">{ui("tracksHint")}</span></div>\n'
+        f'      <div class="tracks">{"".join(cards)}</div>\n'
+        '    </div>\n'
+        '  </section>\n'
+    )
+
+
+def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
     """The home page as a document: a gutter of numbers, a real exchange, and the
     chapters set like a printed contents page. The accent colours rules, numbers
     and states; no word of the title carries the meaning by its colour."""
@@ -783,7 +885,7 @@ def render_cover(site: dict, page: dict) -> str:
     </div>
   </section>
 
-  <div class="colophon">
+{render_tracks_sheet(tracks or [])}  <div class="colophon">
     <span>Apache-2.0</span>
     <a href="{site["repo"]}">github.com/moonbitstack/moonhelo</a>
     <span>{bi(page["colophon"])}</span>
@@ -802,13 +904,26 @@ def main() -> int:
     args = ap.parse_args()
 
     site = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
+    patterns_path = CONTENT / "patterns.json"
+    patterns = {}
+    if patterns_path.exists():
+        raw_p = json.loads(patterns_path.read_text(encoding="utf-8"))
+        patterns = {p["id"]: p for p in raw_p.get("patterns", [])}
+
+    tracks = []
+    for tpath in sorted((CONTENT / "tracks").glob("*/index.json")):
+        tracks.append(json.loads(tpath.read_text(encoding="utf-8")))
+    tracks.sort(key=lambda t: t["num"])
+
     pages = {}
     cover = json.loads((CONTENT / "cover.json").read_text(encoding="utf-8"))
-    pages["index.html"] = render_cover(site, cover)
+    pages["index.html"] = render_cover(site, cover, tracks)
     for path in sorted(CONTENT.glob("ch*.json")):
         page = json.loads(path.read_text(encoding="utf-8"))
         page["slug"] = path.stem
-        pages[f"{path.stem}.html"] = render_chapter(site, page)
+        pages[f"{path.stem}.html"] = render_chapter(site, page, patterns)
+    for track in tracks:
+        pages[f"track-{track['id']}.html"] = render_track(site, track, tracks, patterns)
 
     changed = []
     for name, text in pages.items():

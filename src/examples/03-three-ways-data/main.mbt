@@ -7,14 +7,15 @@ fn main raise {
   let sess = @moonorm.Session::new(db)
   sess.execute("CREATE TABLE note (id INTEGER PRIMARY KEY, text TEXT)", [])
   |> ignore
-  sess.add(@moonorm.insert("note").set("text", @moondb.Text("first"))) |> ignore
+  sess.add(@moonorm.insert("note").set("text", @moondb.Value::Text("first")))
+  |> ignore
   let generated = sess.fetch_as(
     Note::model(),
-    Note::model().select().eq("id", @moondb.Int(1)),
+    Note::model().select().eq("id", @moondb.Value::Int(1)),
   )
   let written = sess.fetch_as(
     note_by_hand,
-    note_by_hand.select().eq("id", @moondb.Int(1)),
+    note_by_hand.select().eq("id", @moondb.Value::Int(1)),
   )
   let mapped = find_note(db, 1L)
   println("generated model : " + text_of(generated))
