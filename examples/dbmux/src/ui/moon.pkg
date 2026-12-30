@@ -1,0 +1,23 @@
+// The window: a table list, the pane that has the keyboard, and the modal
+// editor inside it.
+import {
+  "moonbitlang/core/cmp",
+  "moonbitstack/moonetui/app",
+  "moonbitstack/moonetui/design",
+  "moonbitstack/moonetui/geom",
+  "moonbitstack/moonetui/layout",
+  "moonbitstack/moonetui/strip",
+  "moonbitstack/moonetui/style",
+  "moonbitstack/moonetui/widget",
+  "moonbitstack/dbmux/shell",
+  "moonbitstack/dbmux/sqlkit",
+  "moonbitstack/dbmux/keymap",
+  "moonbitstack/dbmux/table",
+}
+
+supported_targets = "native"
+
+import {
+  "moonbitstack/moonetui/driver",
+  "moonbitstack/dbmux/config",
+} for "test"

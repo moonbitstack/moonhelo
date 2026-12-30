@@ -1759,3 +1759,5 @@ label.inline {
 .track-card:hover { border-color: var(--accent); background: var(--wash); }
 .track-card__n { font: 600 11px/1.2 var(--mono); color: var(--accent); }
 .track-card__t { font-size: 14px; font-weight: 500; line-height: 1.35; }
+
+.sandbox{margin:1.25rem 0 1.75rem;padding:1rem 1.1rem;border:1px solid var(--line,#d0d7de);border-radius:10px;background:var(--panel,transparent)}.sandbox__head{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center;justify-content:space-between;margin-bottom:.75rem}.sandbox__ctrls{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:center}.sandbox__ctrl{display:inline-flex;gap:.45rem;align-items:center;font-size:.85rem}.sandbox__ctrl input[type=range]{max-width:7.5rem}.sandbox__out{margin:0;padding:.7rem .85rem;border-radius:6px;overflow-x:auto;font-family:inherit;font-size:.86rem}

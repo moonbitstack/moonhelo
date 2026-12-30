@@ -364,4 +364,37 @@
       }
     });
   }
+
+  // ---------- interactive track sandboxes backed by docs/engine/tracks.js ----------
+
+  const sandboxes = [...document.querySelectorAll("[data-sandbox]")];
+  if (sandboxes.length) {
+    import("../engine/tracks.js")
+      .then((eng) => {
+        for (const box of sandboxes) {
+          const kind = box.dataset.sandbox;
+          const out = box.querySelector("[data-sb-out]");
+          const a = box.querySelector("[data-sb-a]");
+          const b = box.querySelector("[data-sb-b]");
+          const render = () => {
+            const av = a ? parseInt(a.value, 10) : 0;
+            const bv = b ? parseInt(b.value, 10) : 0;
+            if (kind === "ui") out.textContent = eng.ui_render(av, bv);
+            else if (kind === "ai") out.textContent = eng.ai_eval_dag(av, bv);
+            else if (kind === "stl") out.textContent = eng.stl_shortest_path(av);
+            else if (kind === "game") out.textContent = eng.game_step_hash(av, bv);
+            else if (kind === "sys") out.textContent = eng.sys_simbus_step(av, bv);
+          };
+          if (a) a.addEventListener("input", render);
+          if (b) b.addEventListener("input", render);
+          render();
+        }
+      })
+      .catch((err) => {
+        for (const box of sandboxes) {
+          const out = box.querySelector("[data-sb-out]");
+          if (out) out.textContent = "engine unavailable: " + err.message;
+        }
+      });
+  }
 })();

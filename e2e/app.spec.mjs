@@ -170,11 +170,13 @@ test("black-box user explores Hello MoonBit Stack course, bilingual toggle, glob
   await expect(page.locator(".tracks .track-card")).toHaveCount(6);
   await page.getByRole("link", { name: /T1.*Frontend & UI track/i }).click();
   await page.waitForURL("**/track-ui.html");
+  await expect(page.locator("[data-sb-out]")).toContainText("count=");
   const badge = page.locator("[data-pattern='P01']").first();
   await badge.hover();
   await expect(badge.locator(".pcard")).toBeVisible();
   await page.goto(`${ORIGIN}/track-sys.html`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Systems, registers & protocols track");
+  await expect(page.locator("[data-sb-out]")).toContainText("state=");
 
   await page.goto(`${ORIGIN}/ch03-rows.html`);
   await page.waitForTimeout(150);

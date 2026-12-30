@@ -91,12 +91,18 @@ fn merge_line(ledger : Ledger, line : Line) -> Ledger {
 fn greet_graph() -> @moonstate.Graph[Ledger, Line] raise {
   @moonstate.Builder::new(merge=merge_line, initial={ lines: [], })
   .entry("open")
-  .node("open", (_state, _run) => [@moonstate.Write({ text: Some("open db"), })])
+  .node("open", (_state, _run) => {
+    [@moonstate.Step::Write({ text: Some("open db"), })]
+  })
   .node("confirm", (_state, run) => {
     match run.answer() {
       Some(answer) =>
-        [@moonstate.Write({ text: Some("confirmed " + answer.stringify()), })]
-      None => [@moonstate.Interrupt(Json("release the greeting?"))]
+        [
+          @moonstate.Step::Write({
+            text: Some("confirmed " + answer.stringify()),
+          }),
+        ]
+      None => [@moonstate.Step::Interrupt(Json("release the greeting?"))]
     }
   })
   .edge("open", "confirm")

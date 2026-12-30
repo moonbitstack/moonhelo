@@ -29,6 +29,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: install moon
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: build track sandbox engine
+        run: python3 scripts/build_engine.py
+
       - name: the pages match their content
         run: python3 scripts/gen_site.py --check
 

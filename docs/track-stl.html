@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Bold.css">
 
-<link rel="stylesheet" href="assets/site.css?v=bc414a9cbd">
+<link rel="stylesheet" href="assets/site.css?v=927852080b">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -64,6 +64,7 @@
       <p class="crumb">T4 · step</p>
       <h1><span class="h1__t" lang="en" data-lang="en">Data structures &amp; graphs track</span><span class="h1__t" lang="zh" data-lang="zh">数据结构与图算法轨</span></h1>
       <p class="lead"><span lang="en" data-lang="en">Hands-on engineering track for generational handle arenas, e-graph equality saturation, balanced trees, probabilistic sketches, transducers, and semiring graph algorithms.</span><span lang="zh" data-lang="zh">工程实战学习轨：覆盖世代句柄池、E-Graph 等式饱和、平衡树、概率草图、零分配 Transducer 与半环图算法。</span></p>
+<section class="sandbox" data-sandbox="stl" aria-label="Interactive MoonBit sandbox"><div class="sandbox__head"><strong>MoonBit Wasm/JS</strong><div class="sandbox__ctrls"><label class="sandbox__ctrl"><span>Target</span><input type="range" data-sb-a min="0" max="4" value="4"></label></div></div><pre class="sandbox__out" data-sb-out>loading…</pre></section>
 <section id="handles"><h2><span class="n">01</span><span lang="en" data-lang="en">Generational handles over raw pointers</span><span lang="zh" data-lang="zh">用世代句柄替代裸指针环</span></h2><div class="pbadges"><span class="pbadge" data-pattern="P08" tabindex="0"><span class="pbadge__id">P08</span><span class="pcard" role="tooltip"><span class="pcard__head">P08 · <span lang="en" data-lang="en">Generational Handle Arena</span><span lang="zh" data-lang="zh">世代句柄池</span></span><span class="pcard__lin">Flyweight / Handle Table</span><span class="pcard__body"><span lang="en" data-lang="en">Store graph/ECS nodes in dense arrays addressed by (index, generation) handles to prevent stale aliases.</span><span lang="zh" data-lang="zh">用紧凑数组 +（下标，世代号）句柄替代裸指针环，消除悬空引用并利于缓存局部性。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Always validate generation before mutating the slot.</span><span lang="zh" data-lang="zh">写入槽位前务必校验世代号。</span></span></span></span><span class="pbadge" data-pattern="P09" tabindex="0"><span class="pbadge__id">P09</span><span class="pcard" role="tooltip"><span class="pcard__head">P09 · <span lang="en" data-lang="en">Fast/Slow Path Split</span><span lang="zh" data-lang="zh">快慢路径拆分</span></span><span class="pcard__lin">Strategy / Proxy</span><span class="pcard__body"><span lang="en" data-lang="en">Keep the hot loop allocation-free and push logging, retries, and cold recovery off to the slow path.</span><span lang="zh" data-lang="zh">热路径保持零分配与确定耗时，把日志、重试与冷恢复剥离到慢路径。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Measure before optimizing so the split stays simple.</span><span lang="zh" data-lang="zh">先量化再拆分，避免无收益的复杂度。</span></span></span></span></div><p><span lang="en" data-lang="en"><code class="ic">moonstl</code> avoids cyclic GC pointer graphs by storing nodes in dense arrays addressed by <code class="ic">(index, generation)</code> handles.</span><span lang="zh" data-lang="zh"><code class="ic">moonstl</code> 将节点存入紧凑数组并以（下标，世代号）句柄寻址，消除循环引用与悬空别名。</span></p><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">preview/handle.mbt</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="moonbit"><span class="c">// Illustrative Phase A handle-arena snippet</span>
 <span class="k">struct</span> <span class="t">Handle</span> {
   index : <span class="t">Int</span>
@@ -78,6 +79,6 @@
   </main>
 <aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><ol><li><a href="#handles"><span lang="en" data-lang="en">Generational handles over raw pointers</span><span lang="zh" data-lang="zh">用世代句柄替代裸指针环</span></a></li></ol></aside>
 </div>
-<script src="assets/site.js?v=a249103559"></script>
+<script src="assets/site.js?v=42e8ae5f32"></script>
 </body>
 </html>

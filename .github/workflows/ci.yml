@@ -156,6 +156,7 @@ jobs:
 
       - name: verify course pages and build greet-server
         run: |
+          python3 scripts/build_engine.py
           python3 scripts/gen_site.py --check
           moon update
           moon build --target native

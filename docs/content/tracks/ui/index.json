@@ -72,7 +72,7 @@
       "patterns": ["P01", "P10"],
       "title": {
         "en": "Split-pane reactive loop",
-        "zh": "分栏响应式闭环"
+        "zh": "分栏响应式联动"
       },
       "blocks": [
         {

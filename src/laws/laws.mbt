@@ -29,3 +29,30 @@ pub fn next_greet_offset(
 } {
   offset + count
 }
+
+///|
+#proof_pure
+pub fn valid_track_count(tracks : Int32) -> Bool {
+  tracks >= 1 && tracks <= 6
+}
+
+///|
+pub fn clamp_track_index(
+  idx : Int32,
+) -> Int32 where {
+  proof_ensure: r => r >= 0 && r < 6,
+} {
+  if idx < 0 {
+    0
+  } else if idx >= 6 {
+    5
+  } else {
+    idx
+  }
+}
+
+///|
+#proof_pure
+pub fn simbus_state_bounded(state : Int32) -> Bool {
+  state >= 0 && state <= 2
+}

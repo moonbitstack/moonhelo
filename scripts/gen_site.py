@@ -664,6 +664,7 @@ def render_track(site: dict, track: dict, tracks: list, patterns: dict) -> str:
         f'<div class="side__group"><div class="side__label">{ui("tracks")}</div>'
         f'<ul>{"".join(nav_items)}</ul></div></nav></aside>'
     )
+    sandbox = render_track_sandbox(track["id"])
     body = f"""{head(site, track)}
 <div class="shell">
 {nav}
@@ -672,6 +673,7 @@ def render_track(site: dict, track: dict, tracks: list, patterns: dict) -> str:
       <p class="crumb">{html.escape(track["num"])} · {html.escape(track["mode"])}</p>
       <h1>{bi(track["title"], "span", "h1__t")}</h1>
       <p class="lead">{bi(track["lead"])}</p>
+{sandbox}
 {render_sections(track, patterns)}
     </article>
 {footer(site, track, "")}
@@ -683,6 +685,36 @@ def render_track(site: dict, track: dict, tracks: list, patterns: dict) -> str:
 </html>
 """
     return body
+
+
+def render_track_sandbox(tid: str) -> str:
+    configs = {
+        "ui": ('ui', 'Count', '0', '24', '4', 'Surface', '0', '2', '0'),
+        "ai": ('ai', 'Samples', '10', '200', '40', 'Temp %', '0', '100', '20'),
+        "stl": ('stl', 'Target', '0', '4', '4', 'Step', '0', '0', '0'),
+        "game": ('game', 'Frames', '0', '120', '30', 'Input dx', '-5', '5', '1'),
+        "sys": ('sys', 'State', '0', '2', '0', 'Event', '0', '9', '1'),
+    }
+    if tid not in configs:
+        return ""
+    id_, a_lbl, a_min, a_max, a_val, b_lbl, b_min, b_max, b_val = configs[tid]
+    b_ctrl = ""
+    if b_min != b_max:
+        b_ctrl = (
+            f'<label class="sandbox__ctrl"><span>{b_lbl}</span>'
+            f'<input type="range" data-sb-b min="{b_min}" max="{b_max}" value="{b_val}"></label>'
+        )
+    return (
+        f'<section class="sandbox" data-sandbox="{id_}" aria-label="Interactive MoonBit sandbox">'
+        f'<div class="sandbox__head"><strong>MoonBit Wasm/JS</strong>'
+        f'<div class="sandbox__ctrls">'
+        f'<label class="sandbox__ctrl"><span>{a_lbl}</span>'
+        f'<input type="range" data-sb-a min="{a_min}" max="{a_max}" value="{a_val}"></label>'
+        f'{b_ctrl}'
+        f'</div></div>'
+        f'<pre class="sandbox__out" data-sb-out>loading…</pre>'
+        f'</section>'
+    )
 
 
 def render_tracks_sheet(tracks: list) -> str:
