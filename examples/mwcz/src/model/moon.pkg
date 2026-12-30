@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonegui/style",
+  "moonbitstack/moonegui/text",
+  "moonbitstack/moonegui/widget",
+}

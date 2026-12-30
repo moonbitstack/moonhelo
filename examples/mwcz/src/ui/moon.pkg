@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moonegui/ctx",
+  "moonbitstack/moonegui/style",
+  "moonbitstack/moonegui/surf",
+  "moonbitstack/moonegui/widget",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/mwcz/model",
+}

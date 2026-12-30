@@ -1,0 +1,17 @@
+import {
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/moongfx",
+  "moonbitstack/moongfx/gpu",
+  "moonbitstack/moongfx/surf",
+  "moonbitstack/moongfx/wgpu",
+  "moonbitstack/moonapp",
+  "moonbitstack/moonapp/surf" @app_surf,
+  "moonbitstack/moonimage/raster",
+  "moonbitstack/moonmath",
+  "moonbitstack/moonrgba",
+  "moonbitstack/mwcz/model",
+}
+
+import {
+  "moonbitstack/mwcz/ui",
+} for "test"

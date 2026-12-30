@@ -119,6 +119,13 @@ by `scripts/gen_site.py`; `scripts/check_snippets.py` compiles every MoonBit blo
 in this file. `scripts/interop/python_clients.py` calls the running service from Python —
 HTTP and GraphQL with the standard library, gRPC with grpcio — and CI runs it beside curl.
 
+## Standalone side examples
+
+| Example | What it shows |
+|:--|:--|
+| [`examples/dbmux/`](examples/dbmux/) | Terminal database client built on `moonetui` and `moondb` drivers |
+| [`examples/mwcz/`](examples/mwcz/) | `cpui/winc`-style desktop code editor rendering one `@moonsurf/spec.Frame` through both pure-CPU (`moongfx/soft`) and GPU (`moongfx/gpu` + `moongfx/wgpu`) backends with idle zero-redraw |
+
 `src/spec/` holds data rather than code, and it sits under `src/` because the
 module root keeps only entry points and configuration; a reader looking for the
 source of the service finds everything that describes it in one place.

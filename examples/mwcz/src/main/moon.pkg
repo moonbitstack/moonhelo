@@ -1,0 +1,9 @@
+pkgtype(kind: "executable")
+
+import {
+  "moonbitlang/core/env",
+  "moonbitstack/moonsurf/spec",
+  "moonbitstack/mwcz/model",
+  "moonbitstack/mwcz/render",
+  "moonbitstack/mwcz/ui",
+}
