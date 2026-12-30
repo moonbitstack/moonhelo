@@ -1,5 +1,6 @@
 ///|
 /// Projects a counter and accent hue into a reactive UI snapshot string.
+#export_name("ui_render")
 pub fn ui_render(count : Int, mode : Int) -> String {
   let label = if mode == 0 {
     "HTML DOM"

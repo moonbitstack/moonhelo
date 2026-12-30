@@ -1,5 +1,6 @@
 ///|
 /// Simulates a typed SimBus register transition (Idle=0, Open=1, Closed=2).
+#export_name("sys_simbus_step")
 pub fn sys_simbus_step(state : Int, ev : Int) -> String {
   let next = match (state, ev) {
     (0, 1) => 1

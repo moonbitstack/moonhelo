@@ -1,5 +1,6 @@
 ///|
 /// Evaluates a 3-cell Marimo-style reactive DAG: n -> mean_est -> score.
+#export_name("ai_eval_dag")
 pub fn ai_eval_dag(samples : Int, temp_pct : Int) -> String {
   let n = if samples < 1 { 1 } else if samples > 10000 { 10000 } else { samples }
   let temp = temp_pct.to_double() / 100.0

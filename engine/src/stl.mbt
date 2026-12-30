@@ -1,5 +1,6 @@
 ///|
 /// Computes Dijkstra shortest path distance on a 5-node demo graph.
+#export_name("stl_shortest_path")
 pub fn stl_shortest_path(target : Int) -> String {
   let n = 5
   let dest = if target < 0 { 0 } else if target >= n { n - 1 } else { target }

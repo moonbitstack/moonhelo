@@ -1,5 +1,6 @@
 ///|
 /// Advances a deterministic fixed-step simulation and emits an FNV-style hash.
+#export_name("game_step_hash")
 pub fn game_step_hash(frames : Int, input_dx : Int) -> String {
   let steps = if frames < 0 { 0 } else if frames > 240 { 240 } else { frames }
   let mut pos_x = 0

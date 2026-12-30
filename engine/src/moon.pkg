@@ -1,13 +1,8 @@
+pkgtype(kind: "foreign_library")
+
 options(
   link: {
     "js": {
-      "exports": [
-        "ui_render",
-        "ai_eval_dag",
-        "stl_shortest_path",
-        "game_step_hash",
-        "sys_simbus_step",
-      ],
       "format": "esm",
     },
   },
