@@ -47,16 +47,163 @@
               { "en": "Round-trip layout & endian checks", "zh": "往返布局与字节序核验" }
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "simbus-fsm",
+      "patterns": ["P04", "P06"],
+      "title": {
+        "en": "SimBus register state machine",
+        "zh": "SimBus 寄存器状态机"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The interactive control runs `sys_simbus_step` from `engine/src/sys.mbt`. States `Idle(0)`, `Open(1)`, and `Closed(2)` map cleanly to shifted register bits while event `9` models a refused write to a read-only field.",
+            "zh": "页首交互控件运行 `engine/src/sys.mbt` 的 `sys_simbus_step`。`Idle(0)`、`Open(1)` 与 `Closed(2)` 映射为移位后的寄存器值，事件 `9` 模拟对只读字段写入被拒。"
+          }
         },
         {
           "type": "code",
           "variants": [
             {
               "style": "function",
-              "file": "preview/sans_io.mbt",
+              "file": "engine/src/sys.mbt",
               "lang": "moonbit",
-              "check": "skip",
-              "code": "// Illustrative Phase A Sans-I/O transition snippet\nenum State {\n  Idle\n  Open\n  Closed\n}\n\nfn on_event(s : State, ev : String) -> State {\n  match (s, ev) {\n    (Idle, \"syn\") => Open\n    (Open, \"fin\") => Closed\n    _ => s\n  }\n}"
+              "check": "quote",
+              "code": "#export_name(\"sys_simbus_step\")\npub fn sys_simbus_step(state : Int, ev : Int) -> String {\n  let next = match (state, ev) {\n    (0, 1) => 1\n    (1, 2) => 2\n    (2, 0) => 0\n    _ => state\n  }\n  let name = if next == 0 { \"Idle\" } else if next == 1 { \"Open\" } else { \"Closed\" }\n  let ro_err = if ev == 9 { \" | RO write refused\" } else { \"\" }\n  \"state=\\{name}(\\{next}) reg[0x04]=\\{next << 1}\\{ro_err}\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wire-codec",
+      "patterns": ["P04", "P12"],
+      "title": {
+        "en": "Zero-IO wire parsing and graceful drain",
+        "zh": "无 IO 线协议解析与优雅排空"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Protocol decoders take `Bytes` and return typed values or an explicit `Refused` error. No socket read happens inside `parse_hello_request`, so malformed frames are exercised directly in unit tests.",
+            "zh": "协议解码器直接吃进 `Bytes` 并返回类型化值或显式 `Refused` 错误。`parse_hello_request` 内不含任何套接字读操作，畸形帧可直接在单测里构造验证。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/rpc/greeter.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub fn parse_hello_request(body : Bytes) -> String raise @wire.Refused {\n  let r = @wire.Reader::new(body)\n  let mut name = \"\"\n  while !r.eof() {\n    match r.read_tag() {\n      (1, LengthDelimited) => name = r.read_string()\n      (_, w) => r.skip(w)\n    }\n  }\n  name\n}"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "Draining follows the same pure-core pattern: `server.goaway` emits HTTP/2 `GOAWAY` frames naming the highest accepted stream without blocking on a live peer.",
+            "zh": "连接排空也遵循同样的纯核心模式：`server.goaway` 在不阻塞等待远端的情况下生成携带最大已接收流 ID 的 HTTP/2 `GOAWAY` 帧。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/examples/01-lifecycle/main.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let server = @moonrpc.H2Server::new()\n  server.register(\"/greet.Greeter/SayHello\", req => req)\n  let frames = server.goaway(server.highest_stream())"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proof-simbus",
+      "patterns": ["P13", "P12"],
+      "title": {
+        "en": "State-bound invariants with Z3",
+        "zh": "用 Z3 证明状态界限不变量"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Before hardware flashing or QEMU runs, `src/laws/laws.mbt` states the valid `SimBus` state range as a pure predicate checked by `moon prove`.",
+            "zh": "在上板或跑 QEMU 之前，`src/laws/laws.mbt` 把合法 `SimBus` 状态区间写成纯谓词并交给 `moon prove` 核验。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/laws/laws.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#proof_pure\npub fn simbus_state_bounded(state : Int32) -> Bool {\n  state >= 0 && state <= 2\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": {
+        "en": "Verify and try it",
+        "zh": "验证与动手改"
+      },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon prove src/laws", "out": [] },
+            { "cmd": "moon test --target native src/rpc", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三处练习" },
+          "items": [
+            {
+              "en": "Step the sandbox through `(0, 1) -> (1, 2) -> (2, 0)` and verify `reg[0x04]` updates as `2 -> 4 -> 0`.",
+              "zh": "在页首沙盒依次走通 `(0, 1) -> (1, 2) -> (2, 0)`，确认 `reg[0x04]` 按 `2 -> 4 -> 0` 变化。"
+            },
+            {
+              "en": "Send event `9` to verify the read-only guard refuses the write without altering `state`.",
+              "zh": "输入事件 `9`，确认只读保护拒绝写入且不改变当前 `state`。"
+            },
+            {
+              "en": "Read `src/rpc/greeter.mbt` to see how unknown protobuf tags are safely skipped via `r.skip(w)`.",
+              "zh": "查阅 `src/rpc/greeter.mbt`，观察未知 protobuf 标签如何经 `r.skip(w)` 安全跳过。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "You can now", "zh": "你现在会了" },
+          "items": [
+            {
+              "en": "Encode register permissions in phantom types and refuse illegal writes at compile time or bus level.",
+              "zh": "用幻影类型编码寄存器权限并在编译期或总线层拒绝非法写入。"
+            },
+            {
+              "en": "Write Sans-I/O wire decoders and graceful `GOAWAY` handlers testable without sockets.",
+              "zh": "编写无需套接字即可单测的 Sans-I/O 解码器与优雅 `GOAWAY` 处理逻辑。"
+            },
+            {
+              "en": "Combine `SimBus`, QEMU checks, and `moon prove` predicates for dual verification.",
+              "zh": "结合 `SimBus`、QEMU 实跑与 `moon prove` 谓词完成双面验证。"
             }
           ]
         }

@@ -63,22 +63,159 @@
       ]
     },
     {
-      "id": "dag-cell",
-      "patterns": ["P10", "P13"],
+      "id": "prompt-and-state",
+      "patterns": ["P02", "P04"],
       "title": {
-        "en": "Topological cell contract",
-        "zh": "拓扑单元格契约"
+        "en": "Provider-agnostic prompts and interruptible agent graphs",
+        "zh": "与供应商解耦的提示词与可中断智能体图"
       },
       "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moonmuse` separates prompt rendering from the model provider trait. Tests inject a scripted `Fake` provider, so prompt logic runs in CI with no API key and no network call.",
+            "zh": "`moonmuse` 把提示模板渲染与模型提供者接口解耦。测试注入预置 `Fake` 提供者，提示逻辑无需密钥和外网即可在 CI 里跑通。"
+          }
+        },
         {
           "type": "code",
           "variants": [
             {
               "style": "function",
-              "file": "preview/dag.mbt",
+              "file": "src/examples/00-nine-in-one/main.mbt",
               "lang": "moonbit",
-              "check": "skip",
-              "code": "// Illustrative Phase A reactive DAG snippet\nstruct Cell {\n  id : String\n  deps : Array[String]\n  output : String\n}\n\nfn is_ready(cell : Cell, done : Array[String]) -> Bool {\n  cell.deps.iter().all(fn(d) { done.contains(d) })\n}"
+              "check": "quote",
+              "code": "  let template = @prompt.Template::new(\"Greet {{ who }} in one sentence.\")\n  let asked = template.render(@prompt.values([(\"who\", Json(who))]))\n  let provider : &@moonmuse.Provider = @fake.Fake::text(\"Bonjour, \" + who + \"!\")\n  let reply = provider.chat(\n    @moonmuse.Request::new(\"scripted\", [@moonmuse.Message::user(asked)]),\n  )"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "When a multi-step agent needs human approval, `moonstate` pauses at an `Interrupt` step, persists the ledger in a saver, and resumes from the exact node once an answer arrives.",
+            "zh": "多步智能体需要人工确认时，`moonstate` 在 `Interrupt` 处暂停并把状态写入检查点，收到回答后从原节点精确恢复。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/examples/01-lifecycle/main.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  .node(\"confirm\", (_state, run) => {\n    match run.answer() {\n      Some(answer) =>\n        [\n          @moonstate.Step::Write({\n            text: Some(\"confirmed \" + answer.stringify()),\n          }),\n        ]\n      None => [@moonstate.Step::Interrupt(Json(\"release the greeting?\"))]\n    }\n  })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcp-tool",
+      "patterns": ["P01", "P02"],
+      "title": {
+        "en": "Exposing the same service as an MCP tool",
+        "zh": "把同一服务暴露为 MCP 工具"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "In `src/examples/06-clients`, the same greeting function is described with a JSON Schema and mounted under `/mcp` beside REST and GraphQL on port `12000`.",
+            "zh": "在 `src/examples/06-clients` 里，同一句问候被描述成带 JSON Schema 的工具，与 REST 和 GraphQL 一同挂载在 `12000` 端口的 `/mcp` 下。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/examples/06-clients/main.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "fn greeter() -> @moonmcp.Server {\n  let mcp = @moonmcp.Server::new(\"greet\", version=\"0.1.0\")\n  mcp.tool(\n    \"greet\",\n    args => {\n      let name = match args.get(\"name\") {\n        Some(String(name)) => name\n        _ => \"stranger\"\n      }\n      Json::string(\"Hello, \" + name)\n    },\n    description=\"Greet someone by name\",\n    input_schema={\n      \"type\": \"object\",\n      \"properties\": { \"name\": { \"type\": \"string\" } },\n      \"required\": [\"name\"],\n    },\n  )\n  mcp\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dag-cell",
+      "patterns": ["P10", "P13"],
+      "title": {
+        "en": "Topological DAG sandbox engine",
+        "zh": "拓扑 DAG 沙盒引擎"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The interactive widget at the top executes `ai_eval_dag` from `engine/src/ai.mbt`, clamping sample count into `[1, 10000]` before recomputing `mean` and `score`.",
+            "zh": "页首交互控件直接执行 `engine/src/ai.mbt` 的 `ai_eval_dag`：先将样本数钳制在 `[1, 10000]`，再按拓扑序重算 `mean` 与 `score`。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/ai.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"ai_eval_dag\")\npub fn ai_eval_dag(samples : Int, temp_pct : Int) -> String {\n  let n = if samples < 1 { 1 } else if samples > 10000 { 10000 } else { samples }\n  let temp = temp_pct.to_double() / 100.0\n  let mut sum = 0.0\n  for i in 1..<=n {\n    let x = ((i * 37) % 100).to_double() / 100.0\n    sum = sum + x\n  }\n  let mean = sum / n.to_double()\n  let scaled = mean * (1.0 - temp * 0.25)\n  let pct = (scaled * 1000.0).to_int().to_double() / 10.0\n  \"cell[n]=\\{n} -> cell[mean]=\\{(mean * 100.0).to_int()}% -> cell[score]=\\{pct}%\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": {
+        "en": "Run it and try it",
+        "zh": "运行与动手改"
+      },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "moon run src/examples/00-nine-in-one --target native", "out": [] },
+            { "cmd": "moon run src/examples/01-lifecycle --target native", "out": [] },
+            { "cmd": "moon run src/examples/06-clients --target native", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三处练习" },
+          "items": [
+            {
+              "en": "Replace the `Fake` provider response in `00-nine-in-one` and confirm the rendered prompt remains unchanged.",
+              "zh": "替换 `00-nine-in-one` 中 `Fake` 提供者的返回值，确认渲染出的提示词保持不变。"
+            },
+            {
+              "en": "In `01-lifecycle`, pass a different JSON answer to `graph.resume_with` and trace the checkpoint lines printed after resume.",
+              "zh": "在 `01-lifecycle` 中向 `graph.resume_with` 传入不同 JSON 答案，观察恢复后的日志输出。"
+            },
+            {
+              "en": "Adjust `samples` and `temp_pct` in the live sandbox and verify `cell[n]` is always bounded within `[1, 10000]`.",
+              "zh": "调整页首沙盒的 `samples` 与 `temp_pct`，验证 `cell[n]` 始终被限制在 `[1, 10000]`。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "You can now", "zh": "你现在会了" },
+          "items": [
+            {
+              "en": "Test prompt templates deterministically through `@fake.Fake` without network access.",
+              "zh": "通过 `@fake.Fake` 在离线环境确定性测试提示模板。"
+            },
+            {
+              "en": "Pause and resume stateful agent workflows with `moonstate` checkpoints.",
+              "zh": "利用 `moonstate` 检查点中断并恢复有状态智能体流程。"
+            },
+            {
+              "en": "Serve REST, GraphQL, and MCP tools together on one listener.",
+              "zh": "在同一监听端口同时提供 REST、GraphQL 与 MCP 工具。"
             }
           ]
         }

@@ -471,14 +471,35 @@
                 "en": "a run that stops at a node and continues from it",
                 "zh": "停在某个节点、再从那里继续的运行"
               }
+            ],
+            [
+              {
+                "en": "jobs, discovery, breakers and config",
+                "zh": "定时任务、服务发现、熔断与配置"
+              },
+              {
+                "en": "moontask, moonsd, moonward, moonknob",
+                "zh": "moontask、moonsd、moonward、moonknob"
+              },
+              {
+                "en": "the cloud-native governance layer around a service",
+                "zh": "围绕服务的云原生治理层"
+              }
             ]
           ]
         },
         {
           "type": "p",
           "text": {
-            "en": "The repository is the rest of the map: `src/examples/` has one program per idea, `src/server/` is the service the chapters build, and `README.md` lists the thirteen libraries in the order a request meets them. Every code block in this course is compiled in CI, so a page that drifts from the source fails the build before it reaches you.",
-            "zh": "仓库就是地图的其余部分：`src/examples/` 一个想法一个程序，`src/server/` 是各章搭起来的那个服务，`README.md` 按请求经过的顺序列着十三个库。这门课里每个代码块都在 CI 里编译，所以页面一旦和源码脱节，在到你手里之前构建就已经红了。"
+            "en": "Beyond the backend course, five sibling tracks cover the rest of the stack: [Frontend & UI](track-ui.html), [AI & scientific](track-ai.html), [Data structures & graphs](track-stl.html), [Game engine & rollback](track-game.html), and [Systems, registers & protocols](track-sys.html).",
+            "zh": "后端主线之外，其余五个轨道覆盖栈的另一面：[前端与界面](track-ui.html)、[智能与科学计算](track-ai.html)、[数据结构与图算法](track-stl.html)、[游戏引擎与回滚联机](track-game.html)与[底层驱动、寄存器与协议](track-sys.html)。"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "The repository is the rest of the map: `src/examples/` has one program per idea, `src/server/` is the service the chapters build, and `README.md` lists the libraries in the order a request meets them. Every code block in this course is compiled or matched verbatim against source in CI, so a page that drifts from the code fails the build before it reaches you.",
+            "zh": "仓库就是地图的其余部分：`src/examples/` 一个想法一个程序，`src/server/` 是各章搭起来的那个服务，`README.md` 按请求经过的顺序列着各库。这门课里每个代码块都在 CI 里实编或逐行比对源码，所以页面一旦和代码脱节，在到你手里之前构建就已经红了。"
           }
         },
         {

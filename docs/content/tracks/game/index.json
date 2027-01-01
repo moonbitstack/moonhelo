@@ -57,16 +57,122 @@
               { "en": "Frame state hash matches across latency injection", "zh": "延迟注入下各端帧状态哈希一致" }
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "rollback-hash",
+      "patterns": ["P11", "P13"],
+      "title": {
+        "en": "Fixed-step ticks and FNV state hashing",
+        "zh": "定步长帧与 FNV 状态哈希"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Rollback netcode compares compact integer hashes instead of shipping whole worlds across the wire. `engine/src/game.mbt` advances integer position and velocity for a clamped frame count and folds both into an FNV-1a checksum.",
+            "zh": "回滚联机通过比对紧凑哈希而不是全量同步世界状态来校验一致。`engine/src/game.mbt` 在受限帧数内用整数推进位置与速度，并把两者折入 FNV-1a 校验和。"
+          }
         },
         {
           "type": "code",
           "variants": [
             {
               "style": "function",
-              "file": "preview/rollback.mbt",
+              "file": "engine/src/game.mbt",
               "lang": "moonbit",
-              "check": "skip",
-              "code": "// Illustrative Phase A rollback tick snippet\nstruct TickState {\n  frame : Int\n  pos_x : Int\n  vel_x : Int\n}\n\nfn step(s : TickState, input_dx : Int) -> TickState {\n  let vel = s.vel_x + input_dx\n  { frame: s.frame + 1, pos_x: s.pos_x + vel, vel_x: vel }\n}"
+              "check": "quote",
+              "code": "#export_name(\"game_step_hash\")\npub fn game_step_hash(frames : Int, input_dx : Int) -> String {\n  let steps = if frames < 0 { 0 } else if frames > 240 { 240 } else { frames }\n  let mut pos_x = 0\n  let mut vel_x = 0\n  let mut h = 2166136261U\n  for _ in 0..<steps {\n    vel_x = vel_x + input_dx\n    pos_x = pos_x + vel_x\n    h = (h ^ pos_x.reinterpret_as_uint()) * 16777619U\n    h = (h ^ vel_x.reinterpret_as_uint()) * 16777619U\n  }\n  \"frame=\\{steps} pos=\\{pos_x} vel=\\{vel_x} hash=\\{h}\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snapshot-render",
+      "patterns": ["P01", "P09"],
+      "title": {
+        "en": "Read-only frame presentation across CPU and GPU",
+        "zh": "CPU 与 GPU 只读帧快照呈现"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The same rule that keeps `examples/mwcz` fast keeps game rendering deterministic: simulation emits a frame snapshot, and presentation chooses CPU, GPU, or Dual backends without writing back into simulation state.",
+            "zh": "与 `examples/mwcz` 相同的设计原则也保障了游戏渲染的确定性：仿真层输出只读帧快照，表现层自由选择 CPU、GPU 或双后端，绝不反向修改仿真状态。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let cpu = match mode {\n    @model.RenderMode::Cpu | @model.RenderMode::Dual =>\n      Some(self.cpu.render(frame))\n    @model.RenderMode::Gpu => None\n  }\n  let gpu = match mode {\n    @model.RenderMode::Gpu | @model.RenderMode::Dual =>\n      Some(self.gpu.render(frame))\n    @model.RenderMode::Cpu => None\n  }"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "title": { "en": "Why frame hashes catch desync early", "zh": "为何帧哈希能尽早暴露失步" },
+          "text": {
+            "en": "A single off-by-one tick or unseeded random draw changes every subsequent FNV hash, making divergence reproducible on the exact frame it first occurred.",
+            "zh": "哪怕只有一帧步进偏差或未设种子的随机调用，都会立刻改变后续所有 FNV 哈希，使失步精确复现在首次分叉的那一帧。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": {
+        "en": "Verify and try it",
+        "zh": "验证与动手改"
+      },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon test --target native -C examples/mwcz", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三处练习" },
+          "items": [
+            {
+              "en": "Run the sandbox twice with identical `(frames, input_dx)` values and verify the printed `hash=` matches bit-for-bit.",
+              "zh": "用相同的 `(frames, input_dx)` 运行沙盒两次，确认输出的 `hash=` 完全一致。"
+            },
+            {
+              "en": "Change `input_dx` from `1` to `2` at `frames = 60` and note how both `pos` and `hash` diverge immediately.",
+              "zh": "在 `frames = 60` 时把 `input_dx` 从 `1` 改为 `2`，观察 `pos` 与 `hash` 如何立刻分叉。"
+            },
+            {
+              "en": "Test clamping by passing `frames = 999` and confirming it caps at `240`.",
+              "zh": "传入 `frames = 999`，确认引擎将其上限钳制在 `240` 帧。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "You can now", "zh": "你现在会了" },
+          "items": [
+            {
+              "en": "Keep simulation ticks deterministic with fixed steps, integer logic, and seeded PRNG.",
+              "zh": "用固定步长、整数状态与带种子伪随机维持仿真确定性。"
+            },
+            {
+              "en": "Verify rollback peers using compact frame-state hashes.",
+              "zh": "用紧凑的帧状态哈希验证回滚联机各端是否一致。"
+            },
+            {
+              "en": "Decouple rendering backends cleanly behind read-only frame snapshots.",
+              "zh": "在只读帧快照边界之后干净地解耦渲染后端。"
             }
           ]
         }

@@ -7,8 +7,8 @@
     "zh": "前端与界面轨"
   },
   "lead": {
-    "en": "Split-pane interactive track covering browser rendering, desktop GUI, terminal UI, dashboards, and layout panes. Left pane walks through the model; right pane previews real compiled Wasm/JS artifacts.",
-    "zh": "分栏交互学习轨：覆盖浏览器渲染、桌面 GUI、终端 UI、仪表盘与面板布局。左栏讲模型，右栏预留真实编译的 Wasm/JS 实时预览画布。"
+    "en": "Split-pane interactive track covering browser rendering, desktop GUI, terminal UI, dashboards, and layout panes. One layout IR drives CPU raster, GPU pipelines, and terminal cells.",
+    "zh": "分栏交互学习轨：覆盖浏览器渲染、桌面 GUI、终端 UI、仪表盘与面板布局。同一布局 IR 同时驱动 CPU 光栅、GPU 管线与终端字符单元。"
   },
   "foot": {
     "en": "Track 1 · Frontend & UI",
@@ -68,18 +68,18 @@
       ]
     },
     {
-      "id": "split-preview",
-      "patterns": ["P01", "P10"],
+      "id": "mwcz-dual",
+      "patterns": ["P01", "P09"],
       "title": {
-        "en": "Split-pane reactive loop",
-        "zh": "分栏响应式联动"
+        "en": "Dual CPU and GPU rendering with idle zero-redraw",
+        "zh": "CPU 与 GPU 双后端渲染及空闲零重绘"
       },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "A view is a pure projection from state to layout nodes. Updating the counter recomputes only the affected node.",
-            "zh": "视图是从状态到布局节点的纯投影；更新计数仅重算受影响的节点。"
+            "en": "`examples/mwcz` lowers an immediate-mode `moonegui` tree into a backend-agnostic `@moonsurf/spec.Frame`. Because rendering depends only on the frame value, switching between CPU raster and GPU shaders requires no edits to the UI tree.",
+            "zh": "`examples/mwcz` 把即时模式 `moonegui` 树降级为与后端无关的 `@moonsurf/spec.Frame`。渲染只依赖帧值本身，在 CPU 光栅与 GPU 着色器间切换无需改动 UI 树。"
           }
         },
         {
@@ -87,20 +87,150 @@
           "variants": [
             {
               "style": "function",
-              "file": "preview/counter.mbt",
+              "file": "examples/mwcz/src/ui/view.mbt",
               "lang": "moonbit",
-              "check": "skip",
-              "code": "// Illustrative Phase A UI snippet\nstruct Counter {\n  count : Int\n}\n\nfn view(state : Counter) -> String {\n  \"count = \" + state.count.to_string()\n}"
+              "check": "quote",
+              "code": "pub fn build_frame(\n  ws : @model.Workspace,\n  vp : @spec.Viewport,\n  stats : FrameStats,\n) -> @spec.Frame {\n  let theme_kind = ws.theme_kind()\n  let base_style = match theme_kind {\n    @style.ThemeKind::Light => @ctx.light\n    _ => @ctx.dark\n  }\n  let app = @surf.EguiApp::new(\n    ui => draw_workspace(ui, ws, stats),\n    style=base_style,\n    title=\"mwcz · \" + ws.mode.label(),\n  )\n  let raw = @spec.RawInput::new(vp, now=0.0, dt=0.016)\n  @surf.step_for_target(app, raw, @surf.TargetProfile::DesktopSoft)\n}"
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "The presenter caches the last `(revision, mode)` pair. When neither changed, `DualEngine::present` short-circuits immediately and skips both renderers.",
+            "zh": "渲染协调器缓存最近一次 `(revision, mode)`。两者都未变化时，`DualEngine::present` 直接短路，同时跳过 CPU 与 GPU 渲染。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  if self.last_revision == revision && self.last_mode == Some(mode) {\n    self.skipped_idle_frames = self.skipped_idle_frames + 1\n    return {\n      mode,\n      revision,\n      skipped_idle: true,\n      cmd_count: frame.draw.length(),\n      cpu: self.cpu.last,\n      gpu: self.gpu.last,\n    }\n  }"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dbmux-state",
+      "patterns": ["P04", "P01"],
+      "title": {
+        "en": "Pure terminal UI state in dbmux",
+        "zh": "dbmux 的纯终端 UI 状态"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Terminal interfaces follow the same separation. In `examples/dbmux`, keyboard handling updates state and returns a `Command` value instead of opening a socket directly, so every shortcut is testable without a database.",
+            "zh": "终端界面遵循相同的边界分离。在 `examples/dbmux` 中，按键处理只更新状态并返回 `Command` 值，不直接访问套接字，因此每个快捷键都能在无数据库环境下单测。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/dbmux/src/shell/state.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub(all) enum Command {\n  OpenTable(schema~ : String?, table~ : String)\n  Reload\n  RunQuery(text~ : String)\n  Save(statements~ : Array[String], expected~ : Array[Int64])\n  ExportCsv(path~ : String)\n  ExportJson(path~ : String)\n  Quit\n}"
             }
           ]
         },
         {
           "type": "note",
-          "title": { "en": "Wasm sandbox status", "zh": "Wasm 沙盒状态" },
+          "title": { "en": "Why modes stay explicit", "zh": "为什么要显式建模交互模式" },
           "text": {
-            "en": "Browser Wasm/JS bundle mounting lives in `docs/engine/` (gitignored) and is compiled during Phase A build integration.",
-            "zh": "浏览器端 Wasm/JS 产物挂载于 `docs/engine/`（已忽略不入库），于 Phase A 构建集成阶段按需编入。"
+            "en": "`dbmux` models `Browse`, `Palette`, `Help`, `Confirm`, `Preview`, and `Typing` as an explicit enum so modal dialogs never leak keystrokes into the pane behind them.",
+            "zh": "`dbmux` 把 `Browse`、`Palette`、`Help`、`Confirm`、`Preview` 与 `Typing` 建成显式枚举，弹窗打开时按键绝不会穿透到底层面板。"
           }
+        }
+      ]
+    },
+    {
+      "id": "split-preview",
+      "patterns": ["P01", "P10"],
+      "title": {
+        "en": "Live split-pane sandbox engine",
+        "zh": "实时分栏沙盒引擎"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The interactive control above runs the compiled MoonBit JS bundle built from `engine/src/ui.mbt`. The same counter projects cleanly into HTML DOM, Canvas 2D, or Terminal Cell output.",
+            "zh": "页首交互控件运行的是由 `engine/src/ui.mbt` 实编产出的 MoonBit JS 沙盒。同一计数值可无损投影为 HTML DOM、Canvas 2D 或终端字符单元。"
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/ui.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"ui_render\")\npub fn ui_render(count : Int, mode : Int) -> String {\n  let label = if mode == 0 {\n    \"HTML DOM\"\n  } else if mode == 1 {\n    \"Canvas 2D\"\n  } else {\n    \"Terminal Cell\"\n  }\n  let bar_len = if count < 0 { 0 } else if count > 12 { 12 } else { count }\n  let bar = StringBuilder()\n  for _ in 0..<bar_len {\n    bar.write_char('█')\n  }\n  for _ in bar_len..<12 {\n    bar.write_char('░')\n  }\n  \"[\\{label}] count=\\{count} meter=\\{bar.to_string()}\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": {
+        "en": "Run it and try it",
+        "zh": "运行与动手改"
+      },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon test --target native -C examples/mwcz", "out": [] },
+            { "cmd": "moon test --target native -C examples/dbmux", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三处练习" },
+          "items": [
+            {
+              "en": "In `examples/mwcz`, present the same `revision` twice in `DualEngine::present` and confirm `skipped_idle` turns `true`.",
+              "zh": "在 `examples/mwcz` 中以相同 `revision` 连续调用两次 `DualEngine::present`，确认 `skipped_idle` 返回 `true`。"
+            },
+            {
+              "en": "Switch `RenderMode` between `Cpu`, `Gpu`, and `Dual` and compare the `C:px` and `G:tris` lines emitted by `DualReport::summary`.",
+              "zh": "在 `Cpu`、`Gpu`、`Dual` 三种模式间切换，对照 `DualReport::summary` 输出的 `C:px` 与 `G:tris` 统计。"
+            },
+            {
+              "en": "Add a fourth projection mode to `engine/src/ui.mbt`, rebuild with `scripts/build_engine.py`, and verify the live widget updates.",
+              "zh": "给 `engine/src/ui.mbt` 添加第四种投影标签，重跑 `scripts/build_engine.py`，观察页首沙盒输出。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "You can now", "zh": "你现在会了" },
+          "items": [
+            {
+              "en": "Separate a UI tree from the backend that rasterizes it using `@moonsurf/spec.Frame`.",
+              "zh": "用 `@moonsurf/spec.Frame` 把界面树与光栅后端彻底解耦。"
+            },
+            {
+              "en": "Short-circuit idle frames via `(revision, mode)` checks instead of redrawing continuously.",
+              "zh": "通过 `(revision, mode)` 脏标记实现空闲帧零重绘。"
+            },
+            {
+              "en": "Model terminal interactions as pure state transitions that return `Command` values.",
+              "zh": "把终端交互建模为返回 `Command` 值的纯状态迁移。"
+            }
+          ]
         }
       ]
     }
