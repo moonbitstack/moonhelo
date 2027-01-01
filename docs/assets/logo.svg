@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>moonhelo</title><rect x="4" y="4" width="56" height="56" rx="14" fill="#2f6b57"/><rect x="8" y="8" width="48" height="48" rx="10" fill="none" stroke="#fbfaf6" stroke-opacity=".22" stroke-width="1.5"/><path d="M16 42l16 8 16-8M16 33l16 8 16-8" fill="none" stroke="#8ed3b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 24l16-10 16 10-16 10Z" fill="#fbfaf6"/><circle cx="32" cy="24" r="4.5" fill="#a05a3c"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>moonhelo</title>
+  <style>
+    rect { fill: #2f6b57; }
+    path { fill: none; stroke: #f4f1ea; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    circle { fill: #f4f1ea; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #8ed3b0; }
+      path { stroke: #121514; }
+      circle { fill: #121514; }
+    }
+  </style>
+  <rect width="32" height="32" rx="7"/>
+  <path d="M9 21L16 11l7 10"/>
+  <circle cx="16" cy="11" r="2.6"/>
+</svg>

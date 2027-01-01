@@ -478,7 +478,7 @@ def head(site: dict, page: dict, css_prefix: str = "") -> str:
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
   </button>
   <a class="brand" href="{css_prefix}index.html">
-    <img src="assets/logo.svg" alt="" width="24" height="24" style="flex:none">
+    <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
     {bi(BRAND, "span", "brand__name")}
   </a>
   <div class="topbar__end">
