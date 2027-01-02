@@ -14,6 +14,7 @@
     "en": "Track 5 · Game Engine & Rollback",
     "zh": "第五轨 · 游戏引擎与回滚联机"
   },
+  "paradigm": "game",
   "sections": [
     {
       "id": "stack",
@@ -393,7 +394,8 @@
               "check": "quote",
               "code": "#export_name(\"game_step_hash\")\npub fn game_step_hash(frames : Int, input_dx : Int) -> String {\n  let steps = if frames < 0 { 0 } else if frames > 240 { 240 } else { frames }\n  let mut pos_x = 0\n  let mut vel_x = 0\n  let mut h = 2166136261U\n  for _ in 0..<steps {\n    vel_x = vel_x + input_dx\n    pos_x = pos_x + vel_x\n    h = (h ^ pos_x.reinterpret_as_uint()) * 16777619U\n    h = (h ^ vel_x.reinterpret_as_uint()) * 16777619U\n  }\n  \"frame=\\{steps} pos=\\{pos_x} vel=\\{vel_x} hash=\\{h}\"\n}"
             }
-          ]
+          ],
+          "focus": "game"
         }
       ]
     },
@@ -413,20 +415,15 @@
           }
         },
         {
-          "type": "code",
-          "variants": [
-            {
-              "style": "function",
-              "file": "examples/mwcz/src/render/dual.mbt",
-              "lang": "moonbit",
-              "check": "quote",
-              "code": "  let cpu = match mode {\n    @model.RenderMode::Cpu | @model.RenderMode::Dual =>\n      Some(self.cpu.render(frame))\n    @model.RenderMode::Gpu => None\n  }\n  let gpu = match mode {\n    @model.RenderMode::Gpu | @model.RenderMode::Dual =>\n      Some(self.gpu.render(frame))\n    @model.RenderMode::Cpu => None\n  }"
-            }
-          ]
+          "type": "example",
+          "key": "renderer"
         },
         {
           "type": "note",
-          "title": { "en": "Why frame hashes catch desync early", "zh": "为何帧哈希能尽早暴露失步" },
+          "title": {
+            "en": "Why frame hashes catch desync early",
+            "zh": "为何帧哈希能尽早暴露失步"
+          },
           "text": {
             "en": "A single off-by-one tick or unseeded random draw changes every subsequent FNV hash, making divergence reproducible on the exact frame it first occurred.",
             "zh": "哪怕只有一帧步进偏差或未设种子的随机调用，都会立刻改变后续所有 FNV 哈希，使失步精确复现在首次分叉的那一帧。"

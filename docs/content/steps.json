@@ -1,0 +1,77 @@
+{
+  "ch01-service": {
+    "section": "run",
+    "en": "[Set up the project](index.html#setup), start the server, then request `/ping` in a second terminal. Look for `pong`.",
+    "zh": "先[准备环境](index.html#setup)并启动服务，在另一个终端请求 `/ping`，确认收到 `pong`。"
+  },
+  "ch02-spec": {
+    "section": "model",
+    "en": "Pick one field in `greet.api`. Follow it into the generated model, then find where the service reads it.",
+    "zh": "在 `greet.api` 中选一个字段，找到它在生成模型里的位置，再看看服务在哪里读取它。"
+  },
+  "ch03-rows": {
+    "section": "query",
+    "en": "Look up note `1` with each of the three queries. Try an ID that is missing and compare the results.",
+    "zh": "用三种查询方式读取 ID 为 `1` 的笔记。再试一个不存在的 ID，对比返回结果。"
+  },
+  "ch04-surfaces": {
+    "section": "call",
+    "en": "Open the generated API document, then send a GraphQL query to the same server. Compare the response bodies.",
+    "zh": "打开生成的接口文档，再向同一个服务发送 GraphQL 查询，比较两次响应的正文。"
+  },
+  "ch05-rpc": {
+    "section": "discover",
+    "en": "Look up the service through reflection before calling it. Match the discovered method to its declaration in the proto file.",
+    "zh": "先通过反射发现服务，再发起调用。对照发现的方法和 proto 文件里的声明。"
+  },
+  "ch06-assembly": {
+    "section": "log",
+    "en": "Send one request and locate its access log. Which layer recorded the status code?",
+    "zh": "发出一条请求，找到对应的访问日志。是哪一层记录了状态码？"
+  },
+  "ch07-stopping": {
+    "section": "interrupt",
+    "en": "Predict the order of the shutdown hooks, then interrupt the server and check the log.",
+    "zh": "先预测各个停机钩子的执行顺序，再中断服务，对照日志验证。"
+  },
+  "ch08-tour": {
+    "section": "lines",
+    "en": "Run the example once. Match each line of output to a [library on the cover](index.html#stack).",
+    "zh": "把示例完整跑一遍。逐行对照[首页的九个库](index.html#stack)，找出每行输出对应的库。"
+  },
+  "ch09-edges": {
+    "section": "refuse",
+    "en": "Start with a request the service rejects. Find the check that stops it before a write can happen.",
+    "zh": "从一条被拒绝的请求开始，找出写入前拦下它的检查。"
+  },
+  "ch10-map": {
+    "section": "next",
+    "en": "Choose one feature of the service. Trace the libraries it needs, then pick a second [learning track](index.html#tracks).",
+    "zh": "选一个服务功能，梳理它依赖的库，再挑一条[学习轨道](index.html#tracks)继续。"
+  },
+  "track-ui": {
+    "section": "split-preview",
+    "en": "Set the count to 13 and switch surfaces. The count stays at 13 even when the 12 segments are full.",
+    "zh": "把计数调到 13，轮流切换三种界面。观察进度条满 12 格后，计数仍然是 13。"
+  },
+  "track-ai": {
+    "section": "dag-cell",
+    "en": "Keep the sample count fixed and raise the temperature. Watch which cell changes and which two stay put.",
+    "zh": "固定样本数，调高温度。观察哪个单元格发生变化，哪两个保持原值。"
+  },
+  "track-stl": {
+    "section": "shortest-path",
+    "en": "Keep target 4. Step forward until the gold path costs 6. Step back to see which edge shortened it.",
+    "zh": "保留终点 4，逐步推进，直到金色路径的代价变成 6。退回一步，找出缩短路径的那条边。"
+  },
+  "track-game": {
+    "section": "rollback-hash",
+    "en": "Bookmark a frame, change the input, then rewind. Check that both the position and hash return to their saved values.",
+    "zh": "记录当前帧，修改输入，再回到记录帧。核对位置和哈希是否都恢复到原值。"
+  },
+  "track-sys": {
+    "section": "simbus-fsm",
+    "en": "Open the device, try a read-only write, then close and clear it. Watch bits `b1` and `b2` at address `0x04`.",
+    "zh": "打开设备，试着写只读位，再关闭并清零。观察地址 `0x04` 的 `b1` 和 `b2`。"
+  }
+}

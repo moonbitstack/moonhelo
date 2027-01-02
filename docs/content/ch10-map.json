@@ -349,15 +349,8 @@
           }
         },
         {
-          "type": "code",
-          "variants": [
-            {
-              "style": "function",
-              "file": "src/examples/06-clients/main.mbt",
-              "lang": "moonbit",
-              "code": "    let mcp = @client.Client::connect(@http.Http::new(base + \"/mcp\"))\n    let answer = mcp.call_tool(\"greet\", arguments={ \"name\": \"Ada\" })"
-            }
-          ]
+          "type": "example",
+          "key": "client"
         },
         {
           "type": "term",

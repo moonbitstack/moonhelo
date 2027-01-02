@@ -1,0 +1,12 @@
+:root { --accent: light-dark(#99520b,#f7bf70); --panel: light-dark(#f4f0e5,#29261c); }
+.bus { padding: 18px; display: grid; gap: 12px; background: #212622; color: #f9bc66; align-items: center; grid-template-columns: auto 1fr; }
+.bits { display: grid; grid-template-columns: repeat(8,1fr); gap: 4px; font: 24px/1.4 var(--mono); text-align: center; }
+.bits > span { background: #151814; padding: 6px 0; color: #bfb999; }
+.bits small { display: block; font-size: 11px; color: #a5ab94; }
+.bits [data-bit="1"] { color: #ffcb6a; text-shadow: 0 0 10px #f8b742; box-shadow: inset 0 -2px currentColor; }
+.states { display: flex; justify-content: space-between; font: 14px/1.5 var(--mono); color: var(--muted); }
+.lit { color: var(--accent); font-weight: bold; }
+.lit::before { content: "● "; }
+.history { font: 13px/1.5 var(--mono); white-space: pre-wrap; color: var(--muted); }
+.history:empty { display: none; }
+@media (max-width: 560px) { .bus { grid-template-columns: 1fr; padding: 10px; } }

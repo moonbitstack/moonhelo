@@ -111,9 +111,14 @@
               "style": "function",
               "file": "src/genmodel/models.g.mbt",
               "lang": "moonbit",
-              "code": "let user_model : @moonorm.Model[User] = @moonorm.Model::from_fields(\n  \"user\",\n  [\n    @moonorm.field(\"id\", IntType, h => h.id, primary_key=true, nullable=false),\n    @moonorm.field(\"name\", TextType, h => h.name, nullable=false),\n  ],\n  r => { id: r.read(0), name: r.read(1) },\n)\n\npub fn User::model() -> @moonorm.Model[User] {\n  user_model\n}"
+              "code": "let user_model : @moonorm.Model[User] = @moonorm.Model::from_fields(\n  \"user\",\n  [\n    @moonorm.field(\"id\", IntType, h => h.id, primary_key=true, nullable=false),\n    @moonorm.field(\"name\", TextType, h => h.name, nullable=false),\n  ],\n  r => { id: r.read(0), name: r.read(1) },\n)\n\npub fn User::model() -> @moonorm.Model[User] {\n  user_model\n}",
+              "hint": {
+                "en": "This is the generated expansion. Compare each `field` with its annotation, then follow `r.read` back to the record.",
+                "zh": "这里展示生成后的显式模型。把每个 `field` 和对应的注解配对，再顺着 `r.read` 找到还原记录的代码。"
+              }
             }
-          ]
+          ],
+          "paradigm": "models"
         },
         {
           "type": "p",

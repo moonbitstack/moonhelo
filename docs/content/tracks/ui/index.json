@@ -14,6 +14,7 @@
     "en": "Track 1 · Frontend & UI",
     "zh": "第一轨 · 前端与界面"
   },
+  "paradigm": "ui",
   "sections": [
     {
       "id": "layers",
@@ -93,6 +94,10 @@
               "code": "pub fn build_frame(\n  ws : @model.Workspace,\n  vp : @spec.Viewport,\n  stats : FrameStats,\n) -> @spec.Frame {\n  let theme_kind = ws.theme_kind()\n  let base_style = match theme_kind {\n    @style.ThemeKind::Light => @ctx.light\n    _ => @ctx.dark\n  }\n  let app = @surf.EguiApp::new(\n    ui => draw_workspace(ui, ws, stats),\n    style=base_style,\n    title=\"mwcz · \" + ws.mode.label(),\n  )\n  let raw = @spec.RawInput::new(vp, now=0.0, dt=0.016)\n  @surf.step_for_target(app, raw, @surf.TargetProfile::DesktopSoft)\n}"
             }
           ]
+        },
+        {
+          "type": "example",
+          "key": "renderer"
         },
         {
           "type": "p",
@@ -177,7 +182,8 @@
               "check": "quote",
               "code": "#export_name(\"ui_render\")\npub fn ui_render(count : Int, mode : Int) -> String {\n  let label = if mode == 0 {\n    \"HTML DOM\"\n  } else if mode == 1 {\n    \"Canvas 2D\"\n  } else {\n    \"Terminal Cell\"\n  }\n  let bar_len = if count < 0 { 0 } else if count > 12 { 12 } else { count }\n  let bar = StringBuilder()\n  for _ in 0..<bar_len {\n    bar.write_char('█')\n  }\n  for _ in bar_len..<12 {\n    bar.write_char('░')\n  }\n  \"[\\{label}] count=\\{count} meter=\\{bar.to_string()}\"\n}"
             }
-          ]
+          ],
+          "focus": "ui"
         }
       ]
     },

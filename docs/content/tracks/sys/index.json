@@ -14,6 +14,7 @@
     "en": "Track 6 · Drivers, Registers & Bare-Metal",
     "zh": "第六轨 · 底层驱动、寄存器与裸机"
   },
+  "paradigm": "sys",
   "sections": [
     {
       "id": "registers",
@@ -162,7 +163,8 @@
               "check": "quote",
               "code": "#export_name(\"sys_simbus_step\")\npub fn sys_simbus_step(state : Int, ev : Int) -> String {\n  let next = match (state, ev) {\n    (0, 1) => 1\n    (1, 2) => 2\n    (2, 0) => 0\n    _ => state\n  }\n  let name = if next == 0 { \"Idle\" } else if next == 1 { \"Open\" } else { \"Closed\" }\n  let ro_err = if ev == 9 { \" | RO write refused\" } else { \"\" }\n  \"state=\\{name}(\\{next}) reg[0x04]=\\{next << 1}\\{ro_err}\"\n}"
             }
-          ]
+          ],
+          "focus": "sys"
         }
       ]
     },
@@ -220,13 +222,25 @@
           "type": "code",
           "variants": [
             {
-              "style": "function",
+              "style": "host",
               "file": "guide/bare_qemu.mbt",
               "lang": "moonbit",
               "check": "skip",
-              "code": "let ring = @bare.RingConsoleSink::new()\nlet host_rc = @bare.run_bare_suite(cases, ring)\nlet uart = @bare.MmioUartSink::new(bus, base=0x1000_0000UL)\nlet qemu_rc = @bare.run_bare_qemu(cases, uart, finisher)"
+              "code": "let ring = @bare.RingConsoleSink::new()\nlet host_rc = @bare.run_bare_suite(cases, ring)"
+            },
+            {
+              "style": "qemu",
+              "file": "guide/bare_qemu.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let uart = @bare.MmioUartSink::new(bus, base=0x1000_0000UL)\nlet qemu_rc = @bare.run_bare_qemu(cases, uart, finisher)"
             }
-          ]
+          ],
+          "paradigm": "board",
+          "note": {
+            "en": "Illustrative setup. Supply your own cases, bus and finisher.",
+            "zh": "接线示意。请使用项目中的用例、总线和退出设备。"
+          }
         },
         {
           "type": "p",

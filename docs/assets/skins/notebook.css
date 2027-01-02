@@ -1,0 +1,19 @@
+:root { --accent: light-dark(#654385,#cfb3f5); --panel: light-dark(#f7f5ee,#25242d); }
+.lab [data-stage] { background: repeating-linear-gradient(transparent 0 23px,var(--wash) 23px 24px); }
+.cells { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px; }
+.cells > div { display: grid; position: relative; padding: 12px; border: 1px solid var(--rule-strong); background: var(--paper); }
+.cells > div:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 35%; color: var(--accent); }
+.cells i { height: 3px; background: var(--accent); }
+.cells strong { font: 400 28px/1.65 var(--serif); }
+.lab .cells code { color: var(--accent); white-space: nowrap; }
+@media (max-width: 365px) {
+  .lab .cells code span { display: none; }
+  .cells > div { text-align: center; }
+}
+@media (max-width: 560px) {
+  .cells { gap: 14px; }
+  .cells > div { padding: 8px 4px; }
+  .cells > div:not(:last-child)::after { right: -15px; font-size: 12px; }
+  .lab .cells code { font-size: 12px; }
+  .cells strong { font-size: 21px; }
+}

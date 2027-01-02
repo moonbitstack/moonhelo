@@ -1,0 +1,63 @@
+{
+  "sections": [
+    {
+      "id": "renderer",
+      "blocks": [
+        {
+          "type": "code",
+          "paradigm": "renderer",
+          "variants": [
+            {
+              "style": "dual",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let cpu = match mode {\n    @model.RenderMode::Cpu | @model.RenderMode::Dual =>\n      Some(self.cpu.render(frame))\n    @model.RenderMode::Gpu => None\n  }\n  let gpu = match mode {\n    @model.RenderMode::Gpu | @model.RenderMode::Dual =>\n      Some(self.gpu.render(frame))\n    @model.RenderMode::Cpu => None\n  }"
+            },
+            {
+              "style": "cpu",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let cpu = match mode {\n    @model.RenderMode::Cpu | @model.RenderMode::Dual =>\n      Some(self.cpu.render(frame))\n    @model.RenderMode::Gpu => None\n  }"
+            },
+            {
+              "style": "gpu",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let gpu = match mode {\n    @model.RenderMode::Gpu | @model.RenderMode::Dual =>\n      Some(self.gpu.render(frame))\n    @model.RenderMode::Cpu => None\n  }"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "client",
+      "blocks": [
+        {
+          "type": "code",
+          "paradigm": "client",
+          "variants": [
+            {
+              "style": "graphql",
+              "file": "src/examples/06-clients/main.mbt",
+              "lang": "moonbit",
+              "code": "    let field = http.post(\n      \"/graphql\",\n      body=@moonfetch.Body::Json({ \"query\": \"{ greeting(name: \\\"Ada\\\") }\" }),\n    )"
+            },
+            {
+              "style": "mcp",
+              "file": "src/examples/06-clients/main.mbt",
+              "lang": "moonbit",
+              "code": "    let mcp = @client.Client::connect(@http.Http::new(base + \"/mcp\"))\n    let answer = mcp.call_tool(\"greet\", arguments={ \"name\": \"Ada\" })"
+            }
+          ],
+          "note": {
+            "en": "Run `moon run src/examples/06-clients --target native` and compare the two replies for Ada.",
+            "zh": "运行 `moon run src/examples/06-clients --target native`，对比两条路径对 Ada 的问候。"
+          }
+        }
+      ]
+    }
+  ]
+}

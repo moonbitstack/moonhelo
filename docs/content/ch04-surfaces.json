@@ -161,6 +161,10 @@
             "en": "An unknown field is not a `400`: the query failed but the transport succeeded, so the answer is `200` with an `errors` document. A request without a JSON content type fails before the query is parsed, and that is `415`.",
             "zh": "未知字段不是 `400`：查询失败了，但传输成功了，所以答案是 `200` 加一份 `errors` 文档。不带 JSON content type 的请求在解析查询之前就失败，那是 `415`。"
           }
+        },
+        {
+          "type": "example",
+          "key": "client"
         }
       ]
     },

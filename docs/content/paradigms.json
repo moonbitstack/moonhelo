@@ -1,0 +1,435 @@
+{
+  "routes": {
+    "title": {
+      "en": "Routes",
+      "zh": "路由注册"
+    },
+    "library": "moonapi",
+    "lesson": "ch01-service#routes",
+    "choices": {
+      "annotation": {
+        "name": {
+          "en": "Annotations",
+          "zh": "注解式"
+        },
+        "hint": {
+          "en": "Mark each handler with `#app.get`. The build generates `register(app)` for you.",
+          "zh": "用 `#app.get` 标出处理函数，构建时自动生成 `register(app)`。"
+        }
+      },
+      "type": {
+        "name": {
+          "en": "View type",
+          "zh": "类式视图"
+        },
+        "hint": {
+          "en": "Implement `View` on a type. A `Greeter` instance carries its greeting into the handler.",
+          "zh": "让类型实现 `View`。由 `Greeter` 实例保存问候语，处理请求时从实例中读取。"
+        }
+      },
+      "function": {
+        "name": {
+          "en": "Function",
+          "zh": "函数式"
+        },
+        "hint": {
+          "en": "Register a handler beside its path with `app.get`, as in Express, Fastify or Hono.",
+          "zh": "用 `app.get` 把路径和处理函数写在一起，适合熟悉 Express、Fastify 或 Hono 的读者。"
+        }
+      }
+    }
+  },
+  "models": {
+    "title": {
+      "en": "Data models",
+      "zh": "数据模型"
+    },
+    "library": "moonorm",
+    "lesson": "ch02-spec#model",
+    "choices": {
+      "annotation": {
+        "name": {
+          "en": "Annotations",
+          "zh": "注解式"
+        },
+        "hint": {
+          "en": "Start with a struct. `#orm.table` and `#orm.column` describe how its fields map to a table.",
+          "zh": "从结构体出发，用 `#orm.table` 和 `#orm.column` 描述字段与表的对应关系。"
+        }
+      },
+      "function": {
+        "name": {
+          "en": "Explicit model",
+          "zh": "显式建模"
+        },
+        "hint": {
+          "en": "Read the field definitions and follow the decoder from each column to the record.",
+          "zh": "直接查看各列的定义，顺着解码函数看一行数据如何还原成记录。"
+        }
+      }
+    }
+  },
+  "queries": {
+    "title": {
+      "en": "Reading rows",
+      "zh": "数据查询"
+    },
+    "library": "moonorm · SQL",
+    "lesson": "ch03-rows#query",
+    "choices": {
+      "annotation": {
+        "name": {
+          "en": "SQL mapper",
+          "zh": "SQL 注解"
+        },
+        "hint": {
+          "en": "Write SQL once in `#sql.select`. The generated function binds the ID and returns a `Note?`.",
+          "zh": "用 `#sql.select` 写查询。生成的函数绑定 ID，返回 `Note?`。"
+        }
+      },
+      "model": {
+        "name": {
+          "en": "Generated model",
+          "zh": "生成模型"
+        },
+        "hint": {
+          "en": "Build a filter on `Note::model()`. The session decodes matching rows into an `Array[Note]`.",
+          "zh": "在 `Note::model()` 上构造过滤条件，会话将匹配的行解码为 `Array[Note]`。"
+        }
+      },
+      "manual": {
+        "name": {
+          "en": "Manual model",
+          "zh": "手写模型"
+        },
+        "hint": {
+          "en": "Apply the same filter to `note_by_hand`. Your own decoder reads each column.",
+          "zh": "把同一个过滤条件交给 `note_by_hand`，由手写的解码函数逐列读取。"
+        }
+      }
+    }
+  },
+  "ui": {
+    "title": {
+      "en": "Rendering surface",
+      "zh": "渲染表面"
+    },
+    "library": "ui_render",
+    "lesson": "track-ui#split-preview",
+    "choices": {
+      "dom": {
+        "name": {
+          "en": "DOM",
+          "zh": "DOM"
+        },
+        "hint": {
+          "en": "Read the counter as a document element with 12 individual segments.",
+          "zh": "把计数器看作一个页面元素，每一格都能单独更新。"
+        },
+        "lines": [
+          3,
+          4,
+          10
+        ]
+      },
+      "canvas": {
+        "name": {
+          "en": "Canvas",
+          "zh": "画布"
+        },
+        "hint": {
+          "en": "Draw the same meter as rectangles on a pixel surface.",
+          "zh": "把进度值投影成画布上的一组矩形。"
+        },
+        "lines": [
+          5,
+          6,
+          10
+        ]
+      },
+      "tty": {
+        "name": {
+          "en": "TTY",
+          "zh": "终端"
+        },
+        "hint": {
+          "en": "Represent each cell with a single glyph. Check what happens after 12.",
+          "zh": "每个终端单元格对应一个字符。观察计数超过 12 时的输出。"
+        },
+        "lines": [
+          8,
+          13,
+          16
+        ]
+      }
+    }
+  },
+  "ai": {
+    "title": {
+      "en": "Computation",
+      "zh": "计算方式"
+    },
+    "library": "ai_eval_dag",
+    "lesson": "track-ai#dag-cell",
+    "choices": {
+      "cells": {
+        "name": {
+          "en": "Reactive cells",
+          "zh": "响应式单元格"
+        },
+        "hint": {
+          "en": "Follow the dependencies. Temperature affects the score but leaves the sample mean alone.",
+          "zh": "顺着依赖关系观察。温度只影响评分，样本均值保持不变。"
+        },
+        "lines": [
+          3,
+          4,
+          10,
+          11
+        ]
+      },
+      "formula": {
+        "name": {
+          "en": "Derivation",
+          "zh": "公式推导"
+        },
+        "hint": {
+          "en": "Follow the same sample through the sum, mean and scaling factor. Only the final score is truncated to tenths of a percent.",
+          "zh": "依次查看求和、均值、缩放系数。评分在最后一步截断到百分数的小数点后一位。"
+        },
+        "lines": [
+          6,
+          7,
+          8,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  },
+  "stl": {
+    "title": {
+      "en": "Shortest path",
+      "zh": "最短路径"
+    },
+    "library": "Dijkstra",
+    "lesson": "track-stl#shortest-path",
+    "choices": {
+      "graph": {
+        "name": {
+          "en": "Graph",
+          "zh": "有向图"
+        },
+        "hint": {
+          "en": "Follow the gold path from node 0. Filled nodes have their final distances.",
+          "zh": "从节点 0 沿金色路径追踪。实心节点的最短距离已经确定。"
+        },
+        "lines": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "table": {
+        "name": {
+          "en": "Distance table",
+          "zh": "距离表"
+        },
+        "hint": {
+          "en": "Compare successive rows. A shorter route replaces the previous distance in the same column.",
+          "zh": "逐行对照。某一列的距离变小，就说明发现了一条更短的路径。"
+        },
+        "lines": [
+          13,
+          14,
+          15,
+          24,
+          25
+        ]
+      }
+    }
+  },
+  "game": {
+    "title": {
+      "en": "Simulation",
+      "zh": "模拟视角"
+    },
+    "library": "game_step_hash",
+    "lesson": "track-game#rollback-hash",
+    "choices": {
+      "scene": {
+        "name": {
+          "en": "Scene",
+          "zh": "场景"
+        },
+        "hint": {
+          "en": "One input changes velocity, then position. The sprite displays the resulting frame.",
+          "zh": "输入先改变速度，速度再改变位置。画面只负责显示结果。"
+        },
+        "lines": [
+          8,
+          9
+        ]
+      },
+      "trace": {
+        "name": {
+          "en": "Frame log",
+          "zh": "逐帧记录"
+        },
+        "hint": {
+          "en": "Compare the last few frames. Rewind to the same input and frame to recover the same hash.",
+          "zh": "逐帧对比位置、速度和哈希。回到相同的帧和输入，核对哈希是否一致。"
+        },
+        "lines": [
+          6,
+          10,
+          11
+        ]
+      }
+    }
+  },
+  "sys": {
+    "title": {
+      "en": "Device behavior",
+      "zh": "设备行为"
+    },
+    "library": "SimBus",
+    "lesson": "track-sys#simbus-fsm",
+    "choices": {
+      "bits": {
+        "name": {
+          "en": "Register",
+          "zh": "寄存器"
+        },
+        "hint": {
+          "en": "Read the register as eight bits. The state is shifted one position to the left.",
+          "zh": "从八个位读取寄存器的值。编码时将状态左移一位。"
+        },
+        "lines": [
+          10,
+          11
+        ]
+      },
+      "states": {
+        "name": {
+          "en": "State machine",
+          "zh": "状态机"
+        },
+        "hint": {
+          "en": "Look up the next state for each event. A read-only write leaves the device unchanged.",
+          "zh": "按事件查看下一个状态。尝试写只读位时，设备保持原状态。"
+        },
+        "lines": [
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      }
+    }
+  },
+  "renderer": {
+    "title": {
+      "en": "Frame renderer",
+      "zh": "帧渲染后端"
+    },
+    "library": "mwcz",
+    "lesson": "track-ui#mwcz-dual",
+    "choices": {
+      "dual": {
+        "name": {
+          "en": "Dual",
+          "zh": "双后端"
+        },
+        "hint": {
+          "en": "Pass the same frame to both renderers. Each returns its own report.",
+          "zh": "把同一帧交给两个渲染器，分别读取它们的报告。"
+        }
+      },
+      "cpu": {
+        "name": {
+          "en": "CPU",
+          "zh": "CPU"
+        },
+        "hint": {
+          "en": "In CPU mode, follow the first match. Only the software renderer receives the frame.",
+          "zh": "使用 CPU 模式时，顺着第一个 match 阅读。只有软件渲染器收到这一帧。"
+        }
+      },
+      "gpu": {
+        "name": {
+          "en": "GPU",
+          "zh": "GPU"
+        },
+        "hint": {
+          "en": "In GPU mode, the second match forwards the same frame to the GPU renderer.",
+          "zh": "使用 GPU 模式时，第二个 match 把同一帧交给 GPU 渲染器。"
+        }
+      }
+    }
+  },
+  "client": {
+    "title": {
+      "en": "Calling a service",
+      "zh": "调用服务"
+    },
+    "library": "greet",
+    "lesson": "ch10-map#outside",
+    "choices": {
+      "graphql": {
+        "name": {
+          "en": "GraphQL",
+          "zh": "GraphQL"
+        },
+        "hint": {
+          "en": "Select the greeting field with a query sent to /graphql.",
+          "zh": "向 /graphql 发送查询，选择 greeting 字段。"
+        }
+      },
+      "mcp": {
+        "name": {
+          "en": "MCP",
+          "zh": "MCP"
+        },
+        "hint": {
+          "en": "Pass the same name as a structured argument to the greet tool at /mcp.",
+          "zh": "连接 /mcp，将相同的名字作为结构化参数传给 greet 工具。"
+        }
+      }
+    }
+  },
+  "board": {
+    "title": {
+      "en": "Test target",
+      "zh": "测试目标"
+    },
+    "library": "moontest",
+    "lesson": "track-sys#bare-qemu",
+    "choices": {
+      "host": {
+        "name": {
+          "en": "Host",
+          "zh": "宿主机"
+        },
+        "hint": {
+          "en": "Run the cases on the host and collect console output in a ring buffer.",
+          "zh": "在宿主机运行用例，用环形缓冲区收集控制台输出。"
+        }
+      },
+      "qemu": {
+        "name": {
+          "en": "QEMU",
+          "zh": "QEMU"
+        },
+        "hint": {
+          "en": "Use the UART sink for output and the finisher for the exit status.",
+          "zh": "通过 UART 输出结果，使用 finisher 传递退出状态。"
+        }
+      }
+    }
+  }
+}

@@ -125,43 +125,91 @@
         {
           "type": "p",
           "text": {
-            "en": "Three spellings, one table. Choose by where the truth already lives: a spec you keep, a struct you have, or a statement you wrote.",
-            "zh": "三种写法，一张表。按「真相已经在哪里」来选：你已经维护的描述、你手上就有的结构体、或你写下的那条语句。"
+            "en": "The next two examples use a small `note` table. Compare the annotated struct with a model whose column definitions and row decoder are written by hand. Both describe `id` and `text`.",
+            "zh": "接下来用一张小表 `note` 做对照。先看带注解的结构体，再看手写的列定义和行解码函数。两种模型描述的都是 `id` 和 `text`。"
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "models",
+          "default": "annotation",
+          "variants": [
+            {
+              "style": "annotation",
+              "file": "src/examples/03-three-ways-data/models.mbt",
+              "lang": "moonbit",
+              "code": "#orm.table(name=\"note\")\npub struct Note {\n  #orm.column(primary_key=true, autoincrement=true)\n  id : Int64?\n  text : String\n}"
+            },
+            {
+              "style": "function",
+              "file": "src/examples/03-three-ways-data/hand_model.mbt",
+              "lang": "moonbit",
+              "code": "pub let note_by_hand : @moonorm.Model[Note] = @moonorm.Model::new(\n  \"note\",\n  [\n    @moonorm.column(\"id\", BigIntType, primary_key=true, autoincrement=true),\n    @moonorm.column(\"text\", TextType, nullable=false),\n  ],\n  note_from_row,\n  note_to_columns,\n)\n\nfn note_from_row(r : @moondb.Row) -> Note raise @moondb.DbError {\n  { id: Some(r.int64(0)), text: r.text(1), }\n}\n\nfn note_to_columns(n : Note) -> Array[(String, @moondb.Value)] {\n  [\n    (\"id\", @moondb.Value::Int64(n.id.unwrap_or(0L))),\n    (\"text\", @moondb.Value::Text(n.text)),\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "query",
+      "title": {
+        "en": "Read the same row three ways",
+        "zh": "同一行数据，三种查询方式"
+      },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Look up note `1`. Switch between the mapper and the two models, then predict what each returns if you ask for a missing row.",
+            "zh": "查找 ID 为 `1` 的笔记。在 SQL 映射和两种模型之间切换，再试着预测找不到该行时各自会返回什么。"
+          }
+        },
+        {
+          "type": "code",
+          "default": "annotation",
+          "paradigm": "queries",
+          "variants": [
+            {
+              "style": "annotation",
+              "file": "src/examples/03-three-ways-data/main.mbt",
+              "lang": "moonbit",
+              "code": "  let mapped = find_note(db, 1L)"
+            },
+            {
+              "style": "model",
+              "file": "src/examples/03-three-ways-data/main.mbt",
+              "lang": "moonbit",
+              "code": "  let generated = sess.fetch_as(\n    Note::model(),\n    Note::model().select().eq(\"id\", @moondb.Value::Int(1)),\n  )"
+            },
+            {
+              "style": "manual",
+              "file": "src/examples/03-three-ways-data/main.mbt",
+              "lang": "moonbit",
+              "code": "  let written = sess.fetch_as(\n    note_by_hand,\n    note_by_hand.select().eq(\"id\", @moondb.Value::Int(1)),\n  )"
+            }
+          ],
+          "note": {
+            "en": "For ID `1` every reader finds `first`. For a missing ID, the mapper returns `None` and both model queries return an empty array. [Run all three](#run).",
+            "zh": "查 ID `1` 时三种写法都读到 `first`。查不到时，SQL 映射返回 `None`，两种模型查询都返回空数组。[运行三种查询](#run)。"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "The SQL mapper starts with this declaration in `models.mbt`. The build turns it into `find_note` in `mapper.g.mbt`. Compare the placeholder with the call to `db.query` below.",
+            "zh": "SQL 映射从 `models.mbt` 中的声明开始。构建时会在 `mapper.g.mbt` 中生成 `find_note`。对照下面的 `db.query`，看看占位符如何变成绑定参数。"
           }
         },
         {
           "type": "code",
           "variants": [
             {
-              "style": "function",
-              "file": "src/examples/03-three-ways-data/hand_model.mbt",
-              "lang": "moonbit",
-              "code": "pub let note_by_hand : @moonorm.Model[Note] = @moonorm.Model::new(\n  \"note\",\n  [\n    @moonorm.column(\"id\", BigIntType, primary_key=true, autoincrement=true),\n    @moonorm.column(\"text\", TextType, nullable=false),\n  ],\n  note_from_row,\n  note_to_columns,\n)\n\nfn note_from_row(r : @moondb.Row) -> Note raise @moondb.DbError {\n  { id: Some(r.int64(0)), text: r.text(1), }\n}\n\nfn note_to_columns(n : Note) -> Array[(String, @moondb.Value)] {\n  [\n    (\"id\", @moondb.Value::Int64(n.id.unwrap_or(0L))),\n    (\"text\", @moondb.Value::Text(n.text)),\n  ]\n}"
-            },
-            {
-              "style": "type",
-              "file": "src/examples/03-three-ways-data/models.mbt",
-              "lang": "moonbit",
-              "code": "#orm.table(name=\"note\")\npub struct Note {\n  #orm.column(primary_key=true, autoincrement=true)\n  id : Int64?\n  text : String\n}"
-            },
-            {
               "style": "annotation",
               "file": "src/examples/03-three-ways-data/models.mbt",
               "lang": "moonbit",
               "code": "#sql.select(\"SELECT id, text FROM note WHERE id = #{id}\")\ndeclare fn find_note(db : &@moondb.Driver, id : Int64) -> Note? raise"
             }
-          ],
-          "note": {
-            "en": "All three are in `src/examples/03-three-ways-data`, and a test reads one row through each and compares. `moon run src/examples/03-three-ways-data` prints the three answers.",
-            "zh": "三种都在 `src/examples/03-three-ways-data` 里，测试用每种方式读同一行再比对。`moon run src/examples/03-three-ways-data` 会把三个答案打印出来。"
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The annotation form is the only one that produces a second file. `#orm.table` generates `Note::model()`; `#sql.select` generates the function body. Both land in `*.g.mbt` that the formatter ignores and CI regenerates.",
-            "zh": "注解是唯一会多出一个文件的写法。`#orm.table` 生成 `Note::model()`，`#sql.select` 生成函数体；两者都落在 `*.g.mbt`，格式化器不管它们，CI 负责重建。"
-          }
+          ]
         },
         {
           "type": "code",

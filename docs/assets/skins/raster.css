@@ -1,0 +1,6 @@
+:root { --accent: light-dark(#994128,#ffb293); --panel: light-dark(#f4ebe1,#29232a); }
+.lab canvas { image-rendering: pixelated; }
+.lab, .lab button, .doc .code { border-radius: 0; }
+.lab .actions button:first-child { background: var(--accent); color: var(--accent-ink); min-width: 72px; }
+.snapshot { color: var(--accent); }
+.snapshot:empty { display: none; }

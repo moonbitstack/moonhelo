@@ -1,0 +1,11 @@
+:root { --accent: light-dark(#155d81,#8bd6fa); --panel: light-dark(#eef4f6,#192d35); }
+.call { display: block; color: var(--accent); margin-bottom: 14px; }
+.lab .actions { margin-top: 12px; }
+.surface { display: grid; align-content: center; justify-items: center; min-height: 160px; color: var(--accent); background: radial-gradient(var(--rule-strong) .7px,transparent .9px) center/12px 12px var(--paper); border: 1px solid var(--rule-strong); }
+.surface strong { font: 48px/1.4 var(--mono); }
+.surface .meter { width: 72%; height: 18px; display: grid; grid-template-columns: repeat(12,1fr); gap: 3px; }
+.surface .meter i { background: var(--rule); }
+.surface .meter .filled { background: var(--accent); }
+.surface[data-mode="1"] { background: #193448; }
+.surface[data-mode="2"] { background: #132625; color: #9ae8c2; }
+.surface code { font-size: 19px; }

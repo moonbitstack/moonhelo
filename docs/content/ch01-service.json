@@ -57,8 +57,8 @@
     {
       "id": "routes",
       "title": {
-        "en": "Three routes, three spellings",
-        "zh": "三条路由，三种写法"
+        "en": "Two routes, three styles",
+        "zh": "两条路由，三种写法"
       },
       "blocks": [
         {
@@ -71,35 +71,37 @@
         {
           "type": "code",
           "note": {
-            "en": "All three are in `src/examples/02-three-styles`, and a test asserts they answer the same bytes. `moon run src/examples/02-three-styles` prints one line per form.",
-            "zh": "三种写法都在 `src/examples/02-three-styles` 里，测试断言三者返回的字节相同。跑 `moon run src/examples/02-three-styles` 会各打印一行。"
+            "en": "Run `moon run src/examples/02-three-styles --target native`. All three return `200 pong` for `/ping` and `200 hello, Ada` for `/greet/Ada`.",
+            "zh": "运行 `moon run src/examples/02-three-styles --target native`。三种写法访问 `/ping` 都返回 `200 pong`，访问 `/greet/Ada` 都返回 `200 hello, Ada`。"
           },
           "variants": [
             {
-              "style": "function",
-              "file": "src/examples/02-three-styles/function_form.mbt",
+              "style": "annotation",
+              "file": "src/examples/02-three-styles/routes.mbt",
               "lang": "moonbit",
-              "code": "pub fn function_app() -> @moonapi.App {\n  let app = @moonapi.App::new()\n  app.get(\"/ping\", ctx => ping(ctx), summary=\"health check\")\n  app.get(\"/greet/{id}\", ctx => greet_one(ctx), summary=\"greet one name\")\n  app\n}"
+              "code": "#app.get(\"/ping\", summary=\"health check\")\nfn ping_route(_ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"pong\")\n}\n\n#app.get(\"/greet/{id}\", summary=\"greet one name\")\nfn greet_route(ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"hello, \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}\n\npub fn annotation_app() -> @moonapi.App {\n  let app = @moonapi.App::new()\n  register(app)\n  app\n}"
             },
             {
               "style": "type",
               "file": "src/examples/02-three-styles/view_form.mbt",
               "lang": "moonbit",
-              "code": "// A value answers the path, and carries what the handler needs.\nstruct Greeter {\n  greeting : String\n}\n\nfn greet_with(greeting : String, ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, greeting + \", \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}\n\nimpl @moonapi.View for Greeter with fn get(self) {\n  Some(ctx => greet_with(self.greeting, ctx))\n}\n\npub fn view_app(greeting : String) -> @moonapi.App {\n  let app = @moonapi.App::new()\n  app.get(\"/ping\", _ctx => @moonapi.text(200, \"pong\"), summary=\"health check\")\n  app.view(\"/greet/{id}\", Greeter::{ greeting, })\n  app\n}"
+              "code": "struct Greeter {\n  greeting : String\n}\n\nfn greet_with(greeting : String, ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, greeting + \", \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}\n\nimpl @moonapi.View for Greeter with fn get(self) {\n  Some(ctx => greet_with(self.greeting, ctx))\n}\n\npub fn view_app(greeting : String) -> @moonapi.App {\n  let app = @moonapi.App::new()\n  app.get(\"/ping\", _ctx => @moonapi.text(200, \"pong\"), summary=\"health check\")\n  app.view(\"/greet/{id}\", Greeter::{ greeting, })\n  app\n}"
             },
             {
-              "style": "annotation",
-              "file": "src/examples/02-three-styles/routes.mbt",
+              "style": "function",
+              "file": "src/examples/02-three-styles/function_form.mbt",
               "lang": "moonbit",
-              "code": "// The registration is generated: `moonx moonbitstack/moonapi/cmd/routes`\n// reads these two functions and writes register(app) into routes.g.mbt.\n#app.get(\"/ping\", summary=\"health check\")\nfn ping_route(_ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"pong\")\n}\n\n#app.get(\"/greet/{id}\", summary=\"greet one name\")\nfn greet_route(ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"hello, \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}"
+              "code": "pub fn function_app() -> @moonapi.App {\n  let app = @moonapi.App::new()\n  app.get(\"/ping\", ctx => ping(ctx), summary=\"health check\")\n  app.get(\"/greet/{id}\", ctx => greet_one(ctx), summary=\"greet one name\")\n  app\n}\n\nfn greet_one(ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"hello, \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}"
             }
-          ]
+          ],
+          "paradigm": "routes",
+          "default": "annotation"
         },
         {
           "type": "p",
           "text": {
-            "en": "The choice is not cosmetic. A function keeps the handler next to its path, which is what you want while the logic is short. A type that answers a path carries state with it, so one value can own a connection or a cache for as long as the route lives. Annotations move the registration into generated code, which is what keeps a route table readable once it has forty entries.",
-            "zh": "三种写法不是好不好看的问题。函数写法把处理函数放在路径旁边，逻辑短的时候最顺手。让一个类型去回答某条路径，可以把状态一起带上，于是一个值能在路由存活期间管住一条连接或一份缓存。注解把注册代码挪进生成物，路由表长到四十条时，靠它才读得下去。"
+            "en": "Follow `/greet/{id}` in each version. With annotations, the route sits above the function, much like a NestJS route decorator. The view keeps `greeting` on a value that can also hold a connection or cache. With functions, the path and handler meet in a single call.",
+            "zh": "对照三种写法中的 `/greet/{id}`。注解式把路径写在处理函数上方，位置类似 NestJS 的路由装饰器。类式视图将 `greeting` 放在实例上，也可以用同样方式持有连接或缓存。函数式则直接在一次调用中关联路径与处理函数。"
           }
         },
         {

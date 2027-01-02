@@ -2,7 +2,7 @@
 
 One page per chapter, and a cover. Every page carries both languages: each text
 node is emitted twice, tagged `data-lang`, and the reader picks one. Every code
-sample is emitted once per style it has — function, class, annotation — and the
+sample is emitted once per style it has — function, type, annotation — and the
 reader picks one of those too.
 
 Generated HTML is committed, so CI can rerun this and diff it.
@@ -13,20 +13,16 @@ Usage: python scripts/gen_site.py [--check]
 import argparse
 import hashlib
 import html
-import json
 import re
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DOCS = ROOT / "docs"
-CONTENT = DOCS / "content"
-LANGS = ("en", "zh")
-STYLES = ("function", "type", "annotation", "config", "spec")
+from course import DOCS, LANGS, PARADIGMS, load_course, read
+from plates import drawing
+
 STYLE_LABELS = {
-    "function": {"en": "Function", "zh": "函数"},
-    "type": {"en": "Types", "zh": "类型"},
-    "annotation": {"en": "Annotations", "zh": "注解"},
+    "function": {"en": "Function", "zh": "函数式"},
+    "type": {"en": "View type", "zh": "类式视图"},
+    "annotation": {"en": "Annotations", "zh": "注解式"},
     "config": {"en": "Config", "zh": "配置"},
     "spec": {"en": "From a spec", "zh": "描述生成"},
 }
@@ -34,7 +30,7 @@ STYLE_LABELS = {
 KEYWORDS = {
     "async", "break", "catch", "const", "continue", "else", "enum", "extern",
     "false", "fn", "for", "guard", "if", "impl", "import", "in", "is", "let",
-    "match", "mut", "noraise", "open", "priv", "pub", "raise", "return",
+    "declare", "as", "where", "match", "mut", "noraise", "open", "priv", "pub", "raise", "return",
     "self", "struct", "suberror", "test", "trait", "true", "try", "type",
     "typealias", "use", "while", "with", "derive",
 }
@@ -93,34 +89,32 @@ def highlight(code: str, lang: str) -> str:
     if lang == "shell":
         return highlight_shell(code)
     if lang in ("api", "proto"):
-        return highlight_flat(code)
+        return highlight_spec(code, lang)
     return highlight_moonbit(code)
 
 
-def highlight_flat(code: str) -> str:
-    """A spec file is not MoonBit: tint its comments and strings, colour nothing
-    else. Guessing at keywords here would put a language's syntax on a file that
-    does not have it."""
+def highlight_spec(code: str, lang: str) -> str:
+    """Keep URL slashes inside strings, even next to a comment."""
+    keywords = {
+        "proto": {"syntax", "package", "service", "message", "rpc", "returns", "string", "int32"},
+        "api": {"type", "service", "get", "post", "int", "string"},
+    }[lang]
+    tokens = re.compile(r'//[^\n]*|"(?:\\.|[^"\\])*"|\w+|[^\w]', re.UNICODE)
     out = []
-    for line in code.splitlines(keepends=True):
-        body = line.rstrip("\n")
-        cut = -1
-        quote = ""
-        for i, ch in enumerate(body):
-            if quote:
-                if ch == quote:
-                    quote = ""
-            elif ch in "\"'":
-                quote = ch
-            elif body.startswith("//", i):
-                cut = i
-                break
-        if cut >= 0:
-            out.append(html.escape(body[:cut]) + span("c", body[cut:]))
+    for token in tokens.findall(code):
+        if token.startswith("//"):
+            out.append(span("c", token))
+        elif token.startswith('"'):
+            out.append(span("s", token))
+        elif token in keywords:
+            out.append(span("k", token))
+        elif token[0].isupper():
+            out.append(span("t", token))
+        elif token.isdigit():
+            out.append(span("num", token))
         else:
-            out.append(html.escape(body))
-        out.append("\n")
-    return "".join(out).rstrip("\n")
+            out.append(html.escape(token))
+    return "".join(out)
 
 
 def span(cls: str, text: str) -> str:
@@ -191,7 +185,7 @@ def highlight_moonbit(code: str) -> str:
             j = i
             while j < n and (code[j].isalnum() or code[j] in "._"):
                 j += 1
-            out.append(span("n", code[i:j]))
+            out.append(span("num", code[i:j]))
             i = j
             continue
         if ch.isalpha() or ch == "_":
@@ -201,11 +195,17 @@ def highlight_moonbit(code: str) -> str:
             word = code[i:j]
             if word in KEYWORDS:
                 out.append(span("k", word))
+            elif j < n and code[j] == "(":
+                out.append(span("fn", word))
             elif word[0].isupper():
                 out.append(span("t", word))
             else:
                 out.append(html.escape(word))
             i = j
+            continue
+        if code[i:i+2] in ("->", "=>", "|>", "::"):
+            out.append(span("op", code[i:i+2]))
+            i += 2
             continue
         out.append(html.escape(ch))
         i += 1
@@ -216,46 +216,145 @@ def highlight_moonbit(code: str) -> str:
 # blocks
 # --------------------------------------------------------------------------
 
-def render_code(block: dict) -> str:
-    variants = [v for v in block.get("variants", []) if v.get("style") in STYLES]
-    if not variants:
-        return ""
-    default = block.get("default") or variants[0]["style"]
-    if default not in {v["style"] for v in variants}:
-        default = variants[0]["style"]
+def style_controls(group, *, variants=None, compact=False):
+    """One registry drives the preference panel, live stage and source example."""
+    meta = PARADIGMS[group] if group else None
+    options = meta["choices"] if meta else {}
+    controls = []
+    hints = []
+    for i, key in enumerate(variants or options):
+        option = options.get(key)
+        name = option["name"] if option else STYLE_LABELS[key]
+        state = "true" if i == 0 else "false"
+        control = (f'role="tab" aria-selected="{state}"' if variants
+                   else f'aria-pressed="{state}" data-style-pick')
+        lines = " ".join(map(str, option.get("lines", []))) if option else ""
+        controls.append(
+            f'<button type="button" data-style="{key}" {control} data-lines="{lines}">'
+            f'{bi(name)}</button>'
+        )
+        if not variants and not compact:
+            hidden = "" if i == 0 else " hidden"
+            hints.append(f'<div data-hint="{key}"{hidden}>{bi(option["hint"])}</div>')
+    role = "tablist" if variants else "group"
+    label = "API style" if not group or group == "routes" else meta["title"]["en"]
+    return (
+        f'<div class="choices" role="{role}" aria-label="{html.escape(label)}">'
+        f'{"".join(controls)}</div>{"".join(hints)}'
+    )
 
+
+def preference_panel(course, page):
+    # Derive the selector and links from the same lessons as the inline controls.
+    # A shared example has a single preference, but a different link in each track.
+    links = {}
+    options = []
+    for track in course["tracks"]:
+        num = track["num"]
+        targets = {}
+        for lesson in track["pages"]:
+            slug = lesson["slug"]
+            prefix = "" if page.get("slug") == slug else slug + ".html"
+            if group := lesson.get("paradigm"):
+                targets[group] = prefix + "#lab"
+            for section in lesson["sections"]:
+                for block in section["blocks"]:
+                    if group := block.get("paradigm") or block.get("focus"):
+                        target = prefix + "#" + section["id"]
+                        if group == lesson.get("paradigm"):
+                            continue
+                        preferred = PARADIGMS[group]["lesson"] == slug + "#" + section["id"]
+                        if group not in targets or (not targets[group].startswith("#") and (not prefix or preferred)):
+                            targets[group] = target
+        if not targets:
+            continue
+        for key, href in targets.items():
+            links.setdefault(key, {})[num] = href
+        current = any(p is page for p in track["pages"]) if page.get("slug") else track.get("book") is course["site"]
+        selected = " selected" if current else ""
+        name = {lang: html.escape(num + " · " + label) for lang, label in track["name"].items()}
+        options.append(f'<option value="{num}" data-en="{name["en"]}" data-zh="{name["zh"]}"'
+                       f'{selected}>{name["en"]}</option>')
+
+    rows = []
+    for key, meta in PARADIGMS.items():
+        if key not in links:
+            continue
+        targets = "".join(
+            f'<a data-pref-link="{num}" href="{href}">{html.escape(meta["library"])} ↗</a>'
+            for num, href in links[key].items()
+        )
+        rows.append(
+            f'<section data-scope="{key}"><div class="pref-title">'
+            f'<strong>{bi(meta["title"])}</strong>{targets}</div>'
+            f'{style_controls(key)}</section>'
+        )
+    return f"""<dialog id="preferences" aria-labelledby="pref-name">
+  <header><h2 id="pref-name">{ui("codeStyles")}</h2>
+    <select data-pref-track aria-label="Learning track">{"".join(options)}</select>
+    <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+  </header>
+  <div class="pref-body">{"".join(rows)}</div>
+  <form method="dialog"><button class="done-button">{ui("done")}</button></form>
+</dialog>"""
+
+
+def render_code(block: dict, *, lab_source=False) -> str:
+    variants = block["variants"]
+    group = block.get("paradigm")
+    focus = block.get("focus")
+    scope = group or focus
+    attr = f' data-scope="{scope}"' if scope else (' data-scope="general"' if len(variants) > 1 else "")
+    if lab_source:
+        attr += ' id="lab-source" tabindex="-1"'
+    if len(variants) > 1 and "default" in block:
+        attr += f' data-default="{block["default"]}"'
     tabs = ""
     if len(variants) > 1:
-        buttons = "".join(
-            f'<button role="tab" type="button" data-style="{v["style"]}" '
-            f'aria-selected="{"true" if v["style"] == default else "false"}">'
-            + "".join(
-                f'<span lang="{lang}" data-lang="{lang}">'
-                f'{STYLE_LABELS[v["style"]][lang]}</span>'
-                for lang in LANGS
-            )
-            + "</button>"
-            for v in variants
+        keys = [v["style"] for v in variants]
+        controls = style_controls(group, variants=keys)
+        tabs = (
+            f'<div class="code-tools">{controls}'
+            f'<button type="button" class="compare" data-compare aria-pressed="false">'
+            '<svg viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">'
+            '<path d="M3 6h14l-4-4M17 14H3l4 4"/></svg>'
+            f'{ui("compare")}</button></div>'
         )
-        tabs = f'<div class="tabs" role="tablist" aria-label="API style">{buttons}</div>'
+    elif focus:
+        tabs = (f'<div class="code-tools">{style_controls(focus, compact=True)}'
+                f'<a href="#lab" class="lab-link">↑ <span>{ui("backLab")}</span>'
+                f'<span>{ui("shortLab")}</span></a></div>')
 
     panes = []
+    default = block.get("default", variants[0]["style"])
     for v in variants:
-        hidden = "" if v["style"] == default else " hidden"
+        key = v["style"]
+        hidden = "" if key == default else " hidden"
         lang = v.get("lang", "moonbit")
-        file = v.get("file", "")
+        file = html.escape(v.get("file", ""))
+        lines = (line.rstrip() for line in v["code"].strip("\n").splitlines())
+        source = highlight("\n".join(lines), lang)
+        if focus:
+            source = "\n".join(f'<span data-line="{i}">{line}</span>'
+                               for i, line in enumerate(source.split("\n"), 1))
+        hint = ""
+        label = ""
+        if group:
+            choice = PARADIGMS[group]["choices"][key]
+            hint = f'<div class="variant-hint">{bi(v.get("hint", choice["hint"]))}</div>'
+            label = f'<b class="compare-name">{bi(choice["name"])}</b>'
         panes.append(
-            f'<div class="pane" data-style="{v["style"]}"{hidden}>'
-            f'<div class="pane__bar"><span class="pane__file">{html.escape(file)}</span>'
-            f'<button class="copy" type="button" data-copy>Copy</button></div>'
-            f'<pre tabindex="0"><code data-lang="{lang}">{highlight(v["code"].strip(chr(10)), lang)}</code></pre>'
-            f"</div>"
+            f'<div class="pane" data-style="{key}"{hidden}>{label}{hint}'
+            f'<div class="pane__bar"><span class="pane__file">{file}</span>'
+            f'<button class="copy" type="button" data-wrap aria-pressed="false">{ui("wrap")}</button>'
+            f'<button class="copy" type="button" data-copy>{ui("copy")}</button></div>'
+            f'<pre tabindex="0"><code data-lang="{lang}">{source}</code></pre></div>'
         )
 
     caption = (
         f'<div class="code__note">{bi(block["note"])}</div>' if block.get("note") else ""
     )
-    return f'<div class="code" data-code>{tabs}{"".join(panes)}{caption}</div>'
+    return f'<div class="code" data-code{attr}>{tabs}{"".join(panes)}{caption}</div>'
 
 
 def render_term(block: dict) -> str:
@@ -287,14 +386,14 @@ def render_table(block: dict) -> str:
     )
 
 
-def render_block(block: dict) -> str:
+def render_block(block: dict, *, lab_source=False) -> str:
     kind = block["type"]
     if kind == "p":
         return f"<p>{bi(block['text'])}</p>"
     if kind == "h3":
         return f'<h3 id="{block["id"]}">{bi(block["text"])}</h3>'
     if kind == "code":
-        return render_code(block)
+        return render_code(block, lab_source=lab_source)
     if kind == "term":
         return render_term(block)
     if kind == "table":
@@ -348,12 +447,12 @@ def render_pattern_badges(ids: list, patterns: dict) -> str:
     return f'<div class="pbadges">{"".join(chips)}</div>' if chips else ""
 
 
-def render_sections(page: dict, patterns: dict | None = None) -> str:
+def render_sections(page: dict, patterns: dict | None = None, *, lab_source=None) -> str:
     pmap = patterns or {}
     out = []
     for i, sec in enumerate(page["sections"], start=1):
         badges = render_pattern_badges(sec.get("patterns", []), pmap)
-        body = "".join(render_block(b) for b in sec["blocks"])
+        body = "".join(render_block(b, lab_source=b is lab_source) for b in sec["blocks"])
         out.append(
             f'<section id="{sec["id"]}">'
             f'<h2><span class="n">{i:02d}</span>{bi(sec["title"])}</h2>'
@@ -366,10 +465,9 @@ def render_sections(page: dict, patterns: dict | None = None) -> str:
 # shell
 # --------------------------------------------------------------------------
 
-BRAND = {"en": "Hello MoonBit Stack", "zh": "Hello MoonBit Stack"}
-
 UI = {
     "onthispage": {"en": "On this page", "zh": "本页目录"},
+    "wrap": {"en": "Wrap", "zh": "折行"},
     "copy": {"en": "Copy", "zh": "复制"},
     "prev": {"en": "Previous", "zh": "上一章"},
     "next": {"en": "Next", "zh": "下一章"},
@@ -378,9 +476,25 @@ UI = {
     "progress": {"en": "Your progress", "zh": "阅读进度"},
     "edit": {"en": "Edit this page", "zh": "编辑此页"},
     "know": {"en": "You can now", "zh": "现在你能"},
-    "tracks": {"en": "Six tracks", "zh": "六大轨道"},
-    "tracksHint": {"en": "pick a domain path", "zh": "按领域选择学习轨"},
-    "trackBackend": {"en": "Backend & microservices (ch01–ch10)", "zh": "后端与微服务（第 01–10 章）"},
+    "tracks": {"en": "Learning tracks", "zh": "学习轨道"},
+    "contents": {"en": "Chapters", "zh": "章节"},
+    "setup": {"en": "Setup", "zh": "环境准备"},
+    "handbook": {"en": "Interactive handbook", "zh": "交互式技术手册"},
+    "hello": {"en": "Hello,", "zh": "你好，"},
+    "browse": {"en": "Explore tracks", "zh": "浏览各轨"},
+    "start": {"en": "Start with chapter 01", "zh": "从第 1 章开始"},
+    "diagram": {"en": "The stack", "zh": "技术栈分层"},
+    "firstStep": {"en": "Try this first", "zh": "先试一试"},
+    "source": {"en": "Source", "zh": "源码"},
+    "lab": {"en": "Live lab", "zh": "交互实验"},
+    "shortLab": {"en": "Lab", "zh": "实验"},
+    "backLab": {"en": "Back to the lab", "zh": "回到实验"},
+    "codeStyles": {"en": "Code & views", "zh": "写法与视图"},
+    "done": {"en": "Done", "zh": "完成"},
+    "compare": {"en": "Compare", "zh": "对照"},
+    "skip": {"en": "Skip to content", "zh": "跳到正文"},
+    "loading": {"en": "Loading…", "zh": "加载中…"},
+    "reset": {"en": "Reset", "zh": "重置"},
     "themeSystem": {"en": "System", "zh": "跟随系统"},
     "themeLight": {"en": "Light", "zh": "浅色"},
     "themeDark": {"en": "Dark", "zh": "深色"},
@@ -392,32 +506,14 @@ UI = {
 def ui(key: str) -> str:
     pair = UI[key]
     return "".join(
-        f'<span lang="{lang}" data-lang="{lang}">{pair[lang]}</span>' for lang in LANGS
+        f'<span lang="{lang}" data-lang="{lang}">{html.escape(pair[lang])}</span>' for lang in LANGS
     )
 
-FAVICON = (
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='7' fill='%232f6b57'/%3E"
-    "%3Cpath d='M9 21L16 11l7 10' fill='none' stroke='%23f4f1ea' stroke-width='2.2' "
-    "stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='11' r='2.6' "
-    "fill='%23f4f1ea'/%3E%3C/svg%3E"
-)
-
-# Code in JetBrains Mono; every other word in HarmonyOS Sans SC, split by
-# unicode range so a page fetches only the characters it shows. One sheet per
-# weight the stylesheet asks for.
 def stamp(name: str) -> str:
     """The first characters of an asset's hash, so a page names the version it was
     built with and a browser holding the last one fetches the new one."""
     return hashlib.sha256((DOCS / "assets" / name).read_bytes()).hexdigest()[:10]
 
-
-FONTS = [
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap",
-] + [
-    f"https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/{weight}.css"
-    for weight in ("Light", "Regular", "Medium", "Semibold", "Bold")
-]
 
 GITHUB = (
     '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">'
@@ -453,8 +549,12 @@ def plain(node: dict) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", node["en"])).strip()
 
 
-def head(site: dict, page: dict, css_prefix: str = "") -> str:
+def head(course: dict, page: dict, skin: str = "cover") -> str:
+    site = course["site"]
+    sheet = "skins/" + skin + ".css"
     title = plain(page["title"])
+    if skin != "cover":
+        title += " — " + site["short"]
     summary = page.get("lead") or page.get("standfirst") or {"en": ""}
     return f"""<!DOCTYPE html>
 <html lang="en" data-lang="en">
@@ -462,26 +562,33 @@ def head(site: dict, page: dict, css_prefix: str = "") -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>{html.escape(title)} — {site["short"]}</title>
+<title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(plain(summary))}">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-{"".join(f'<link rel="stylesheet" href="{href}">{chr(10)}' for href in FONTS)}
-<link rel="stylesheet" href="{css_prefix}assets/site.css?v={stamp("site.css")}">
+<link rel="icon" href="assets/favicon.svg?v={stamp("favicon.svg")}" type="image/svg+xml">
+<script src="assets/preferences.js?v={stamp("preferences.js")}"></script>
+<link rel="stylesheet" href="assets/site.css?v={stamp("site.css")}">
+<link rel="stylesheet" href="assets/{sheet}?v={stamp(sheet)}">
 </head>
-<body{" data-slug=\"" + page["slug"] + "\"" if page.get("slug") else ""}>
-<a class="skip" href="#content">Skip to content</a>
+<body data-skin="{skin}" data-slug="{page.get("slug", "")}">
+<a class="skip" href="#content">{ui("skip")}</a>
 <header class="topbar">
   <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
   </button>
-  <a class="brand" href="{css_prefix}index.html">
+  <a class="brand" href="index.html" aria-label="moonhelo">
     <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
-    {bi(BRAND, "span", "brand__name")}
+    <span>moonhelo</span>
   </a>
+  <nav class="toplinks">
+    <a href="index.html#tracks">{ui("tracks")}</a>
+    <a href="index.html#contents">{ui("contents")}</a>
+    <a href="index.html#setup">{ui("setup")}</a>
+  </nav>
   <div class="topbar__end">
+    <button class="styles-btn" type="button" data-styles aria-haspopup="dialog" aria-controls="preferences">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      <span>{ui("codeStyles")}</span>
+    </button>
     <div class="lang" data-lang-menu>
       <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
         <span data-lang-current>en</span>
@@ -508,6 +615,7 @@ def head(site: dict, page: dict, css_prefix: str = "") -> str:
     <a class="icon-btn" href="{site["repo"]}" aria-label="Source on GitHub">{GITHUB}</a>
   </div>
 </header>
+{preference_panel(course, page)}
 """
 
 
@@ -550,14 +658,15 @@ def sidebar(site: dict, page: dict, prefix: str) -> str:
     )
 
 
-def toc(page: dict) -> str:
+def toc(page: dict, *, interactive=False) -> str:
+    lab = f'<a href="#lab" class="toc-lab">{ui("lab")}</a>' if interactive else ""
     items = "".join(
         f'<li><a href="#{s["id"]}">{bi(s["title"])}</a></li>' for s in page["sections"]
     )
     return (
         '<aside class="toc" aria-label="On this page">'
         f'<div class="toc__label">{ui("onthispage")}</div>'
-        f"<ol>{items}</ol></aside>"
+        f"{lab}<ol>{items}</ol></aside>"
     )
 
 
@@ -605,7 +714,7 @@ def footer(site: dict, page: dict, prefix: str = "") -> str:
     if page.get("slug"):
         edit = (
             f'<a class="foot__edit" href="{site["repo"]}/edit/master/docs/content/'
-            f'{page["slug"]}.json">{ui("edit")}</a>'
+            f'{page["source"]}">{ui("edit")}</a>'
         )
     return (
         '<footer class="foot"><span>Apache-2.0</span>'
@@ -627,124 +736,134 @@ def crumb(page: dict) -> str:
     )
 
 
-def render_chapter(site: dict, page: dict, patterns: dict | None = None) -> str:
-    body = f"""{head(site, page)}
-<div class="shell">
-{sidebar(site, page, "")}
-  <main id="content" class="main">
-    <article class="doc">
-      {crumb(page)}
-      <h1>{bi(page["title"], "span", "h1__t")}</h1>
-      <p class="lead">{bi(page["lead"])}</p>
-{render_sections(page, patterns)}
-{pager(site, page, "")}
-    </article>
-{footer(site, page, "")}
-  </main>
-{toc(page)}
-</div>
-<script src="assets/site.js?v={stamp("site.js")}"></script>
-</body>
-</html>
-"""
-    return body
-
-
-def render_track(site: dict, track: dict, tracks: list, patterns: dict) -> str:
-    nav_items = [
-        f'<li><a href="ch01-service.html"><span class="n">T3</span>{ui("trackBackend")}</a></li>'
-    ]
-    for t in tracks:
-        cur = ' class="on" aria-current="page"' if t["id"] == track["id"] else ""
-        nav_items.append(
-            f'<li><a{cur} href="track-{t["id"]}.html"><span class="n">{t["num"]}</span>{bi(t["title"])}</a></li>'
-        )
-    nav = (
-        f'<aside class="sidebar" data-sidebar><nav aria-label="Tracks">'
-        f'<div class="side__group"><div class="side__label">{ui("tracks")}</div>'
-        f'<ul>{"".join(nav_items)}</ul></div></nav></aside>'
+def mark(track):
+    accent = html.escape(track.get("accent", ""))
+    return (
+        '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" '
+        'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'
+        f'<path d="{html.escape(track["mark"])}"/><path class="mark-accent" d="{accent}"/></svg>'
     )
-    sandbox = render_track_sandbox(track["id"])
-    body = f"""{head(site, track)}
+
+
+def render_lesson(course, track, page):
+    site = course["site"]
+    guide = track["guide"]
+    if "book" in track:
+        nav = sidebar(track["book"], page, "")
+        trail = pager(track["book"], page, "")
+        number = crumb(page)
+    else:
+        links = []
+        for t in course["tracks"]:
+            cur = ' class="on" aria-current="page"' if t == track else ""
+            links.append(
+                f'<li><a{cur} href="{t["href"]}"><span class="n">{t["num"]}</span>'
+                f'{bi(t["name"])}</a></li>'
+            )
+        nav = (
+            '<aside class="sidebar" data-sidebar><nav aria-label="Tracks">'
+            f'<div class="side__label">{ui("tracks")}</div>'
+            f'<ul>{"".join(links)}</ul></nav></aside>'
+        )
+        trail = f'<a class="return" href="index.html#tracks">← {ui("tracks")}</a>'
+        number = f'<p class="crumb">{track["num"]} &nbsp; / &nbsp; {bi(guide["name"])}</p>'
+    first_step = ""
+    if step := page.get("step"):
+        section = next(s for s in page["sections"] if s["id"] == step["section"])
+        first_step = (
+            f'<aside class="first-step"><b>{ui("firstStep")}</b>'
+            f'<div>{bi(step)} <a href="#{section["id"]}">{bi(section["title"])} →</a></div></aside>'
+        )
+    widget = ""
+    lab_source = None
+    if guide.get("interactive") or "export" in guide:
+        trail = f'<a class="return" href="#lab">↑ {ui("backLab")}</a> · ' + trail
+        module = "guides/" + track["mode"] + ".js"
+        switch = source_link = ""
+        if mode := page.get("paradigm"):
+            lab_source = next((block for section in page["sections"] for block in section["blocks"]
+                               if block.get("focus") == mode), None)
+            if lab_source:
+                source_link = f'<a class="source-link" href="#lab-source">{ui("source")} <span aria-hidden="true">↓</span></a>'
+            switch = f'<div class="view-switch" data-scope="{mode}">{style_controls(mode)}</div>'
+        widget = f"""<section class="lab" id="lab" data-sandbox="{track["id"]}"
+  data-plugin="{module}?v={stamp(module)}" data-export="{guide.get("export", "")}">
+  <header>{mark(track)}<strong>{bi(guide["name"])}</strong>{source_link}
+    <button type="button" data-reset>{ui("reset")}
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 3v5h5M3.7 8a6.6 6.6 0 1 1 .3 5"/></svg>
+    </button></header>
+{switch}
+  <div data-stage></div>
+  <pre data-sb-out aria-live="polite">{ui("loading")}</pre>
+</section>"""
+    return f"""{head(course, page, track["skin"])}
 <div class="shell">
 {nav}
   <main id="content" class="main">
     <article class="doc">
-      <p class="crumb">{html.escape(track["num"])} · {html.escape(track["mode"])}</p>
-      <h1>{bi(track["title"], "span", "h1__t")}</h1>
-      <p class="lead">{bi(track["lead"])}</p>
-{sandbox}
-{render_sections(track, patterns)}
+      {number}
+      <h1>{bi(page["title"], "span", "h1__t")}</h1>
+      <p class="lead">{bi(page["lead"])}</p>
+{first_step}
+{widget}
+{render_sections(page, course["patterns"], lab_source=lab_source)}
+{trail}
     </article>
-{footer(site, track, "")}
+{footer(site, page)}
   </main>
-{toc(track)}
+{toc(page, interactive=bool(widget))}
 </div>
-<script src="assets/site.js?v={stamp("site.js")}"></script>
+{scripts(bool(widget))}
 </body>
 </html>
 """
-    return body
 
 
-def render_track_sandbox(tid: str) -> str:
-    configs = {
-        "ui": ('ui', 'Count', '0', '24', '4', 'Surface', '0', '2', '0'),
-        "ai": ('ai', 'Samples', '10', '200', '40', 'Temp %', '0', '100', '20'),
-        "stl": ('stl', 'Target', '0', '4', '4', 'Step', '0', '0', '0'),
-        "game": ('game', 'Frames', '0', '120', '30', 'Input dx', '-5', '5', '1'),
-        "sys": ('sys', 'State', '0', '2', '0', 'Event', '0', '9', '1'),
-    }
-    if tid not in configs:
-        return ""
-    id_, a_lbl, a_min, a_max, a_val, b_lbl, b_min, b_max, b_val = configs[tid]
-    b_ctrl = ""
-    if b_min != b_max:
-        b_ctrl = (
-            f'<label class="sandbox__ctrl"><span>{b_lbl}</span>'
-            f'<input type="range" data-sb-b min="{b_min}" max="{b_max}" value="{b_val}"></label>'
-        )
-    return (
-        f'<section class="sandbox" data-sandbox="{id_}" aria-label="Interactive MoonBit sandbox">'
-        f'<div class="sandbox__head"><strong>MoonBit Wasm/JS</strong>'
-        f'<div class="sandbox__ctrls">'
-        f'<label class="sandbox__ctrl"><span>{a_lbl}</span>'
-        f'<input type="range" data-sb-a min="{a_min}" max="{a_max}" value="{a_val}"></label>'
-        f'{b_ctrl}'
-        f'</div></div>'
-        f'<pre class="sandbox__out" data-sb-out>loading…</pre>'
-        f'</section>'
-    )
+def scripts(interactive=False):
+    loader = ""
+    if interactive:
+        loader = f'<script type="module" src="assets/lab.js?v={stamp("lab.js")}"></script>'
+    return f'<script src="assets/site.js?v={stamp("site.js")}"></script>{loader}'
 
 
-def render_tracks_sheet(tracks: list) -> str:
-    if not tracks:
-        return ""
-    cards = [
-        f'<a class="track-card" href="ch01-service.html"><span class="track-card__n">T3</span>'
-        f'<span class="track-card__t">{ui("trackBackend")}</span></a>'
-    ]
+def render_atlas(course, start):
+    cover = course["cover"]
+    tracks = course["tracks"]
+    links = []
     for t in tracks:
-        cards.append(
-            f'<a class="track-card" href="track-{t["id"]}.html"><span class="track-card__n">{t["num"]}</span>'
-            f'<span class="track-card__t">{bi(t["title"])}</span></a>'
-        )
-    return (
-        '  <section class="sheet">\n'
-        f'    <div class="sheet__gutter"><span class="sheet__num">05</span>{ui("tracks")}</div>\n'
-        '    <div class="sheet__body">\n'
-        f'      <div class="sheet__head"><h2 class="sheet__title">{ui("tracks")}</h2>'
-        f'<span class="sheet__hint">{ui("tracksHint")}</span></div>\n'
-        f'      <div class="tracks">{"".join(cards)}</div>\n'
-        '    </div>\n'
-        '  </section>\n'
-    )
+        links.append(f"""<a class="track-card" data-track="{t["id"]}" href="{t["href"]}"
+          aria-label="{t["num"]} · {html.escape(t["title"]["en"])}" data-label-zh="{html.escape(t["title"]["zh"])}">
+          <span class="index-line">{t["num"]}<span aria-hidden="true">↗</span></span>
+          {mark(t)}
+          <strong>{bi(t["name"])}</strong>
+          <small>{bi(t["guide"]["name"])}</small>
+        </a>""")
+    return f"""
+  <section class="opening">
+    <div class="intro">
+      <p class="eyebrow"><i></i>{ui("handbook")}</p>
+      <h1><em>{ui("hello")}</em><br>MoonBit Stack<span class="stop">.</span></h1>
+      <p class="deck">{bi(cover["lead"])}</p>
+      <div class="start">
+        <a href="{start}.html">{ui("start")} <span aria-hidden="true">→</span></a>
+        <a href="#tracks">{ui("browse")} <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <figure>{drawing(tracks)}
+      <figcaption><span>FIG. 01</span> <span data-caption>{ui("diagram")}</span></figcaption>
+    </figure>
+  </section>
+  <section id="tracks">
+    <div class="index-head"><h2>{ui("tracks")}</h2><span>{len(tracks):02d}</span></div>
+    <div class="tracks">{"".join(links)}</div>
+  </section>
+"""
 
 
-def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
-    """The home page as a document: a gutter of numbers, a real exchange, and the
-    chapters set like a printed contents page. The accent colours rules, numbers
-    and states; no word of the title carries the meaning by its colour."""
+def render_cover(course: dict) -> str:
+    site = course["site"]
+    page = read("cover.json")
 
     def figure(value: str) -> str:
         if value == "@chapters":
@@ -845,19 +964,20 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
         if r["style"]
     )
 
-    body = f"""{head(site, {**page, "is_cover": True})}
+    body = f"""{head(course, course["cover"])}
 <main id="content" class="cover">
-  <section class="sheet sheet--first">
+{render_atlas(course, first)}
+  <section id="backend" class="sheet sheet--first">
     <div class="sheet__gutter"><span class="sheet__num">00</span>{bi(page["gutter"][0])}</div>
     <div class="sheet__body">
       <div class="masthead">
         <div>
           <p class="kicker">{bi(page["kicker"])}</p>
-          <h1>{raw(page["title"], "span", "title-lines")}</h1>
+          <h2>{raw(page["title"], "span", "title-lines")}</h2>
           <p class="standfirst">{bi(page["standfirst"])}</p>
           <ul class="facts">{facts}</ul>
           <p class="go">
-            <a class="lead-link" href="{first}.html">{bi(page["go"]["primary"])}</a>
+            <a class="lead-link" href="{first}.html">01 · {bi(site["chapters"][0]["title"])}</a>
             <a href="{site["repo"]}">{bi(page["go"]["secondary"])}</a>
           </p>
         </div>
@@ -866,7 +986,7 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="stack">
     <div class="sheet__gutter"><span class="sheet__num">01</span>{bi(page["gutter"][1])}</div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -878,7 +998,7 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="setup">
     <div class="sheet__gutter"><span class="sheet__num">02</span>{bi(page["gutter"][2])}</div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -886,12 +1006,17 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
         <span class="sheet__hint">{bi(setup["hint"])}</span>
       </div>
       <p class="about">{bi(setup["lead"])}</p>
-      {render_code(setup["code"])}
+        <p class="setup-step">{bi(setup["install"])}</p>
+      <div class="installs">{"".join(render_code(item) for item in setup["installers"])}</div>
+      <p class="setup-step">{bi(setup["launch"])}</p>
+      {render_code(setup["server"])}
+      <p class="setup-step">{bi(setup["probe"])}</p>
+      {render_code(setup["ping"])}
       <p class="about">{bi(setup["next"])}</p>
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="styles">
     <div class="sheet__gutter"><span class="sheet__num">03</span>{bi(page["gutter"][3])}</div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -900,13 +1025,13 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
       </div>
       <p class="about">{bi(styles["lead"])}</p>
       <ol class="layers">{style_rows}</ol>
-      <div class="picker" role="group" aria-label="API style">
+      <div class="picker" data-scope="routes" role="group" aria-label="API style">
         <span class="picker__label">{bi(styles["pick"])}</span>{picks}
       </div>
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="contents">
     <div class="sheet__gutter"><span class="sheet__num">04</span>{bi(page["gutter"][4])}</div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -917,13 +1042,13 @@ def render_cover(site: dict, page: dict, tracks: list | None = None) -> str:
     </div>
   </section>
 
-{render_tracks_sheet(tracks or [])}  <div class="colophon">
+  <div class="colophon">
     <span>Apache-2.0</span>
     <a href="{site["repo"]}">github.com/moonbitstack/moonhelo</a>
     <span>{bi(page["colophon"])}</span>
   </div>
 </main>
-<script src="assets/site.js?v={stamp("site.js")}"></script>
+{scripts()}
 </body>
 </html>
 """
@@ -935,27 +1060,11 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="fail if a page would change")
     args = ap.parse_args()
 
-    site = json.loads((CONTENT / "site.json").read_text(encoding="utf-8"))
-    patterns_path = CONTENT / "patterns.json"
-    patterns = {}
-    if patterns_path.exists():
-        raw_p = json.loads(patterns_path.read_text(encoding="utf-8"))
-        patterns = {p["id"]: p for p in raw_p.get("patterns", [])}
-
-    tracks = []
-    for tpath in sorted((CONTENT / "tracks").glob("*/index.json")):
-        tracks.append(json.loads(tpath.read_text(encoding="utf-8")))
-    tracks.sort(key=lambda t: t["num"])
-
-    pages = {}
-    cover = json.loads((CONTENT / "cover.json").read_text(encoding="utf-8"))
-    pages["index.html"] = render_cover(site, cover, tracks)
-    for path in sorted(CONTENT.glob("ch*.json")):
-        page = json.loads(path.read_text(encoding="utf-8"))
-        page["slug"] = path.stem
-        pages[f"{path.stem}.html"] = render_chapter(site, page, patterns)
-    for track in tracks:
-        pages[f"track-{track['id']}.html"] = render_track(site, track, tracks, patterns)
+    course = load_course()
+    pages = {"index.html": render_cover(course)}
+    for track in course["tracks"]:
+        for page in track["pages"]:
+            pages[page["slug"] + ".html"] = render_lesson(course, track, page)
 
     changed = []
     for name, text in pages.items():

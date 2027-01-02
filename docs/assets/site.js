@@ -3,22 +3,19 @@
 
 (() => {
   const root = document.documentElement;
-  const store = {
-    get(k, fallback) {
-      try {
-        return localStorage.getItem(k) || fallback;
-      } catch {
-        return fallback;
-      }
-    },
-    set(k, v) {
-      try {
-        localStorage.setItem(k, v);
-      } catch {
-        /* a reader with storage disabled keeps the choice for this page only */
-      }
-    },
-  };
+  const store = preferences;
+  const tr = (en, zh) => (root.lang === "zh" ? zh : en);
+  document.addEventListener("dragstart", (e) => {
+    if (e.target.closest("a, img, canvas, svg")) e.preventDefault();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (
+      (e.ctrlKey || e.metaKey) &&
+      e.key.toLowerCase() === "a" &&
+      !e.target.closest("input, textarea, [contenteditable]")
+    )
+      e.preventDefault();
+  });
 
   // ---------- language: a listbox this stylesheet draws ----------
 
@@ -28,12 +25,13 @@
   const langLabel = document.querySelector("[data-lang-current]");
   const langList = langMenu ? langMenu.querySelector(".lang__list") : null;
   const langOptions = langMenu ? [...langMenu.querySelectorAll("[data-lang-option]")] : [];
-  let lang = store.get("moonhelo.lang", "en");
+  let lang = store.get("lang", "en");
   if (!languages.includes(lang)) lang = "en";
 
   const applyLang = (next) => {
     root.dataset.lang = next;
-    root.lang = next === "zh" ? "zh-CN" : "en-US";
+    root.lang = next;
+    document.dispatchEvent(new Event("course-language"));
     if (langLabel) langLabel.textContent = next;
     for (const option of langOptions) {
       option.setAttribute("aria-selected", String(option.dataset.langOption === next));
@@ -54,15 +52,25 @@
     };
 
     const choose = (option) => {
+      // Preserve the paragraph or experiment in view when translated text reflows.
+      const readingLine = document.querySelector(".topbar").offsetHeight + 64;
+      const anchor =
+        scrollY > 0 &&
+        [
+          ...document.querySelectorAll(
+            ".doc > section, .doc > section:not(.lab) > *, .cover > section, .contents > li",
+          ),
+        ].findLast((el) => el.getBoundingClientRect().top <= readingLine);
+      const top = anchor && anchor.getBoundingClientRect().top;
       lang = option.dataset.langOption;
-      store.set("moonhelo.lang", lang);
+      store.set("lang", lang);
       applyLang(lang);
       setOpen(false);
-      langToggle.focus();
+      langToggle.focus({ preventScroll: true });
+      if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - top);
     };
 
     langToggle.addEventListener("click", (event) => {
-      event.stopPropagation();
       setOpen(!isOpen(), true);
     });
 
@@ -112,73 +120,27 @@
 
   // ---------- theme: 4-state (system / light / dark / scheduled) ----------
 
-  const sess = {
-    get(k, fallback) {
-      try {
-        return sessionStorage.getItem(k) || fallback;
-      } catch {
-        return fallback;
-      }
-    },
-    set(k, v) {
-      try {
-        sessionStorage.setItem(k, v);
-      } catch {
-        /* ignore when storage is disabled */
-      }
-    },
-  };
-
-  const themeModes = ["system", "light", "dark", "scheduled"];
+  const { browserTz } = preferences;
+  let themeMode = preferences.mode;
+  let themeTz = preferences.zone;
   const themeMenu = document.querySelector("[data-theme-menu]");
   const themeToggle = document.querySelector("[data-theme-toggle]");
   const themePop = themeMenu ? themeMenu.querySelector(".theme-pop") : null;
   const themeOpts = themeMenu ? [...themeMenu.querySelectorAll("[data-theme-option]")] : [];
   const themeTzInput = themeMenu ? themeMenu.querySelector("[data-theme-tz]") : null;
 
-  const browserTz = (() => {
-    try {
-      return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    } catch {
-      return "UTC";
-    }
-  })();
-
-  let themeMode = sess.get("moonhelo.theme", "system");
-  if (!themeModes.includes(themeMode)) themeMode = "system";
-  let themeTz = sess.get("moonhelo.tz", browserTz);
-
-  const scheduledDark = (tz) => {
-    try {
-      const hour = Number(
-        new Intl.DateTimeFormat("en-US", {
-          timeZone: tz || browserTz,
-          hour: "2-digit",
-          hour12: false,
-        }).format(new Date())
-      );
-      return hour >= 19 || hour < 7;
-    } catch {
-      const h = new Date().getHours();
-      return h >= 19 || h < 7;
-    }
-  };
-
   const applyTheme = (mode, tz) => {
-    if (mode === "light" || mode === "dark") {
-      root.dataset.theme = mode;
-    } else if (mode === "scheduled") {
-      root.dataset.theme = scheduledDark(tz) ? "dark" : "light";
-    } else {
-      delete root.dataset.theme;
-    }
-    root.dataset.themeMode = mode;
+    preferences.theme(mode, tz);
+    themeTzInput.closest("label").hidden = mode !== "scheduled";
     for (const opt of themeOpts) {
       opt.setAttribute("aria-checked", String(opt.dataset.themeOption === mode));
     }
     if (themeTzInput && themeTzInput.value !== tz) themeTzInput.value = tz;
   };
   applyTheme(themeMode, themeTz);
+  setInterval(() => {
+    if (themeMode === "scheduled") preferences.theme(themeMode, themeTz);
+  }, 30000);
 
   if (themeMenu && themeToggle && themePop) {
     const isOpen = () => themeToggle.getAttribute("aria-expanded") === "true";
@@ -187,20 +149,28 @@
       themePop.hidden = !open;
     };
     themeToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
       setOpen(!isOpen());
     });
     for (const opt of themeOpts) {
       opt.addEventListener("click", () => {
         themeMode = opt.dataset.themeOption;
-        sess.set("moonhelo.theme", themeMode);
+        store.set("theme", themeMode);
         applyTheme(themeMode, themeTz);
       });
     }
     if (themeTzInput) {
+      themeTzInput.addEventListener("input", () => themeTzInput.setCustomValidity(""));
       themeTzInput.addEventListener("change", () => {
-        themeTz = themeTzInput.value.trim() || browserTz;
-        sess.set("moonhelo.tz", themeTz);
+        const next = themeTzInput.value.trim() || browserTz;
+        try {
+          new Intl.DateTimeFormat("en", { timeZone: next });
+        } catch {
+          themeTzInput.setCustomValidity(tr("Enter an IANA time zone", "请填写有效的 IANA 时区"));
+          themeTzInput.reportValidity();
+          return;
+        }
+        themeTz = next;
+        store.set("tz", themeTz);
         applyTheme(themeMode, themeTz);
       });
     }
@@ -221,14 +191,18 @@
   if (mark) {
     let read = [];
     try {
-      read = JSON.parse(store.get("moonhelo.read", "[]"));
+      read = JSON.parse(store.get("read", "[]"));
       if (!Array.isArray(read)) read = [];
     } catch {
       read = [];
     }
     const here = document.body.dataset.slug;
+    const chapters = new Set(
+      Array.from(document.querySelectorAll(".sidebar [data-slug]"), (item) => item.dataset.slug),
+    );
+    read = read.filter((slug) => chapters.has(slug));
     if (here && !read.includes(here)) read.push(here);
-    store.set("moonhelo.read", JSON.stringify(read));
+    store.set("read", JSON.stringify(read));
 
     for (const li of document.querySelectorAll(".sidebar li[data-slug]")) {
       if (read.includes(li.dataset.slug)) li.classList.add("done");
@@ -239,55 +213,116 @@
     if (bar) bar.style.width = `${Math.min(100, (read.length / total) * 100)}%`;
   }
 
-  // ---------- API style: the same sample in three shapes ----------
+  // Each family has a separate session preference. Changing a view never resets a lab.
+  const panel = document.getElementById("preferences");
+  const trigger = document.querySelector("[data-styles]");
+  const trackPicker = panel.querySelector("[data-pref-track]");
+  const updateTrackNames = () => {
+    trackPicker.setAttribute("aria-label", tr("Learning track", "学习方向"));
+    panel.querySelector("[data-close]").setAttribute("aria-label", tr("Close", "关闭"));
+    for (const option of trackPicker.options) option.textContent = option.dataset[root.lang];
+  };
+  const showTrack = () => {
+    for (const section of panel.querySelectorAll("section[data-scope]")) {
+      let matches = false;
+      for (const link of section.querySelectorAll("[data-pref-link]")) {
+        link.hidden = link.dataset.prefLink !== trackPicker.value;
+        if (!link.hidden) matches = true;
+      }
+      section.hidden = !matches;
+    }
+    panel.querySelector(".pref-body").scrollTop = 0;
+  };
+  updateTrackNames();
+  document.addEventListener("course-language", updateTrackNames);
+  trackPicker.addEventListener("change", showTrack);
+  showTrack();
+  trigger.addEventListener("click", () => panel.showModal());
+  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
+  panel.addEventListener("click", (e) => {
+    if (e.target.closest("a")) panel.close();
+    if (e.target === panel) {
+      const r = panel.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+        panel.close();
+    }
+  });
 
-  // the five spellings a library can offer, which is what the tabs render
-  const styles = ["function", "type", "annotation", "config", "spec"];
-  let style = store.get("moonhelo.style", "function");
-  if (!styles.includes(style)) style = "function";
-
-  // what each block shows when the chosen spelling is not one of its own: the
-  // block's own default, not whichever pane happens to come first
-  const fallbacks = new Map();
-  for (const block of document.querySelectorAll("[data-code]")) {
-    const chosen = block.querySelector('[data-style][aria-selected="true"]');
-    if (chosen) fallbacks.set(block, chosen.dataset.style);
+  function applyChoice(area, preferred) {
+    const buttons = [...area.querySelectorAll("button[data-style]")];
+    const selected =
+      buttons.find((b) => b.dataset.style === preferred) ||
+      buttons.find((b) => b.dataset.style === area.dataset.default) ||
+      buttons[0];
+    const key = selected.dataset.style;
+    const compare = area.querySelector("[data-compare]");
+    const all = compare?.getAttribute("aria-pressed") === "true";
+    area.dataset.current = key;
+    for (const b of buttons) {
+      const tab = b.getAttribute("role") === "tab";
+      b.setAttribute(tab ? "aria-selected" : "aria-pressed", b === selected);
+      if (tab) b.tabIndex = b === selected ? 0 : -1;
+    }
+    for (const hint of area.querySelectorAll("[data-hint]"))
+      hint.hidden = hint.dataset.hint !== key;
+    if (compare) {
+      const panes = [...area.querySelectorAll(".pane")];
+      const active = panes.find((p) => p.dataset.style === key);
+      panes.forEach((p) => {
+        p.hidden = !all && p !== active;
+      });
+      if (all) area.querySelector(".code-tools").after(active);
+      area.classList.toggle("comparing", all);
+    }
+    const lines = selected.dataset.lines?.split(" ") || [];
+    for (const line of area.querySelectorAll("[data-line]")) {
+      line.classList.toggle("focus-line", lines.includes(line.dataset.line));
+    }
+    area.dispatchEvent(new Event("viewchange"));
   }
 
-  const applyStyle = (next) => {
-    for (const block of document.querySelectorAll("[data-code]")) {
-      const panes = [...block.querySelectorAll(".pane")];
-      if (!panes.length) continue;
-      const has = panes.some((p) => p.dataset.style === next);
-      const chosen = has ? next : fallbacks.get(block) || panes[0].dataset.style;
-      for (const pane of panes) pane.hidden = pane.dataset.style !== chosen;
-      // only the tabs are options; the panes carry data-style too, and marking a
-      // pane as selected is an aria-selected on something that is not in a tablist
-      for (const tab of block.querySelectorAll('[role="tab"]')) {
-        tab.setAttribute("aria-selected", String(tab.dataset.style === chosen));
+  const areas = [...document.querySelectorAll("[data-scope]")];
+  for (const area of areas) {
+    const scope = area.dataset.scope;
+    const key = "style." + scope;
+    applyChoice(area, store.get(key, ""));
+    area.addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-style]");
+      const compare = e.target.closest("[data-compare]");
+      if (!button && !compare) return;
+      const toolbar = area.querySelector(".code-tools");
+      const top = (toolbar || area).getBoundingClientRect().top;
+      if (compare) {
+        compare.setAttribute("aria-pressed", compare.getAttribute("aria-pressed") !== "true");
+        applyChoice(area, area.dataset.current);
+      } else {
+        const value = button.dataset.style;
+        store.set(key, value);
+        for (const other of areas) if (other.dataset.scope === scope) applyChoice(other, value);
       }
-    }
-    // the cover's picker sets the same preference, so it shows which one holds
-    for (const pick of document.querySelectorAll("[data-style-pick]")) {
-      pick.setAttribute("aria-pressed", String(pick.dataset.style === next));
-    }
-  };
-  applyStyle(style);
-
-  for (const tab of document.querySelectorAll("[data-style]")) {
-    tab.addEventListener("click", () => {
-      style = tab.dataset.style;
-      store.set("moonhelo.style", style);
-      applyStyle(style);
+      // A pinned toolbar can be halfway down a previous, longer example.
+      if (!panel.open) {
+        const offset = area.getBoundingClientRect().top + (toolbar ? area.clientTop : 0) - top;
+        if (Math.abs(offset) >= 1) window.scrollBy(0, offset);
+      }
     });
   }
 
-  // ---------- a mixed checkbox ----------
-  // `indeterminate` exists only as a property, so the elements page marks the box
-  // and this sets it. The style is the stylesheet's, as for every other control.
-
-  for (const box of document.querySelectorAll("[data-indeterminate]")) {
-    box.indeterminate = true;
+  for (const list of document.querySelectorAll('[role="tablist"]')) {
+    list.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      e.preventDefault();
+      const tabs = [...list.querySelectorAll("button")];
+      const offset = e.key === "ArrowRight" ? 1 : -1;
+      const i =
+        e.key === "Home"
+          ? 0
+          : e.key === "End"
+            ? tabs.length - 1
+            : (tabs.indexOf(e.target) + offset + tabs.length) % tabs.length;
+      tabs[i].click();
+      tabs[i].focus();
+    });
   }
 
   // ---------- the page scrollbar hides its thumb while at the top ----------
@@ -299,17 +334,42 @@
   // ---------- contents drawer ----------
 
   const menu = document.querySelector("[data-menu]");
-  if (menu) {
+  const sidebar = document.querySelector(".sidebar");
+  if (menu && sidebar) {
+    const toc = document.querySelector(".toc");
+    if (toc) {
+      const tocSmall = toc.cloneNode(true);
+      tocSmall.className = "section-index";
+      sidebar.prepend(tocSmall);
+    }
+    const narrow = matchMedia("(max-width: 880px)");
     const setOpen = (open) => {
+      sidebar.inert = narrow.matches && !open;
+      document.querySelector("#content").inert = open;
       document.body.dataset.menu = open ? "open" : "";
       menu.setAttribute("aria-expanded", String(open));
+      if (open) {
+        const current = sidebar.querySelector(".section-index .on") || sidebar.querySelector("a");
+        current?.focus({ preventScroll: true });
+        if (current) {
+          const { top, bottom } = current.getBoundingClientRect();
+          const bounds = sidebar.getBoundingClientRect();
+          if (top < bounds.top || bottom > bounds.bottom)
+            sidebar.scrollTop += top - bounds.top - sidebar.clientHeight / 3;
+        }
+      }
     };
+    sidebar.addEventListener("click", (e) => {
+      if (e.target.closest("a") && narrow.matches) setOpen(false);
+    });
+    narrow.addEventListener("change", () => setOpen(false));
+    setOpen(false);
     const isOpen = () => document.body.dataset.menu === "open";
     menu.addEventListener("click", () => setOpen(!isOpen()));
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && isOpen()) {
         setOpen(false);
-        menu.focus();
+        menu.focus({ preventScroll: true });
       }
     });
     // A tap anywhere outside the drawer closes it, the dimmed page included.
@@ -319,82 +379,128 @@
     });
   }
 
-  // ---------- which heading the reader is in ----------
-
+  // Preserve the active section through short headings and tall code samples.
   const links = [...document.querySelectorAll(".toc a")];
   if (links.length) {
-    const heads = links
-      .map((a) => document.getElementById(a.getAttribute("href").slice(1)))
-      .filter(Boolean);
-    const seen = new Set();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) seen.add(e.target.id);
-          else seen.delete(e.target.id);
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+    const drawerLinks = [...document.querySelectorAll(".section-index a")];
+    let active;
+    const locate = () => {
+      const atEnd = innerHeight + scrollY >= root.scrollHeight - 2;
+      const index = atEnd
+        ? links.length - 1
+        : sections.findLastIndex((s) => s.getBoundingClientRect().top <= 110);
+      if (index !== active) {
+        for (const group of [links, drawerLinks]) {
+          group[active]?.classList.remove("on");
+          group[active]?.removeAttribute("aria-current");
+          group[index]?.classList.add("on");
+          group[index]?.setAttribute("aria-current", "location");
         }
-        const active = heads.find((h) => seen.has(h.id));
-        for (const a of links) {
-          a.classList.toggle(
-            "on",
-            !!active && a.getAttribute("href") === "#" + active.id
-          );
-        }
-      },
-      { rootMargin: "-10% 0px -75% 0px" }
-    );
-    heads.forEach((h) => io.observe(h));
+        active = index;
+      }
+      const progress = Math.min(1, scrollY / Math.max(1, root.scrollHeight - innerHeight));
+      root.style.setProperty("--read-progress", progress);
+    };
+    addEventListener("scroll", locate, { passive: true });
+    new ResizeObserver(locate).observe(document.body);
+    locate();
   }
 
-  // ---------- copy ----------
-
-  for (const btn of document.querySelectorAll("[data-copy]")) {
-    btn.addEventListener("click", async () => {
-      const block = btn.closest("[data-code]");
-      const pre = block?.querySelector(".pane:not([hidden]) pre, pre");
-      if (!pre) return;
-      const text = pre.innerText.replace(/^\$ /gm, "");
-      try {
-        await navigator.clipboard.writeText(text);
-        const label = btn.textContent;
-        btn.textContent = "copied";
-        setTimeout(() => (btn.textContent = label), 1400);
-      } catch {
-        btn.textContent = "select";
-      }
+  const wrapButtons = document.querySelectorAll("[data-wrap]");
+  const wrapCode = (wrap) => {
+    root.classList.toggle("wrap-code", wrap);
+    for (const b of wrapButtons) b.setAttribute("aria-pressed", String(wrap));
+  };
+  wrapCode(store.get("wrap", matchMedia("(max-width: 680px)").matches ? "yes" : "no") === "yes");
+  for (const btn of wrapButtons) {
+    btn.addEventListener("click", () => {
+      const top = btn.getBoundingClientRect().top;
+      const next = btn.getAttribute("aria-pressed") !== "true";
+      store.set("wrap", next ? "yes" : "no");
+      wrapCode(next);
+      window.scrollBy(0, btn.getBoundingClientRect().top - top);
     });
   }
 
-  // ---------- interactive track sandboxes backed by docs/engine/tracks.js ----------
+  for (const btn of document.querySelectorAll("[data-copy]")) {
+    const original = btn.innerHTML;
+    let timer;
+    btn.addEventListener("click", async () => {
+      const pre = btn.closest(".pane, .term").querySelector("pre");
+      const text = pre.querySelector('[data-lang="shell"]')
+        ? pre.innerText
+            .split("\n")
+            .filter((line) => /^[$>] /.test(line))
+            .map((line) => line.slice(2))
+            .join("\n")
+        : pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text || pre.innerText);
+        btn.dataset.copied = "";
+        btn.textContent = tr("Copied", "已复制");
+      } catch {
+        getSelection().selectAllChildren(pre);
+        btn.textContent = tr("Selected", "已选中");
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        delete btn.dataset.copied;
+        btn.innerHTML = original;
+      }, 1400);
+    });
+  }
 
-  const sandboxes = [...document.querySelectorAll("[data-sandbox]")];
-  if (sandboxes.length) {
-    import("../engine/tracks.js")
-      .then((eng) => {
-        for (const box of sandboxes) {
-          const kind = box.dataset.sandbox;
-          const out = box.querySelector("[data-sb-out]");
-          const a = box.querySelector("[data-sb-a]");
-          const b = box.querySelector("[data-sb-b]");
-          const render = () => {
-            const av = a ? parseInt(a.value, 10) : 0;
-            const bv = b ? parseInt(b.value, 10) : 0;
-            if (kind === "ui") out.textContent = eng.ui_render(av, bv);
-            else if (kind === "ai") out.textContent = eng.ai_eval_dag(av, bv);
-            else if (kind === "stl") out.textContent = eng.stl_shortest_path(av);
-            else if (kind === "game") out.textContent = eng.game_step_hash(av, bv);
-            else if (kind === "sys") out.textContent = eng.sys_simbus_step(av, bv);
-          };
-          if (a) a.addEventListener("input", render);
-          if (b) b.addEventListener("input", render);
-          render();
-        }
-      })
-      .catch((err) => {
-        for (const box of sandboxes) {
-          const out = box.querySelector("[data-sb-out]");
-          if (out) out.textContent = "engine unavailable: " + err.message;
-        }
-      });
+  // A badge can sit at either edge of a narrow column.
+  for (const badge of document.querySelectorAll("[data-pattern]")) {
+    const tip = badge.querySelector(".pcard");
+    const position = () => {
+      badge.removeAttribute("data-closed");
+      tip.style.left = "0";
+      tip.style.top = "calc(100% + 6px)";
+      const rect = tip.getBoundingClientRect();
+      tip.style.left = Math.min(0, innerWidth - rect.right - 20) + "px";
+      if (rect.bottom > innerHeight && rect.top - rect.height > 115)
+        tip.style.top = "-" + (rect.height + 6) + "px";
+    };
+    badge.addEventListener("mouseenter", position);
+    badge.addEventListener("focus", position);
+    badge.addEventListener("click", position);
+    badge.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") badge.dataset.closed = "";
+    });
+    addEventListener("resize", () => {
+      if (tip.offsetWidth) position();
+    });
+  }
+
+  const caption = document.querySelector("[data-caption]");
+  if (caption) {
+    const original = caption.innerHTML;
+    for (const card of document.querySelectorAll("[data-track]")) {
+      const plate = document.querySelector('[data-plate="' + card.dataset.track + '"]');
+      const name = card.getAttribute("aria-label");
+      const label = () => {
+        const title = tr(
+          name,
+          card.querySelector(".index-line").firstChild.data + " · " + card.dataset.labelZh,
+        );
+        card.setAttribute("aria-label", title);
+        plate.setAttribute("aria-label", card.querySelector("strong").innerText);
+      };
+      label();
+      document.addEventListener("course-language", label);
+      const show = (active) => {
+        plate.classList.toggle("active", active);
+        card.classList.toggle("active", active);
+        caption.innerHTML = active ? card.querySelector("strong").innerHTML : original;
+      };
+      for (const item of [plate, card]) {
+        item.addEventListener("mouseenter", () => show(true));
+        item.addEventListener("mouseleave", () => show(false));
+        item.addEventListener("focus", () => show(true));
+        item.addEventListener("blur", () => show(false));
+      }
+    }
   }
 })();

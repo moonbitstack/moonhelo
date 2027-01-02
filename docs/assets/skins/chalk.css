@@ -1,0 +1,18 @@
+:root { --accent: light-dark(#1c644c,#a8e0b8); }
+.board { background: linear-gradient(#96b7a70f 1px,transparent 1px),linear-gradient(90deg,#96b7a70f 1px,transparent 1px), #203f38; background-size: 28px 28px; color: #d6e7d4; padding: 10px; border-radius: 4px; }
+.board svg { display: block; margin: auto; width: min(100%,530px); text-anchor: middle; font: 570 19px var(--mono); }
+.board text:not(.node) { stroke: #203f38; stroke-width: 9; paint-order: stroke; fill: #ffebbd; }
+.board .dist { display: flex; justify-content: space-evenly; flex-wrap: wrap; gap: 8px; font: 14px var(--mono); padding: 8px 0; }
+.board .fixed { color: #ffcf6c; }
+.lab .actions { justify-content: space-between; }
+.route-status { display: flex; align-items: baseline; gap: 4px 12px; justify-content: space-between;
+  flex-wrap: wrap; font: 520 14px/1.6 var(--sans); color: var(--accent); }
+.route-status code { font-size: 13px; }
+@media (max-width: 560px) {
+  .board .dist { font-size: 11px; gap: 4px; }
+  .board svg { font-size: 24px; }
+  .route-status { font-size: 13px; }
+}
+
+.lab-grid[data-view="table"] .pending { opacity: .56; }
+.lab-grid[data-view="table"] .pending td { color: var(--muted); }

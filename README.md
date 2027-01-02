@@ -114,9 +114,9 @@ src/
   spec/                 the .api and .proto the two generators read
 ```
 
-`docs/` holds the course that walks this repository chapter by chapter, rendered
-by `scripts/gen_site.py`; `scripts/check_snippets.py` compiles every MoonBit block
-in this file. `scripts/interop/python_clients.py` calls the running service from Python —
+The [course authoring guide](scripts/course.md) covers the six tracks, chapter
+sources, skins and interactive guides. `scripts/gen_site.py` renders the course
+under `docs/`. `scripts/check_snippets.py` compiles every MoonBit block in this file. `scripts/interop/python_clients.py` calls the running service from Python —
 HTTP and GraphQL with the standard library, gRPC with grpcio — and CI runs it beside curl.
 
 ## Standalone side examples

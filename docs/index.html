@@ -4,32 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Getting started with the MoonBit backend stack — Hello MoonBit Stack</title>
-<meta name="description" content="Every chapter adds one capability to the same running service. By the last one it answers over HTTP, GraphQL and gRPC, keeps its rows in SQLite, and carries tests that fail when any of that stops being true.">
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Light.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Regular.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Medium.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Semibold.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/harmonyos-sans-sc-webfont-splitted@1.1.0/dist/Bold.css">
-
-<link rel="stylesheet" href="assets/site.css?v=927852080b">
+<title>Hello, MoonBit Stack.</title>
+<meta name="description" content="Build a service from its first request, trace a shortest path, or rewind a game frame. Explore the stack through code you can run.">
+<link rel="icon" href="assets/favicon.svg?v=d9052468e0" type="image/svg+xml">
+<script src="assets/preferences.js?v=05db9ddaea"></script>
+<link rel="stylesheet" href="assets/site.css?v=fd5406e77f">
+<link rel="stylesheet" href="assets/skins/cover.css?v=46e1c2c047">
 </head>
-<body>
-<a class="skip" href="#content">Skip to content</a>
+<body data-skin="cover" data-slug="">
+<a class="skip" href="#content"><span lang="en" data-lang="en">Skip to content</span><span lang="zh" data-lang="zh">跳到正文</span></a>
 <header class="topbar">
   <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
   </button>
-  <a class="brand" href="index.html">
+  <a class="brand" href="index.html" aria-label="moonhelo">
     <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
-    <span class="brand__name" lang="en" data-lang="en">Hello MoonBit Stack</span><span class="brand__name" lang="zh" data-lang="zh">Hello MoonBit Stack</span>
+    <span>moonhelo</span>
   </a>
+  <nav class="toplinks">
+    <a href="index.html#tracks"><span lang="en" data-lang="en">Learning tracks</span><span lang="zh" data-lang="zh">学习轨道</span></a>
+    <a href="index.html#contents"><span lang="en" data-lang="en">Chapters</span><span lang="zh" data-lang="zh">章节</span></a>
+    <a href="index.html#setup"><span lang="en" data-lang="en">Setup</span><span lang="zh" data-lang="zh">环境准备</span></a>
+  </nav>
   <div class="topbar__end">
+    <button class="styles-btn" type="button" data-styles aria-haspopup="dialog" aria-controls="preferences">
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+      <span><span lang="en" data-lang="en">Code &amp; views</span><span lang="zh" data-lang="zh">写法与视图</span></span>
+    </button>
     <div class="lang" data-lang-menu>
       <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
         <span data-lang-current>en</span>
@@ -56,19 +57,204 @@
     <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
   </div>
 </header>
+<dialog id="preferences" aria-labelledby="pref-name">
+  <header><h2 id="pref-name"><span lang="en" data-lang="en">Code &amp; views</span><span lang="zh" data-lang="zh">写法与视图</span></h2>
+    <select data-pref-track aria-label="Learning track"><option value="T1" data-en="T1 · Frontend &amp; UI" data-zh="T1 · 前端与界面">T1 · Frontend &amp; UI</option><option value="T2" data-en="T2 · AI &amp; Science" data-zh="T2 · 智能与科学">T2 · AI &amp; Science</option><option value="T3" data-en="T3 · Backend" data-zh="T3 · 后端与微服务" selected>T3 · Backend</option><option value="T4" data-en="T4 · Algorithms" data-zh="T4 · 数据结构与图">T4 · Algorithms</option><option value="T5" data-en="T5 · Game engines" data-zh="T5 · 游戏引擎">T5 · Game engines</option><option value="T6" data-en="T6 · Systems" data-zh="T6 · 底层与驱动">T6 · Systems</option></select>
+    <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
+  </header>
+  <div class="pref-body"><section data-scope="routes"><div class="pref-title"><strong><span lang="en" data-lang="en">Routes</span><span lang="zh" data-lang="zh">路由注册</span></strong><a data-pref-link="T3" href="ch01-service.html#routes">moonapi ↗</a></div><div class="choices" role="group" aria-label="API style"><button type="button" data-style="annotation" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解式</span></button><button type="button" data-style="type" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">View type</span><span lang="zh" data-lang="zh">类式视图</span></button><button type="button" data-style="function" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数式</span></button></div><div data-hint="annotation"><span lang="en" data-lang="en">Mark each handler with <code class="ic">#app.get</code>. The build generates <code class="ic">register(app)</code> for you.</span><span lang="zh" data-lang="zh">用 <code class="ic">#app.get</code> 标出处理函数，构建时自动生成 <code class="ic">register(app)</code>。</span></div><div data-hint="type" hidden><span lang="en" data-lang="en">Implement <code class="ic">View</code> on a type. A <code class="ic">Greeter</code> instance carries its greeting into the handler.</span><span lang="zh" data-lang="zh">让类型实现 <code class="ic">View</code>。由 <code class="ic">Greeter</code> 实例保存问候语，处理请求时从实例中读取。</span></div><div data-hint="function" hidden><span lang="en" data-lang="en">Register a handler beside its path with <code class="ic">app.get</code>, as in Express, Fastify or Hono.</span><span lang="zh" data-lang="zh">用 <code class="ic">app.get</code> 把路径和处理函数写在一起，适合熟悉 Express、Fastify 或 Hono 的读者。</span></div></section><section data-scope="models"><div class="pref-title"><strong><span lang="en" data-lang="en">Data models</span><span lang="zh" data-lang="zh">数据模型</span></strong><a data-pref-link="T3" href="ch02-spec.html#model">moonorm ↗</a></div><div class="choices" role="group" aria-label="Data models"><button type="button" data-style="annotation" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解式</span></button><button type="button" data-style="function" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">Explicit model</span><span lang="zh" data-lang="zh">显式建模</span></button></div><div data-hint="annotation"><span lang="en" data-lang="en">Start with a struct. <code class="ic">#orm.table</code> and <code class="ic">#orm.column</code> describe how its fields map to a table.</span><span lang="zh" data-lang="zh">从结构体出发，用 <code class="ic">#orm.table</code> 和 <code class="ic">#orm.column</code> 描述字段与表的对应关系。</span></div><div data-hint="function" hidden><span lang="en" data-lang="en">Read the field definitions and follow the decoder from each column to the record.</span><span lang="zh" data-lang="zh">直接查看各列的定义，顺着解码函数看一行数据如何还原成记录。</span></div></section><section data-scope="queries"><div class="pref-title"><strong><span lang="en" data-lang="en">Reading rows</span><span lang="zh" data-lang="zh">数据查询</span></strong><a data-pref-link="T3" href="ch03-rows.html#query">moonorm · SQL ↗</a></div><div class="choices" role="group" aria-label="Reading rows"><button type="button" data-style="annotation" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">SQL mapper</span><span lang="zh" data-lang="zh">SQL 注解</span></button><button type="button" data-style="model" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">Generated model</span><span lang="zh" data-lang="zh">生成模型</span></button><button type="button" data-style="manual" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">Manual model</span><span lang="zh" data-lang="zh">手写模型</span></button></div><div data-hint="annotation"><span lang="en" data-lang="en">Write SQL once in <code class="ic">#sql.select</code>. The generated function binds the ID and returns a <code class="ic">Note?</code>.</span><span lang="zh" data-lang="zh">用 <code class="ic">#sql.select</code> 写查询。生成的函数绑定 ID，返回 <code class="ic">Note?</code>。</span></div><div data-hint="model" hidden><span lang="en" data-lang="en">Build a filter on <code class="ic">Note::model()</code>. The session decodes matching rows into an <code class="ic">Array[Note]</code>.</span><span lang="zh" data-lang="zh">在 <code class="ic">Note::model()</code> 上构造过滤条件，会话将匹配的行解码为 <code class="ic">Array[Note]</code>。</span></div><div data-hint="manual" hidden><span lang="en" data-lang="en">Apply the same filter to <code class="ic">note_by_hand</code>. Your own decoder reads each column.</span><span lang="zh" data-lang="zh">把同一个过滤条件交给 <code class="ic">note_by_hand</code>，由手写的解码函数逐列读取。</span></div></section><section data-scope="ui"><div class="pref-title"><strong><span lang="en" data-lang="en">Rendering surface</span><span lang="zh" data-lang="zh">渲染表面</span></strong><a data-pref-link="T1" href="track-ui.html#lab">ui_render ↗</a></div><div class="choices" role="group" aria-label="Rendering surface"><button type="button" data-style="dom" aria-pressed="true" data-style-pick data-lines="3 4 10"><span lang="en" data-lang="en">DOM</span><span lang="zh" data-lang="zh">DOM</span></button><button type="button" data-style="canvas" aria-pressed="false" data-style-pick data-lines="5 6 10"><span lang="en" data-lang="en">Canvas</span><span lang="zh" data-lang="zh">画布</span></button><button type="button" data-style="tty" aria-pressed="false" data-style-pick data-lines="8 13 16"><span lang="en" data-lang="en">TTY</span><span lang="zh" data-lang="zh">终端</span></button></div><div data-hint="dom"><span lang="en" data-lang="en">Read the counter as a document element with 12 individual segments.</span><span lang="zh" data-lang="zh">把计数器看作一个页面元素，每一格都能单独更新。</span></div><div data-hint="canvas" hidden><span lang="en" data-lang="en">Draw the same meter as rectangles on a pixel surface.</span><span lang="zh" data-lang="zh">把进度值投影成画布上的一组矩形。</span></div><div data-hint="tty" hidden><span lang="en" data-lang="en">Represent each cell with a single glyph. Check what happens after 12.</span><span lang="zh" data-lang="zh">每个终端单元格对应一个字符。观察计数超过 12 时的输出。</span></div></section><section data-scope="ai"><div class="pref-title"><strong><span lang="en" data-lang="en">Computation</span><span lang="zh" data-lang="zh">计算方式</span></strong><a data-pref-link="T2" href="track-ai.html#lab">ai_eval_dag ↗</a></div><div class="choices" role="group" aria-label="Computation"><button type="button" data-style="cells" aria-pressed="true" data-style-pick data-lines="3 4 10 11"><span lang="en" data-lang="en">Reactive cells</span><span lang="zh" data-lang="zh">响应式单元格</span></button><button type="button" data-style="formula" aria-pressed="false" data-style-pick data-lines="6 7 8 10 11 12"><span lang="en" data-lang="en">Derivation</span><span lang="zh" data-lang="zh">公式推导</span></button></div><div data-hint="cells"><span lang="en" data-lang="en">Follow the dependencies. Temperature affects the score but leaves the sample mean alone.</span><span lang="zh" data-lang="zh">顺着依赖关系观察。温度只影响评分，样本均值保持不变。</span></div><div data-hint="formula" hidden><span lang="en" data-lang="en">Follow the same sample through the sum, mean and scaling factor. Only the final score is truncated to tenths of a percent.</span><span lang="zh" data-lang="zh">依次查看求和、均值、缩放系数。评分在最后一步截断到百分数的小数点后一位。</span></div></section><section data-scope="stl"><div class="pref-title"><strong><span lang="en" data-lang="en">Shortest path</span><span lang="zh" data-lang="zh">最短路径</span></strong><a data-pref-link="T4" href="track-stl.html#lab">Dijkstra ↗</a></div><div class="choices" role="group" aria-label="Shortest path"><button type="button" data-style="graph" aria-pressed="true" data-style-pick data-lines="2 3 4 5 6"><span lang="en" data-lang="en">Graph</span><span lang="zh" data-lang="zh">有向图</span></button><button type="button" data-style="table" aria-pressed="false" data-style-pick data-lines="13 14 15 24 25"><span lang="en" data-lang="en">Distance table</span><span lang="zh" data-lang="zh">距离表</span></button></div><div data-hint="graph"><span lang="en" data-lang="en">Follow the gold path from node 0. Filled nodes have their final distances.</span><span lang="zh" data-lang="zh">从节点 0 沿金色路径追踪。实心节点的最短距离已经确定。</span></div><div data-hint="table" hidden><span lang="en" data-lang="en">Compare successive rows. A shorter route replaces the previous distance in the same column.</span><span lang="zh" data-lang="zh">逐行对照。某一列的距离变小，就说明发现了一条更短的路径。</span></div></section><section data-scope="game"><div class="pref-title"><strong><span lang="en" data-lang="en">Simulation</span><span lang="zh" data-lang="zh">模拟视角</span></strong><a data-pref-link="T5" href="track-game.html#lab">game_step_hash ↗</a></div><div class="choices" role="group" aria-label="Simulation"><button type="button" data-style="scene" aria-pressed="true" data-style-pick data-lines="8 9"><span lang="en" data-lang="en">Scene</span><span lang="zh" data-lang="zh">场景</span></button><button type="button" data-style="trace" aria-pressed="false" data-style-pick data-lines="6 10 11"><span lang="en" data-lang="en">Frame log</span><span lang="zh" data-lang="zh">逐帧记录</span></button></div><div data-hint="scene"><span lang="en" data-lang="en">One input changes velocity, then position. The sprite displays the resulting frame.</span><span lang="zh" data-lang="zh">输入先改变速度，速度再改变位置。画面只负责显示结果。</span></div><div data-hint="trace" hidden><span lang="en" data-lang="en">Compare the last few frames. Rewind to the same input and frame to recover the same hash.</span><span lang="zh" data-lang="zh">逐帧对比位置、速度和哈希。回到相同的帧和输入，核对哈希是否一致。</span></div></section><section data-scope="sys"><div class="pref-title"><strong><span lang="en" data-lang="en">Device behavior</span><span lang="zh" data-lang="zh">设备行为</span></strong><a data-pref-link="T6" href="track-sys.html#lab">SimBus ↗</a></div><div class="choices" role="group" aria-label="Device behavior"><button type="button" data-style="bits" aria-pressed="true" data-style-pick data-lines="10 11"><span lang="en" data-lang="en">Register</span><span lang="zh" data-lang="zh">寄存器</span></button><button type="button" data-style="states" aria-pressed="false" data-style-pick data-lines="3 4 5 6 7"><span lang="en" data-lang="en">State machine</span><span lang="zh" data-lang="zh">状态机</span></button></div><div data-hint="bits"><span lang="en" data-lang="en">Read the register as eight bits. The state is shifted one position to the left.</span><span lang="zh" data-lang="zh">从八个位读取寄存器的值。编码时将状态左移一位。</span></div><div data-hint="states" hidden><span lang="en" data-lang="en">Look up the next state for each event. A read-only write leaves the device unchanged.</span><span lang="zh" data-lang="zh">按事件查看下一个状态。尝试写只读位时，设备保持原状态。</span></div></section><section data-scope="renderer"><div class="pref-title"><strong><span lang="en" data-lang="en">Frame renderer</span><span lang="zh" data-lang="zh">帧渲染后端</span></strong><a data-pref-link="T1" href="track-ui.html#mwcz-dual">mwcz ↗</a><a data-pref-link="T5" href="track-game.html#snapshot-render">mwcz ↗</a></div><div class="choices" role="group" aria-label="Frame renderer"><button type="button" data-style="dual" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">Dual</span><span lang="zh" data-lang="zh">双后端</span></button><button type="button" data-style="cpu" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">CPU</span><span lang="zh" data-lang="zh">CPU</span></button><button type="button" data-style="gpu" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">GPU</span><span lang="zh" data-lang="zh">GPU</span></button></div><div data-hint="dual"><span lang="en" data-lang="en">Pass the same frame to both renderers. Each returns its own report.</span><span lang="zh" data-lang="zh">把同一帧交给两个渲染器，分别读取它们的报告。</span></div><div data-hint="cpu" hidden><span lang="en" data-lang="en">In CPU mode, follow the first match. Only the software renderer receives the frame.</span><span lang="zh" data-lang="zh">使用 CPU 模式时，顺着第一个 match 阅读。只有软件渲染器收到这一帧。</span></div><div data-hint="gpu" hidden><span lang="en" data-lang="en">In GPU mode, the second match forwards the same frame to the GPU renderer.</span><span lang="zh" data-lang="zh">使用 GPU 模式时，第二个 match 把同一帧交给 GPU 渲染器。</span></div></section><section data-scope="client"><div class="pref-title"><strong><span lang="en" data-lang="en">Calling a service</span><span lang="zh" data-lang="zh">调用服务</span></strong><a data-pref-link="T2" href="track-ai.html#mcp-tool">greet ↗</a><a data-pref-link="T3" href="ch10-map.html#outside">greet ↗</a></div><div class="choices" role="group" aria-label="Calling a service"><button type="button" data-style="graphql" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">GraphQL</span><span lang="zh" data-lang="zh">GraphQL</span></button><button type="button" data-style="mcp" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">MCP</span><span lang="zh" data-lang="zh">MCP</span></button></div><div data-hint="graphql"><span lang="en" data-lang="en">Select the greeting field with a query sent to /graphql.</span><span lang="zh" data-lang="zh">向 /graphql 发送查询，选择 greeting 字段。</span></div><div data-hint="mcp" hidden><span lang="en" data-lang="en">Pass the same name as a structured argument to the greet tool at /mcp.</span><span lang="zh" data-lang="zh">连接 /mcp，将相同的名字作为结构化参数传给 greet 工具。</span></div></section><section data-scope="board"><div class="pref-title"><strong><span lang="en" data-lang="en">Test target</span><span lang="zh" data-lang="zh">测试目标</span></strong><a data-pref-link="T6" href="track-sys.html#bare-qemu">moontest ↗</a></div><div class="choices" role="group" aria-label="Test target"><button type="button" data-style="host" aria-pressed="true" data-style-pick data-lines=""><span lang="en" data-lang="en">Host</span><span lang="zh" data-lang="zh">宿主机</span></button><button type="button" data-style="qemu" aria-pressed="false" data-style-pick data-lines=""><span lang="en" data-lang="en">QEMU</span><span lang="zh" data-lang="zh">QEMU</span></button></div><div data-hint="host"><span lang="en" data-lang="en">Run the cases on the host and collect console output in a ring buffer.</span><span lang="zh" data-lang="zh">在宿主机运行用例，用环形缓冲区收集控制台输出。</span></div><div data-hint="qemu" hidden><span lang="en" data-lang="en">Use the UART sink for output and the finisher for the exit status.</span><span lang="zh" data-lang="zh">通过 UART 输出结果，使用 finisher 传递退出状态。</span></div></section></div>
+  <form method="dialog"><button class="done-button"><span lang="en" data-lang="en">Done</span><span lang="zh" data-lang="zh">完成</span></button></form>
+</dialog>
 
 <main id="content" class="cover">
-  <section class="sheet sheet--first">
+
+  <section class="opening">
+    <div class="intro">
+      <p class="eyebrow"><i></i><span lang="en" data-lang="en">Interactive handbook</span><span lang="zh" data-lang="zh">交互式技术手册</span></p>
+      <h1><em><span lang="en" data-lang="en">Hello,</span><span lang="zh" data-lang="zh">你好，</span></em><br>MoonBit Stack<span class="stop">.</span></h1>
+      <p class="deck"><span lang="en" data-lang="en">Build a service from its first request, trace a shortest path, or rewind a game frame. Explore the stack through code you can run.</span><span lang="zh" data-lang="zh">从第一条请求搭起服务，逐步推演最短路径，或回放游戏中的一帧。用能运行的代码，读懂 MoonBit 技术栈。</span></p>
+      <div class="start">
+        <a href="ch01-service.html"><span lang="en" data-lang="en">Start with chapter 01</span><span lang="zh" data-lang="zh">从第 1 章开始</span> <span aria-hidden="true">→</span></a>
+        <a href="#tracks"><span lang="en" data-lang="en">Explore tracks</span><span lang="zh" data-lang="zh">浏览各轨</span> <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <figure><svg class="plate" viewBox="0 0 590 474" xmlns="http://www.w3.org/2000/svg"
+  fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+  <defs>
+    <path id="sheet" d="M88 0l188 72 188-72-188-72Z"/>
+    <pattern id="mesh" width="37.6" height="14.4" patternUnits="userSpaceOnUse" x="88">
+      <path d="M0 0l37.6 14.4M0 14.4L37.6 0" stroke-width=".65" opacity=".45"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 5L5 0" stroke-width="1" opacity=".65"/>
+    </pattern>
+    <path id="cross" d="M-6 0H6M0 -6V6"/>
+  </defs>
+  <g opacity=".56" stroke-width="1">
+    <use href="#cross" x="26" y="33"/><use href="#cross" x="564" y="33"/>
+    <use href="#cross" x="26" y="441"/><use href="#cross" x="564" y="441"/>
+    <path d="M88 123v282M464 123v282M276 12v455M30 392L523 204M30 204l493 188" stroke-dasharray="4 5"/>
+    <path d="M61 166v205.0m-5 0h10M56 166h10"/>
+    <use href="#sheet" transform="translate(276 391.0) scale(.94) translate(-276 0)" fill="url(#hatch)" stroke="none"/>
+  </g>
+
+<a href="track-sys.html" data-plate="sys" transform="translate(0 371.0)"
+   aria-label="T6 · Systems">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T6</text>
+  </g>
+</a>
+<a href="track-game.html" data-plate="game" transform="translate(0 330.0)"
+   aria-label="T5 · Game engines">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T5</text>
+  </g>
+</a>
+<a href="track-stl.html" data-plate="stl" transform="translate(0 289.0)"
+   aria-label="T4 · Algorithms">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T4</text>
+  </g>
+</a>
+<a href="ch01-service.html" data-plate="backend" transform="translate(0 248.0)"
+   aria-label="T3 · Backend">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T3</text>
+  </g>
+</a>
+<a href="track-ai.html" data-plate="ai" transform="translate(0 207.0)"
+   aria-label="T2 · AI &amp; Science">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T2</text>
+  </g>
+</a>
+<a href="track-ui.html" data-plate="ui" transform="translate(0 166.0)"
+   aria-label="T1 · Frontend &amp; UI">
+  <rect x="459" y="-21" width="125" height="30" stroke="none" fill="transparent"/>
+  <g class="leaf">
+    <path d="M88 0v6l188 72 188-72V0" fill="var(--edge)"/>
+    <path d="M88 0l188 72v6L88 6Z" fill="var(--face)"/>
+    <use href="#sheet" fill="var(--leaf)"/>
+    <use href="#sheet" fill="url(#mesh)" stroke="none"/>
+    <path d="M116 0l160 61 160-61-160-61Z" fill="none" opacity=".55" stroke-width=".8"/>
+    <path d="M94 0h364M276 -68V68" stroke-dasharray="3 4" stroke-width=".8"/>
+    <path d="M464 0h34l10 -10h22" stroke-width="1" fill="none"/>
+    <circle cx="464" r="3" fill="currentColor"/>
+    <text x="540" y="-4">T1</text>
+  </g>
+</a>
+  <g class="globe" transform="translate(276 92)" pointer-events="none">
+    <ellipse cy="74" rx="74" ry="26" fill="url(#hatch)" stroke-width=".8"/>
+    <ellipse cy="74" rx="93" ry="33" stroke-dasharray="4 5" stroke-width="1"/>
+    <path d="M-65 0v74M65 0v74" stroke-dasharray="3 5" opacity=".6"/>
+    <circle r="65" fill="var(--orb)" stroke="var(--copper)"/>
+    <g stroke="var(--copper)" stroke-width=".95" transform="rotate(24)"><ellipse cy="60.2" rx="14.5" ry="4.5"/><ellipse cy="55.6" rx="28.2" ry="8.9"/><ellipse cy="48.2" rx="40.5" ry="12.7"/><ellipse cy="38.5" rx="50.8" ry="16.0"/><ellipse cy="26.8" rx="58.6" ry="18.4"/><ellipse cy="13.7" rx="63.4" ry="19.9"/><ellipse cy="-0.0" rx="65.0" ry="20.4"/><ellipse cy="-13.7" rx="63.4" ry="19.9"/><ellipse cy="-26.8" rx="58.6" ry="18.4"/><ellipse cy="-38.5" rx="50.8" ry="16.0"/><ellipse cy="-48.2" rx="40.5" ry="12.7"/><ellipse cy="-55.6" rx="28.2" ry="8.9"/><ellipse cy="-60.2" rx="14.5" ry="4.5"/><circle r="65" transform="matrix(1.0000 0.0000 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.9659 0.0814 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.8660 0.1573 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.7071 0.2224 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.5000 0.2724 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.2588 0.3038 0 0.9492 0 0)"/><circle r="65" transform="matrix(0.0000 0.3146 0 0.9492 0 0)"/><circle r="65" transform="matrix(-0.2588 0.3038 0 0.9492 0 0)"/><circle r="65" transform="matrix(-0.5000 0.2724 0 0.9492 0 0)"/><circle r="65" transform="matrix(-0.7071 0.2224 0 0.9492 0 0)"/><circle r="65" transform="matrix(-0.8660 0.1573 0 0.9492 0 0)"/><circle r="65" transform="matrix(-0.9659 0.0814 0 0.9492 0 0)"/></g>
+    <g transform="rotate(-19)">
+      <path d="M-124 0A124 24 0 1 0 124 0M-124 0Q-124 -16 -63 -21M124 0Q124 -16 63 -21"/>
+      <circle cx="108" cy="12" r="5" fill="currentColor"/>
+    </g>
+  </g>
+</svg>
+      <figcaption><span>FIG. 01</span> <span data-caption><span lang="en" data-lang="en">The stack</span><span lang="zh" data-lang="zh">技术栈分层</span></span></figcaption>
+    </figure>
+  </section>
+  <section id="tracks">
+    <div class="index-head"><h2><span lang="en" data-lang="en">Learning tracks</span><span lang="zh" data-lang="zh">学习轨道</span></h2><span>06</span></div>
+    <div class="tracks"><a class="track-card" data-track="ui" href="track-ui.html"
+          aria-label="T1 · Frontend &amp; UI track" data-label-zh="前端与界面轨">
+          <span class="index-line">T1<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 5h28a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3h-5M14 34H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M3 13h34M8 9h.5M13 9h.5M11 13v21"/><path class="mark-accent" d="M17 18l17 7-7 2 4 7-4 2-4-7-5 5Z"/></svg>
+          <strong><span lang="en" data-lang="en">Frontend &amp; UI</span><span lang="zh" data-lang="zh">前端与界面</span></strong>
+          <small><span lang="en" data-lang="en">Live preview</span><span lang="zh" data-lang="zh">分栏预览</span></small>
+        </a><a class="track-card" data-track="ai" href="track-ai.html"
+          aria-label="T2 · AI &amp; scientific track" data-label-zh="智能与科学计算轨">
+          <span class="index-line">T2<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 20a16 6.7 0 1 0 32 0a16 6.7 0 1 0-32 0ZM12 6.144a16 6.7 60 1 0 16 27.712a16 6.7 60 1 0-16-27.712ZM28 6.144a16 6.7 120 1 0-16 27.712a16 6.7 120 1 0 16-27.712Z"/><path class="mark-accent" d="M17 20a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"/></svg>
+          <strong><span lang="en" data-lang="en">AI &amp; Science</span><span lang="zh" data-lang="zh">智能与科学</span></strong>
+          <small><span lang="en" data-lang="en">Reactive cells</span><span lang="zh" data-lang="zh">响应式单元格</span></small>
+        </a><a class="track-card" data-track="backend" href="ch01-service.html"
+          aria-label="T3 · Backend &amp; microservices" data-label-zh="后端与微服务">
+          <span class="index-line">T3<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 12l17-8 17 8-17 8Zm7 4-7 4 17 8 17-8-7-4M10 24l-7 4 17 8 17-8-7-4"/><path class="mark-accent" d="M14 12l6-2.8 6 2.8-6 2.8Z"/></svg>
+          <strong><span lang="en" data-lang="en">Backend</span><span lang="zh" data-lang="zh">后端与微服务</span></strong>
+          <small><span lang="en" data-lang="en">Guided reading</span><span lang="zh" data-lang="zh">分章精读</span></small>
+        </a><a class="track-card" data-track="stl" href="track-stl.html"
+          aria-label="T4 · Data structures &amp; graphs track" data-label-zh="数据结构与图算法轨">
+          <span class="index-line">T4<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 17l7-8m6 0 7 8m0 6-7 8m-6 0-7-8M11 20h18M7 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM33 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM20 30a4 4 0 1 1 0 8 4 4 0 1 1 0-8Z"/><path class="mark-accent" d="M16 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"/></svg>
+          <strong><span lang="en" data-lang="en">Algorithms</span><span lang="zh" data-lang="zh">数据结构与图</span></strong>
+          <small><span lang="en" data-lang="en">Step by step</span><span lang="zh" data-lang="zh">算法步进</span></small>
+        </a><a class="track-card" data-track="game" href="track-game.html"
+          aria-label="T5 · Game engine &amp; rollback track" data-label-zh="游戏引擎与回滚联机轨">
+          <span class="index-line">T5<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20 3l15 8.5v17L20 37 5 28.5v-17Zm0 17 15-8.5M20 20 5 11.5M20 20v17M12.5 21v6M10 22.5l5 3M25 27a.8 1.1 0 1 1 1.6 0 .8 1.1 0 1 1-1.6 0M29 21a.8 1.1 0 1 1 1.6 0 .8 1.1 0 1 1-1.6 0"/><path class="mark-accent" d="M15 11.5l5-2.8 5 2.8-5 2.8Z"/></svg>
+          <strong><span lang="en" data-lang="en">Game engines</span><span lang="zh" data-lang="zh">游戏引擎</span></strong>
+          <small><span lang="en" data-lang="en">Frame replay</span><span lang="zh" data-lang="zh">帧回放</span></small>
+        </a><a class="track-card" data-track="sys" href="track-sys.html"
+          aria-label="T6 · Systems, registers &amp; protocols track" data-label-zh="底层驱动、寄存器与裸机轨">
+          <span class="index-line">T6<span aria-hidden="true">↗</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M11 8h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3ZM13 3v5m7-5v5m7-5v5M13 32v5m7-5v5m7-5v5M3 13h5m-5 7h5m-5 7h5M32 13h5m-5 7h5m-5 7h5"/><path class="mark-accent" d="M14 14h12v12H14Z"/></svg>
+          <strong><span lang="en" data-lang="en">Systems</span><span lang="zh" data-lang="zh">底层与驱动</span></strong>
+          <small><span lang="en" data-lang="en">Bus simulator</span><span lang="zh" data-lang="zh">总线仿真</span></small>
+        </a></div>
+  </section>
+
+  <section id="backend" class="sheet sheet--first">
     <div class="sheet__gutter"><span class="sheet__num">00</span><span lang="en" data-lang="en">cover</span><span lang="zh" data-lang="zh">封面</span></div>
     <div class="sheet__body">
       <div class="masthead">
         <div>
           <p class="kicker"><span lang="en" data-lang="en">the greet example</span><span lang="zh" data-lang="zh">greet 示例</span></p>
-          <h1><span class="title-lines" lang="en" data-lang="en">Getting started with the MoonBit backend stack</span><span class="title-lines" lang="zh" data-lang="zh">MoonBit 后端与微服务<br>快速入门</span></h1>
+          <h2><span class="title-lines" lang="en" data-lang="en">Getting started with the MoonBit backend stack</span><span class="title-lines" lang="zh" data-lang="zh">MoonBit 后端与微服务<br>快速入门</span></h2>
           <p class="standfirst"><span lang="en" data-lang="en">Every chapter adds one capability to the same running service. By the last one it answers over HTTP, GraphQL and gRPC, keeps its rows in SQLite, and carries tests that fail when any of that stops being true.</span><span lang="zh" data-lang="zh">每章只给同一个服务添一样能力。到最后一章，它同时用 HTTP、GraphQL 和 gRPC 对外服务，数据落在 SQLite 里，还带着一套测试：哪一样坏了，测试就会失败。</span></p>
           <ul class="facts"><li><span><span lang="en" data-lang="en">chapters</span><span lang="zh" data-lang="zh">章</span></span><b>10</b></li><li><span><span lang="en" data-lang="en">libraries</span><span lang="zh" data-lang="zh">库</span></span><b>9</b></li><li><span><span lang="en" data-lang="en">target</span><span lang="zh" data-lang="zh">目标</span></span><b>native</b></li><li><span><span lang="en" data-lang="en">license</span><span lang="zh" data-lang="zh">许可</span></span><b>Apache-2.0</b></li></ul>
           <p class="go">
-            <a class="lead-link" href="ch01-service.html"><span lang="en" data-lang="en">Start with chapter 01</span><span lang="zh" data-lang="zh">从第 1 章开始</span></a>
+            <a class="lead-link" href="ch01-service.html">01 · <span lang="en" data-lang="en">A service is a function</span><span lang="zh" data-lang="zh">服务就是一个函数</span></a>
             <a href="https://github.com/moonbitstack/moonhelo"><span lang="en" data-lang="en">Source on GitHub</span><span lang="zh" data-lang="zh">源码在 GitHub</span></a>
           </p>
         </div>
@@ -78,12 +264,12 @@
 <span class="hdr">content-type:</span> application/json
 <span class="hdr">server:</span> mooncat
 
-<span class="body">{&quot;id&quot;:1,&quot;name&quot;:&quot;Ada&quot;}</span></pre></div><p class="exchange__note"><span lang="en" data-lang="en"><code class="ic">x-request-id</code> is the chapter-01 middleware. <code class="ic">server: mooncat</code> is the transport signing its own work. The body is a row moonsqlite returned and moonorm decoded, on the connection the process opened at boot. <a href="ch01-service.html">Start with chapter 01</a> to watch each of them land.</span><span lang="zh" data-lang="zh"><code class="ic">x-request-id</code> 由中间件加上；<code class="ic">server: mooncat</code> 是传输层写下的名字。正文是 moonsqlite 返回、moonorm 解码出的一行，走的是进程启动时打开的那条连接。详见<a href="ch01-service.html">从第 1 章开始</a>。</span></p></div>
+<span class="body">{&quot;id&quot;:1,&quot;name&quot;:&quot;Ada&quot;}</span></pre></div><p class="exchange__note"><span lang="en" data-lang="en"><code class="ic">x-request-id</code> is the chapter-01 middleware. <code class="ic">server: mooncat</code> is the transport signing its own work. The body is a row moonsqlite returned and moonorm decoded, on the connection the process opened at boot. <a href="ch01-service.html">Open chapter 01</a> to watch each of them land.</span><span lang="zh" data-lang="zh"><code class="ic">x-request-id</code> 由中间件加上；<code class="ic">server: mooncat</code> 是传输层写下的名字。正文是 moonsqlite 返回、moonorm 解码出的一行，走的是进程启动时打开的那条连接。详见<a href="ch01-service.html">从第 1 章开始</a>。</span></p></div>
       </div>
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="stack">
     <div class="sheet__gutter"><span class="sheet__num">01</span><span lang="en" data-lang="en">the stack</span><span lang="zh" data-lang="zh">技术栈</span></div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -95,7 +281,7 @@
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="setup">
     <div class="sheet__gutter"><span class="sheet__num">02</span><span lang="en" data-lang="en">setup</span><span lang="zh" data-lang="zh">准备</span></div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -103,39 +289,36 @@
         <span class="sheet__hint"><span lang="en" data-lang="en">the toolchain, the code, one run</span><span lang="zh" data-lang="zh">工具链、代码、跑一次</span></span>
       </div>
       <p class="about"><span lang="en" data-lang="en">The service is a native program: it listens on a port and links SQLite. You need the MoonBit toolchain and a C compiler — gcc or clang, or Visual Studio&#x27;s on Windows.</span><span lang="zh" data-lang="zh">这个服务是原生程序：它监听端口，并链接 SQLite。要装好 MoonBit 工具链和一个 C 编译器：gcc 或 clang，Windows 上用 Visual Studio 自带的。</span></p>
-      <div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">shell</span><button class="copy" type="button" data-copy>Copy</button></div><pre tabindex="0"><code data-lang="shell"><span class="c"># the toolchain: Linux and macOS, then Windows in PowerShell</span>
-<span class="prompt">$ </span>curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
-<span class="prompt">&gt; </span>irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
-<span class="out"></span>
-<span class="c"># the code, its tests, and the service on port 12000</span>
-<span class="prompt">$ </span>git clone https://github.com/moonbitstack/moonhelo
+        <p class="setup-step"><span lang="en" data-lang="en">1. Install MoonBit for your operating system. Open a fresh terminal when it finishes.</span><span lang="zh" data-lang="zh">1. 按操作系统选一条安装命令，安装完成后重新打开终端。</span></p>
+      <div class="installs"><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">Linux / macOS</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">$ </span>curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash</code></pre></div></div><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">Windows · PowerShell</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">&gt; </span>irm https://cli.moonbitlang.com/install/powershell.ps1 | iex</code></pre></div></div></div>
+      <p class="setup-step"><span lang="en" data-lang="en">2. Fetch the project, run the tests and leave the server running.</span><span lang="zh" data-lang="zh">2. 下载项目，运行测试，启动服务后保留这个终端。</span></p>
+      <div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">01 · shell</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">$ </span>git clone https://github.com/moonbitstack/moonhelo
 <span class="prompt">$ </span>cd moonhelo
 <span class="prompt">$ </span>moon test --target native
-<span class="prompt">$ </span>moon run src/cmd/greet-server --target native
-<span class="out"></span>
-<span class="c"># from a second terminal</span>
-<span class="prompt">$ </span>curl -s localhost:12000/ping
+<span class="prompt">$ </span>moon run src/cmd/greet-server --target native</code></pre></div></div>
+      <p class="setup-step"><span lang="en" data-lang="en">3. Open a second terminal and check the reply. In Windows PowerShell, use <code class="ic">curl.exe</code>.</span><span lang="zh" data-lang="zh">3. 再开一个终端，检查返回值。在 Windows PowerShell 中用 <code class="ic">curl.exe</code>。</span></p>
+      <div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">02 · shell</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">$ </span>curl -s localhost:12000/ping
 <span class="out">pong</span></code></pre></div></div>
-      <p class="about"><span lang="en" data-lang="en">Chapter 01 starts from this running service and takes it apart.</span><span lang="zh" data-lang="zh">第 01 章就从这个跑起来的服务讲起，一层一层拆开看。</span></p>
+      <p class="about"><span lang="en" data-lang="en">If you see <code class="ic">pong</code>, follow the request into <a href="ch01-service.html">chapter 01</a>. To try a different API style, choose one below.</span><span lang="zh" data-lang="zh">收到 <code class="ic">pong</code> 后，进入<a href="ch01-service.html">第 01 章</a>追踪请求的处理过程。你也可以先在下方选择代码风格。</span></p>
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="styles">
     <div class="sheet__gutter"><span class="sheet__num">03</span><span lang="en" data-lang="en">styles</span><span lang="zh" data-lang="zh">写法</span></div>
     <div class="sheet__body">
       <div class="sheet__head">
-        <h2 class="sheet__title"><span lang="en" data-lang="en">Three ways to write it</span><span lang="zh" data-lang="zh">三种写法</span></h2>
-        <span class="sheet__hint"><span lang="en" data-lang="en">pick one, every page follows</span><span lang="zh" data-lang="zh">选一次，各章都照此显示</span></span>
+        <h2 class="sheet__title"><span lang="en" data-lang="en">Choose a coding style</span><span lang="zh" data-lang="zh">选择代码写法</span></h2>
+        <span class="sheet__hint"><span lang="en" data-lang="en">Remembered in this tab</span><span lang="zh" data-lang="zh">当前标签页内记忆选择</span></span>
       </div>
-      <p class="about"><span lang="en" data-lang="en">Where a library offers more than one shape for the same thing, the sample shows each, with tabs above it. All three stay, because each suits a different size of service.</span><span lang="zh" data-lang="zh">同一件事库里有几种写法时，示例把每种都列出来，用上方的页签切换。三种写法都保留，是因为它们各适合不同规模的服务。</span></p>
-      <ol class="layers"><li class="layer"><span class="layer__n">01</span><span class="layer__lib"><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数</span></span><span class="layer__did"><span lang="en" data-lang="en">Routes are calls on an app value, each handler next to its path. Start here: nothing to learn before the first route.</span><span lang="zh" data-lang="zh">路由就是在应用值上的调用，处理函数紧挨着它的路径。从这里起步，写第一条路由前不用先学别的。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">app.get(&quot;/ping&quot;, …)</code></span></li><li class="layer"><span class="layer__n">02</span><span class="layer__lib"><span lang="en" data-lang="en">Types</span><span lang="zh" data-lang="zh">类型</span></span><span class="layer__did"><span lang="en" data-lang="en">A route is a value that answers its path, so it can hold a connection or a cache for as long as it lives.</span><span lang="zh" data-lang="zh">路由是一个能应答路径的值，所以它能在存活期间一直持有连接或缓存。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">impl @moonapi.View for Greeter</code></span></li><li class="layer"><span class="layer__n">03</span><span class="layer__lib"><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解</span></span><span class="layer__did"><span lang="en" data-lang="en"><code class="ic">#app.get</code> and <code class="ic">#orm.table</code> on plain functions and structs; the generator writes the registration and the model, which keeps forty routes readable.</span><span lang="zh" data-lang="zh">在普通函数和结构体上写 <code class="ic">#app.get</code>、<code class="ic">#orm.table</code>，注册代码和模型由生成器写出，路由到了四十条也照样好读。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">#app.get(&quot;/ping&quot;)</code></span></li><li class="layer"><span class="layer__n">04</span><span class="layer__lib"><span lang="en" data-lang="en">From a spec</span><span lang="zh" data-lang="zh">描述生成</span></span><span class="layer__did"><span lang="en" data-lang="en">Not a tab but a road through the whole course: one <code class="ic">.api</code> file, from which moonctl generates the routes, the types and the model. Chapter 02.</span><span lang="zh" data-lang="zh">不是页签，而是贯穿全书的一条路：一份 <code class="ic">.api</code> 文件，moonctl 据此生成路由、类型和模型。见第 02 章。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">greet.api</code></span></li></ol>
-      <div class="picker" role="group" aria-label="API style">
-        <span class="picker__label"><span lang="en" data-lang="en">Show code as</span><span lang="zh" data-lang="zh">代码显示为</span></span><button type="button" data-style="function" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数</span></button><button type="button" data-style="type" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">Types</span><span lang="zh" data-lang="zh">类型</span></button><button type="button" data-style="annotation" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解</span></button>
+      <p class="about"><span lang="en" data-lang="en">Start with annotations or choose a route style you already know. Compare the same handlers in <a href="ch01-service.html#routes">chapter 01</a>. Set <a href="ch02-spec.html#model">data models</a> and <a href="ch03-rows.html#query">SQL queries</a> separately in Code &amp; views.</span><span lang="zh" data-lang="zh">默认使用注解式。选一种熟悉的路由写法，到<a href="ch01-service.html#routes">第 01 章</a>对照同一组处理函数。在「写法与视图」中可以单独设置<a href="ch02-spec.html#model">数据模型</a>和 <a href="ch03-rows.html#query">SQL 查询</a>。</span></p>
+      <ol class="layers"><li class="layer"><span class="layer__n">01</span><span class="layer__lib"><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解式</span></span><span class="layer__did"><span lang="en" data-lang="en">Mark a function with <code class="ic">#app.get</code>. The generator collects the handlers and writes the route registration code.</span><span lang="zh" data-lang="zh">在处理函数上标注 <code class="ic">#app.get</code>。生成器会收集这些函数，写出路由注册代码。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">#app.get(&quot;/ping&quot;)</code></span></li><li class="layer"><span class="layer__n">02</span><span class="layer__lib"><span lang="en" data-lang="en">View type</span><span lang="zh" data-lang="zh">类式视图</span></span><span class="layer__did"><span lang="en" data-lang="en">Implement <code class="ic">View</code> on a type. Like a controller in NestJS, it can carry dependencies such as a connection or a cache.</span><span lang="zh" data-lang="zh">为类型实现 <code class="ic">View</code>，像 NestJS 的控制器一样，在实例中持有连接、缓存等依赖。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">impl @moonapi.View for Greeter</code></span></li><li class="layer"><span class="layer__n">03</span><span class="layer__lib"><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数式</span></span><span class="layer__did"><span lang="en" data-lang="en">Call <code class="ic">app.get</code> with the path and its handler. This pattern will look familiar if you use Express, Fastify or Hono.</span><span lang="zh" data-lang="zh">调用 <code class="ic">app.get</code> 关联路径和处理函数，写法类似 Express、Fastify 或 Hono。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">app.get(&quot;/ping&quot;, …)</code></span></li><li class="layer"><span class="layer__n">04</span><span class="layer__lib"><span lang="en" data-lang="en">From a spec</span><span lang="zh" data-lang="zh">描述生成</span></span><span class="layer__did"><span lang="en" data-lang="en">In <a href="ch02-spec.html#spec">chapter 02</a>, start from a single <code class="ic">.api</code> file. Use <code class="ic">moonctl</code> to generate routes, types and a model.</span><span lang="zh" data-lang="zh">在<a href="ch02-spec.html#spec">第 02 章</a>，从一份 <code class="ic">.api</code> 文件出发，用 <code class="ic">moonctl</code> 生成路由、类型和模型。</span><span class="layer__lead" aria-hidden="true"></span><code class="layer__art">greet.api</code></span></li></ol>
+      <div class="picker" data-scope="routes" role="group" aria-label="API style">
+        <span class="picker__label"><span lang="en" data-lang="en">Routes</span><span lang="zh" data-lang="zh">路由注册</span></span><button type="button" data-style="annotation" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">Annotations</span><span lang="zh" data-lang="zh">注解式</span></button><button type="button" data-style="type" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">View type</span><span lang="zh" data-lang="zh">类式视图</span></button><button type="button" data-style="function" data-style-pick aria-pressed="false"><span lang="en" data-lang="en">Function</span><span lang="zh" data-lang="zh">函数式</span></button>
       </div>
     </div>
   </section>
 
-  <section class="sheet">
+  <section class="sheet" id="contents">
     <div class="sheet__gutter"><span class="sheet__num">04</span><span lang="en" data-lang="en">contents</span><span lang="zh" data-lang="zh">目录</span></div>
     <div class="sheet__body">
       <div class="sheet__head">
@@ -146,19 +329,12 @@
     </div>
   </section>
 
-  <section class="sheet">
-    <div class="sheet__gutter"><span class="sheet__num">05</span><span lang="en" data-lang="en">Six tracks</span><span lang="zh" data-lang="zh">六大轨道</span></div>
-    <div class="sheet__body">
-      <div class="sheet__head"><h2 class="sheet__title"><span lang="en" data-lang="en">Six tracks</span><span lang="zh" data-lang="zh">六大轨道</span></h2><span class="sheet__hint"><span lang="en" data-lang="en">pick a domain path</span><span lang="zh" data-lang="zh">按领域选择学习轨</span></span></div>
-      <div class="tracks"><a class="track-card" href="ch01-service.html"><span class="track-card__n">T3</span><span class="track-card__t"><span lang="en" data-lang="en">Backend & microservices (ch01–ch10)</span><span lang="zh" data-lang="zh">后端与微服务（第 01–10 章）</span></span></a><a class="track-card" href="track-ui.html"><span class="track-card__n">T1</span><span class="track-card__t"><span lang="en" data-lang="en">Frontend &amp; UI track</span><span lang="zh" data-lang="zh">前端与界面轨</span></span></a><a class="track-card" href="track-ai.html"><span class="track-card__n">T2</span><span class="track-card__t"><span lang="en" data-lang="en">AI &amp; scientific track</span><span lang="zh" data-lang="zh">智能与科学计算轨</span></span></a><a class="track-card" href="track-stl.html"><span class="track-card__n">T4</span><span class="track-card__t"><span lang="en" data-lang="en">Data structures &amp; graphs track</span><span lang="zh" data-lang="zh">数据结构与图算法轨</span></span></a><a class="track-card" href="track-game.html"><span class="track-card__n">T5</span><span class="track-card__t"><span lang="en" data-lang="en">Game engine &amp; rollback track</span><span lang="zh" data-lang="zh">游戏引擎与回滚联机轨</span></span></a><a class="track-card" href="track-sys.html"><span class="track-card__n">T6</span><span class="track-card__t"><span lang="en" data-lang="en">Systems, registers &amp; protocols track</span><span lang="zh" data-lang="zh">底层驱动、寄存器与裸机轨</span></span></a></div>
-    </div>
-  </section>
   <div class="colophon">
     <span>Apache-2.0</span>
     <a href="https://github.com/moonbitstack/moonhelo">github.com/moonbitstack/moonhelo</a>
     <span><span lang="en" data-lang="en">every output on these pages comes from a real run</span><span lang="zh" data-lang="zh">本站每个输出都来自真实运行</span></span>
   </div>
 </main>
-<script src="assets/site.js?v=42e8ae5f32"></script>
+<script src="assets/site.js?v=6bd6fc6168"></script>
 </body>
 </html>

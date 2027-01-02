@@ -97,7 +97,7 @@
       "{\"id\":1,\"name\":\"Ada\"}"
     ],
     "note": {
-      "en": "`x-request-id` is the chapter-01 middleware. `server: mooncat` is the transport signing its own work. The body is a row moonsqlite returned and moonorm decoded, on the connection the process opened at boot. [Start with chapter 01](ch01-service.html) to watch each of them land.",
+      "en": "`x-request-id` is the chapter-01 middleware. `server: mooncat` is the transport signing its own work. The body is a row moonsqlite returned and moonorm decoded, on the connection the process opened at boot. [Open chapter 01](ch01-service.html) to watch each of them land.",
       "zh": "`x-request-id` 由中间件加上；`server: mooncat` 是传输层写下的名字。正文是 moonsqlite 返回、moonorm 解码出的一行，走的是进程启动时打开的那条连接。详见[从第 1 章开始](ch01-service.html)。"
     }
   },
@@ -221,63 +221,113 @@
       "en": "The service is a native program: it listens on a port and links SQLite. You need the MoonBit toolchain and a C compiler — gcc or clang, or Visual Studio's on Windows.",
       "zh": "这个服务是原生程序：它监听端口，并链接 SQLite。要装好 MoonBit 工具链和一个 C 编译器：gcc 或 clang，Windows 上用 Visual Studio 自带的。"
     },
-    "code": {
+    "next": {
+      "en": "If you see `pong`, follow the request into [chapter 01](ch01-service.html). To try a different API style, choose one below.",
+      "zh": "收到 `pong` 后，进入[第 01 章](ch01-service.html)追踪请求的处理过程。你也可以先在下方选择代码风格。"
+    },
+    "install": {
+      "en": "1. Install MoonBit for your operating system. Open a fresh terminal when it finishes.",
+      "zh": "1. 按操作系统选一条安装命令，安装完成后重新打开终端。"
+    },
+    "installers": [
+      {
+        "type": "code",
+        "variants": [
+          {
+            "style": "function",
+            "file": "Linux / macOS",
+            "lang": "shell",
+            "check": "skip",
+            "code": "$ curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash"
+          }
+        ]
+      },
+      {
+        "type": "code",
+        "variants": [
+          {
+            "style": "function",
+            "file": "Windows · PowerShell",
+            "lang": "shell",
+            "check": "skip",
+            "code": "> irm https://cli.moonbitlang.com/install/powershell.ps1 | iex"
+          }
+        ]
+      }
+    ],
+    "launch": {
+      "en": "2. Fetch the project, run the tests and leave the server running.",
+      "zh": "2. 下载项目，运行测试，启动服务后保留这个终端。"
+    },
+    "server": {
       "type": "code",
       "variants": [
         {
           "style": "function",
-          "file": "shell",
+          "file": "01 · shell",
           "lang": "shell",
           "check": "skip",
-          "code": "# the toolchain: Linux and macOS, then Windows in PowerShell\n$ curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash\n> irm https://cli.moonbitlang.com/install/powershell.ps1 | iex\n\n# the code, its tests, and the service on port 12000\n$ git clone https://github.com/moonbitstack/moonhelo\n$ cd moonhelo\n$ moon test --target native\n$ moon run src/cmd/greet-server --target native\n\n# from a second terminal\n$ curl -s localhost:12000/ping\npong"
+          "code": "$ git clone https://github.com/moonbitstack/moonhelo\n$ cd moonhelo\n$ moon test --target native\n$ moon run src/cmd/greet-server --target native"
         }
       ]
     },
-    "next": {
-      "en": "Chapter 01 starts from this running service and takes it apart.",
-      "zh": "第 01 章就从这个跑起来的服务讲起，一层一层拆开看。"
+    "probe": {
+      "en": "3. Open a second terminal and check the reply. In Windows PowerShell, use `curl.exe`.",
+      "zh": "3. 再开一个终端，检查返回值。在 Windows PowerShell 中用 `curl.exe`。"
+    },
+    "ping": {
+      "type": "code",
+      "variants": [
+        {
+          "style": "function",
+          "file": "02 · shell",
+          "lang": "shell",
+          "check": "skip",
+          "code": "$ curl -s localhost:12000/ping\npong"
+        }
+      ]
     }
   },
   "styles": {
     "title": {
-      "en": "Three ways to write it",
-      "zh": "三种写法"
+      "en": "Choose a coding style",
+      "zh": "选择代码写法"
     },
     "hint": {
-      "en": "pick one, every page follows",
-      "zh": "选一次，各章都照此显示"
+      "en": "Remembered in this tab",
+      "zh": "当前标签页内记忆选择"
     },
     "lead": {
-      "en": "Where a library offers more than one shape for the same thing, the sample shows each, with tabs above it. All three stay, because each suits a different size of service.",
-      "zh": "同一件事库里有几种写法时，示例把每种都列出来，用上方的页签切换。三种写法都保留，是因为它们各适合不同规模的服务。"
+      "en": "Start with annotations or choose a route style you already know. Compare the same handlers in [chapter 01](ch01-service.html#routes). Set [data models](ch02-spec.html#model) and [SQL queries](ch03-rows.html#query) separately in Code & views.",
+      "zh": "默认使用注解式。选一种熟悉的路由写法，到[第 01 章](ch01-service.html#routes)对照同一组处理函数。在「写法与视图」中可以单独设置[数据模型](ch02-spec.html#model)和 [SQL 查询](ch03-rows.html#query)。"
     },
     "rows": [
       {
         "n": "01",
-        "style": "function",
+        "style": "annotation",
         "did": {
-          "en": "Routes are calls on an app value, each handler next to its path. Start here: nothing to learn before the first route.",
-          "zh": "路由就是在应用值上的调用，处理函数紧挨着它的路径。从这里起步，写第一条路由前不用先学别的。"
+          "en": "Mark a function with `#app.get`. The generator collects the handlers and writes the route registration code.",
+          "zh": "在处理函数上标注 `#app.get`。生成器会收集这些函数，写出路由注册代码。"
         },
-        "artifact": "app.get(\"/ping\", …)"
+        "artifact": "#app.get(\"/ping\")"
       },
       {
         "n": "02",
         "style": "type",
         "did": {
-          "en": "A route is a value that answers its path, so it can hold a connection or a cache for as long as it lives.",
-          "zh": "路由是一个能应答路径的值，所以它能在存活期间一直持有连接或缓存。"
+          "en": "Implement `View` on a type. Like a controller in NestJS, it can carry dependencies such as a connection or a cache.",
+          "zh": "为类型实现 `View`，像 NestJS 的控制器一样，在实例中持有连接、缓存等依赖。"
         },
         "artifact": "impl @moonapi.View for Greeter"
       },
       {
         "n": "03",
-        "style": "annotation",
+        "style": "function",
         "did": {
-          "en": "`#app.get` and `#orm.table` on plain functions and structs; the generator writes the registration and the model, which keeps forty routes readable.",
-          "zh": "在普通函数和结构体上写 `#app.get`、`#orm.table`，注册代码和模型由生成器写出，路由到了四十条也照样好读。"
+          "en": "Call `app.get` with the path and its handler. This pattern will look familiar if you use Express, Fastify or Hono.",
+          "zh": "调用 `app.get` 关联路径和处理函数，写法类似 Express、Fastify 或 Hono。"
         },
-        "artifact": "#app.get(\"/ping\")"
+        "artifact": "app.get(\"/ping\", …)"
       },
       {
         "n": "04",
@@ -287,15 +337,15 @@
           "zh": "描述生成"
         },
         "did": {
-          "en": "Not a tab but a road through the whole course: one `.api` file, from which moonctl generates the routes, the types and the model. Chapter 02.",
-          "zh": "不是页签，而是贯穿全书的一条路：一份 `.api` 文件，moonctl 据此生成路由、类型和模型。见第 02 章。"
+          "en": "In [chapter 02](ch02-spec.html#spec), start from a single `.api` file. Use `moonctl` to generate routes, types and a model.",
+          "zh": "在[第 02 章](ch02-spec.html#spec)，从一份 `.api` 文件出发，用 `moonctl` 生成路由、类型和模型。"
         },
         "artifact": "greet.api"
       }
     ],
     "pick": {
-      "en": "Show code as",
-      "zh": "代码显示为"
+      "en": "Routes",
+      "zh": "路由注册"
     }
   }
 }
