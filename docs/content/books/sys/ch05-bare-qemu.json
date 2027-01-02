@@ -1,0 +1,112 @@
+{
+  "num": "05",
+  "title": { "en": "Host and QEMU bare-metal runners", "zh": "宿主机与 QEMU 裸机双端运行" },
+  "lead": {
+    "en": "Run one `Array[BareCase]` suite on host `RingConsoleSink` and inside QEMU via `MmioUartSink` + `SifiveFinisher`, backed by `moon prove` bounds checks.",
+    "zh": "同一套 `Array[BareCase]` 测试先在宿主机 `RingConsoleSink` 跑通，再切到 QEMU 串口与退出器件验证，并用 `moon prove` 证明状态区间。"
+  },
+  "foot": { "en": "Chapter 05 of 05", "zh": "第 05 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "bare-qemu",
+      "patterns": ["P12", "P13"],
+      "title": { "en": "Host vs QEMU bare-metal runners", "zh": "宿主机与 QEMU 双目标运行" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Switch between running `Array[BareCase]` on the host via `RingConsoleSink` and inside QEMU via `MmioUartSink` + `SifiveFinisher`:",
+            "zh": "切换对照同一套 `Array[BareCase]` 在宿主机（`RingConsoleSink`）与 QEMU（`MmioUartSink` + `SifiveFinisher`）上的运行入口："
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "board",
+          "variants": [
+            {
+              "style": "host",
+              "file": "guide/bare_qemu.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let ring = @bare.RingConsoleSink::new()\nlet host_rc = @bare.run_bare_suite(cases, ring)"
+            },
+            {
+              "style": "qemu",
+              "file": "guide/bare_qemu.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let uart = @bare.MmioUartSink::new(bus, base=0x1000_0000UL)\nlet qemu_rc = @bare.run_bare_qemu(cases, uart, finisher)"
+            }
+          ],
+          "note": {
+            "en": "Pass your board's `cases`, `bus`, and `finisher` values.",
+            "zh": "按目标板卡传入对应的 `cases`、`bus` 与 `finisher`。"
+          }
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "`src/laws/laws.mbt` checks valid `SimBus` state bounds statically with `moon prove`:",
+            "zh": "`src/laws/laws.mbt` 用 `moon prove` 静态核验 `SimBus` 合法状态区间："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/laws/laws.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#proof_pure\npub fn simbus_state_bounded(state : Int32) -> Bool {\n  state >= 0 && state <= 2\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon prove src/laws", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Four driver exercises", "zh": "四项驱动练习" },
+          "items": [
+            {
+              "en": "Step chapter 03's lab through `Open -> Close -> Clear` and confirm `reg[0x04]` moves `2 -> 4 -> 0`.",
+              "zh": "在第 3 章沙盒中依次点击打开、关闭、清零，确认 `reg[0x04]` 按 `2 -> 4 -> 0` 移位。"
+            },
+            {
+              "en": "Click `Write RO` (`ev = 9`) and confirm `state` and `reg[0x04]` stay unchanged.",
+              "zh": "点击 `写只读位`（`ev = 9`），确认拒绝写入且状态保持不变。"
+            },
+            {
+              "en": "Pass overlapping bit ranges to `verify_fields_smt` and confirm it returns `false`.",
+              "zh": "向 `verify_fields_smt` 传入重叠位域，确认 SMT 校验返回 `false`。"
+            },
+            {
+              "en": "Run a UART `BareCase` suite on `RingConsoleSink` first, then switch to `MmioUartSink`.",
+              "zh": "先在 `RingConsoleSink` 上跑通串口 `BareCase`，再切换至 `MmioUartSink`。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Reject illegal register writes at compile time with phantom types.", "zh": "用幻影权限类型在编译期拦截非法寄存器写入。" },
+            { "en": "Generate typed PAC layers from SVD/IP-XACT after SMT overlap verification.", "zh": "经 SMT 无重叠校验后从 SVD/IP-XACT 生成强类型 PAC。" },
+            { "en": "Run one `&@spec.MmioBus` driver suite across host `SimBus` and QEMU.", "zh": "同一套 `&@spec.MmioBus` 驱动同时在宿主机 `SimBus` 与 QEMU 上验证。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

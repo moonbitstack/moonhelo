@@ -1,0 +1,69 @@
+{
+  "num": "01",
+  "title": { "en": "Phantom-typed MMIO registers", "zh": "幻影权限 MMIO 寄存器" },
+  "lead": {
+    "en": "Encode datasheet read/write rules in phantom type parameters so writing to a read-only status register fails compilation before flashing hardware.",
+    "zh": "将芯片手册的读写权限编码为幻影类型参数，误写只读寄存器在编译期直接报错。"
+  },
+  "foot": { "en": "Chapter 01 of 05", "zh": "第 01 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "registers",
+      "patterns": ["P06", "P04", "P12"],
+      "title": { "en": "Driver and bare-metal packages", "zh": "驱动与裸机核心包" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Capability", "zh": "能力" },
+            { "en": "Verification", "zh": "校验手段" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonreg`", "zh": "`moonreg`" },
+              { "en": "Phantom `Reg[Access, T]`, `BitFlags`, SVD/IP-XACT PAC codegen", "zh": "幻影权限 `Reg[Access, T]`、`BitFlags` 与 SVD/IP-XACT PAC 生成" },
+              { "en": "`compile_fail` RO guards and SMT bitfield overlap checks", "zh": "`compile_fail` 拦截只读误写，SMT 校验位域零重叠" }
+            ],
+            [
+              { "en": "`moontest/bare`", "zh": "`moontest/bare`" },
+              { "en": "No-OS test runner (`BareCase`, `MmioUartSink`, `SifiveFinisher`)", "zh": "无操作系统测试运行器（`BareCase`、`MmioUartSink`、`SifiveFinisher`）" },
+              { "en": "Identical suite on host `SimBus` and QEMU", "zh": "宿主机 `SimBus` 与 QEMU 双端对测" }
+            ],
+            [
+              { "en": "`moonvar/slice`", "zh": "`moonvar/slice`" },
+              { "en": "Bounded zero-copy `MutByteSlice` and `BytesView` DMA buffers", "zh": "有界零拷贝 `MutByteSlice` 与 `BytesView` DMA 缓冲" },
+              { "en": "Alignment, bounds, and endian checks", "zh": "对齐、容量边界与字节序校验" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "phantom-mmio",
+      "patterns": ["P06"],
+      "title": { "en": "Compile-time permission checks", "zh": "编译期权限拦截" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`RO`, `WO`, and `RW` marker types carry zero runtime bytes while restricting which methods exist on each register address:",
+            "zh": "`RO`、`WO` 与 `RW` 标记类型零运行时开销，仅暴露该寄存器允许的读写方法："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/phantom_reg.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// struct Reg[Access, T] { addr : UInt64 }\n// let status : Reg[RO, UInt32] = { addr: 0x1000_0004UL }\n// let ctrl   : Reg[RW, UInt32] = { addr: 0x1000_0000UL }\n// status.write(bus, 1U)  // compile error (covered by compile_fail test)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

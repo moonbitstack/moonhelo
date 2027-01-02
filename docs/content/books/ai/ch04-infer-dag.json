@@ -1,0 +1,91 @@
+{
+  "num": "04",
+  "mode": "dag",
+  "paradigm": "ai",
+  "title": { "en": "Local inference and reactive DAGs", "zh": "本地推理与响应式计算图" },
+  "lead": {
+    "en": "Run tokenizers, local GGUF/ONNX weights, and testable prompt templates inside reactive DAG cells with no hidden state.",
+    "zh": "用响应式 DAG 单元格串联分词、本地推理与可离线测试的提示词模板，无隐藏状态。"
+  },
+  "foot": { "en": "Chapter 04 of 05", "zh": "第 04 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "inference",
+      "patterns": ["P01", "P02"],
+      "title": { "en": "Local weights and offline prompt tests", "zh": "本地权重推理与离线提示单测" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Role", "zh": "职责" }
+          ],
+          "rows": [
+            [
+              { "en": "`moontoken`", "zh": "`moontoken`" },
+              { "en": "BPE / WordPiece encoding and token budget checks", "zh": "BPE / WordPiece 编解码与上下文长度预算校验" }
+            ],
+            [
+              { "en": "`moongguf` / `moononnx`", "zh": "`moongguf` / `moononnx`" },
+              { "en": "Quantized weight readers and operator graphs", "zh": "量化权重解析与算子计算图加载" }
+            ],
+            [
+              { "en": "`mooninfer`", "zh": "`mooninfer`" },
+              { "en": "KV-cache decoding, top-k / top-p / temperature sampling", "zh": "KV-Cache 增量解码与温度/核采样" }
+            ],
+            [
+              { "en": "`moonmuse`", "zh": "`moonmuse`" },
+              { "en": "Prompt templates and `&@moonmuse.Provider` transport boundary", "zh": "提示词模板渲染与 `&@moonmuse.Provider` 统一调用接口" }
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "text": {
+            "en": "`moonmuse` separates template rendering from `&@moonmuse.Provider`. Injecting `@fake.Fake` tests prompt pipelines offline with no API key:",
+            "zh": "`moonmuse` 将模板渲染与 `&@moonmuse.Provider` 分离，注入 `@fake.Fake` 即可无密钥离线测试提示逻辑："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/examples/00-nine-in-one/main.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  let template = @prompt.Template::new(\"Greet {{ who }} in one sentence.\")\n  let asked = template.render(@prompt.values([(\"who\", Json(who))]))\n  let provider : &@moonmuse.Provider = @fake.Fake::text(\"Bonjour, \" + who + \"!\")\n  let reply = provider.chat(\n    @moonmuse.Request::new(\"scripted\", [@moonmuse.Message::user(asked)]),\n  )"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dag-cell",
+      "patterns": ["P10", "P13"],
+      "title": { "en": "Live DAG sandbox source", "zh": "DAG 沙盒源码" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The lab above runs `ai_eval_dag` from `engine/src/ai.mbt`, clamping `samples` to `[1, 10000]` before computing `mean` and `score`:",
+            "zh": "页首实验运行 `engine/src/ai.mbt` 的 `ai_eval_dag`，将样本数限制在 `[1, 10000]` 后计算 `mean` 与 `score`："
+          }
+        },
+        {
+          "type": "code",
+          "focus": "ai",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/ai.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"ai_eval_dag\")\npub fn ai_eval_dag(samples : Int, temp_pct : Int) -> String {\n  let n = if samples < 1 { 1 } else if samples > 10000 { 10000 } else { samples }\n  let temp = temp_pct.to_double() / 100.0\n  let mut sum = 0.0\n  for i in 1..<=n {\n    let x = ((i * 37) % 100).to_double() / 100.0\n    sum = sum + x\n  }\n  let mean = sum / n.to_double()\n  let scaled = mean * (1.0 - temp * 0.25)\n  let pct = (scaled * 1000.0).to_int().to_double() / 10.0\n  \"cell[n]=\\{n} -> cell[mean]=\\{(mean * 100.0).to_int()}% -> cell[score]=\\{pct}%\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

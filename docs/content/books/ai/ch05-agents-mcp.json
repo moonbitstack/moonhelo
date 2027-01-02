@@ -1,0 +1,121 @@
+{
+  "num": "05",
+  "title": { "en": "Resumable state graphs and MCP tools", "zh": "持久化状态图与 MCP 工具" },
+  "lead": {
+    "en": "Checkpoint agent runs across human interrupts with `moonstate`, expose typed MCP tools in three styles, and trace every step with `moonlens`.",
+    "zh": "用 `moonstate` 在人工确认处暂停并恢复智能体，以三种范式暴露 MCP 工具，并用 `moonlens` 记录每步追踪。"
+  },
+  "foot": { "en": "Chapter 05 of 05", "zh": "第 05 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "state-graph",
+      "patterns": ["P04", "P11"],
+      "title": { "en": "Checkpointed interrupts in moonstate", "zh": "moonstate 检查点中断与恢复" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "For human-in-the-loop approval, `moonstate` pauses with `Step::Interrupt`, saves a checkpoint, and resumes once `run.answer()` is supplied:",
+            "zh": "需要人工确认时，`moonstate` 返回 `Step::Interrupt` 保存检查点，待 `run.answer()` 到达后从原节点恢复："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/examples/01-lifecycle/main.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  .node(\"confirm\", (_state, run) => {\n    match run.answer() {\n      Some(answer) =>\n        [\n          @moonstate.Step::Write({\n            text: Some(\"confirmed \" + answer.stringify()),\n          }),\n        ]\n      None => [@moonstate.Step::Interrupt(Json(\"release the greeting?\"))]\n    }\n  })"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Role in agent stack", "zh": "智能体层职责" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonrag`", "zh": "`moonrag`" },
+              { "en": "Chunking, hybrid BM25 + vector retrieval, citations", "zh": "文档分块、BM25 + 向量混合检索与引用溯源" }
+            ],
+            [
+              { "en": "`moonkoog`", "zh": "`moonkoog`" },
+              { "en": "Prompt optimization and agent tool-calling strategies", "zh": "提示词调优与智能体工具编排策略" }
+            ],
+            [
+              { "en": "`moonlens`", "zh": "`moonlens`" },
+              { "en": "Span trees, token cost logs, and eval replay", "zh": "步骤追踪树、Token 耗费记录与评测回放" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcp-tool",
+      "patterns": ["P01", "P02", "P07"],
+      "title": { "en": "MCP tools in three styles", "zh": "三种 MCP 工具定义范式" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Expose `greet` at `/mcp` using `#mcp.tool` annotations (default), a `Provider` struct, or `mcp.tool`:",
+            "zh": "支持 `#mcp.tool` 注解式（默认）、`Provider` 类式或 `mcp.tool` 函数式在 `/mcp` 暴露工具："
+          }
+        },
+        {
+          "type": "example",
+          "key": "mcp"
+        },
+        {
+          "type": "example",
+          "key": "client"
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "moon run src/examples/00-nine-in-one --target native", "out": [] },
+            { "cmd": "moon run src/examples/01-lifecycle --target native", "out": [] },
+            { "cmd": "moon run src/examples/06-clients --target native", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三项练习" },
+          "items": [
+            {
+              "en": "Change the `@fake.Fake` reply in `00-nine-in-one` and verify the rendered prompt string does not change.",
+              "zh": "修改 `00-nine-in-one` 中 `@fake.Fake` 的回复文本，确认渲染出的提示词不受影响。"
+            },
+            {
+              "en": "Pass a different JSON payload to `graph.resume_with` in `01-lifecycle` and inspect the resumed state.",
+              "zh": "在 `01-lifecycle` 中向 `graph.resume_with` 传入新 JSON 值，查看恢复后的输出。"
+            },
+            {
+              "en": "Click `0` and `10001` in chapter 04's DAG lab to verify sample clamping.",
+              "zh": "在第 4 章沙盒中点击 `0` 与 `10001`，验证样本数边界钳制。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Test prompt templates deterministically offline with `@fake.Fake`.", "zh": "用 `@fake.Fake` 离线单测提示词模板。" },
+            { "en": "Checkpoint and resume multi-step agent graphs with `moonstate`.", "zh": "用 `moonstate` 检查点暂停并恢复智能体流程。" },
+            { "en": "Register MCP tools via `#mcp.tool`, `Provider`, or `mcp.tool`.", "zh": "在 `#mcp.tool`、`Provider` 与 `mcp.tool` 三种写法间切换。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

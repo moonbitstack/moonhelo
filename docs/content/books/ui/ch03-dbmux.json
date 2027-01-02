@@ -1,0 +1,45 @@
+{
+  "num": "03",
+  "title": { "en": "Pure TUI state machines", "zh": "纯状态终端交互" },
+  "lead": {
+    "en": "Key handlers update state and return a `Command` enum instead of running I/O inline, keeping every shortcut testable offline.",
+    "zh": "按键处理只更新状态并返回 `Command` 枚举，不内嵌网络或磁盘读写，所有快捷键都能离线单测。"
+  },
+  "foot": { "en": "Chapter 03 of 04", "zh": "第 03 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "dbmux-state",
+      "patterns": ["P04", "P01"],
+      "title": { "en": "Command values and modal isolation", "zh": "指令枚举与模态隔离" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "In `examples/dbmux`, UI transitions emit plain `Command` values for the shell runner to execute at the edge:",
+            "zh": "`examples/dbmux` 的状态迁移只产出 `Command` 值，由外层壳统一执行数据库与文件操作："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/dbmux/src/shell/state.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub(all) enum Command {\n  OpenTable(schema~ : String?, table~ : String)\n  Reload\n  RunQuery(text~ : String)\n  Save(statements~ : Array[String], expected~ : Array[Int64])\n  ExportCsv(path~ : String)\n  ExportJson(path~ : String)\n  Quit\n}"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "title": { "en": "Explicit UI modes", "zh": "显式模态枚举" },
+          "text": {
+            "en": "`Browse`, `Palette`, `Help`, `Confirm`, `Preview`, and `Typing` are separate enum variants so modal overlays never leak keys to background panes.",
+            "zh": "`Browse`、`Palette`、`Help`、`Confirm`、`Preview` 与 `Typing` 各自独立，避免弹窗按键穿透到底层面板。"
+          }
+        }
+      ]
+    }
+  ]
+}

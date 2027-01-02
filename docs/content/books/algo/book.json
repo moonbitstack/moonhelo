@@ -1,0 +1,64 @@
+{
+  "short": "Data Structures & Algorithms",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "foundations",
+      "title": { "en": "Arenas & streams", "zh": "句柄与流式" }
+    },
+    {
+      "id": "graphs",
+      "title": { "en": "Graphs & proofs", "zh": "图算法与证明" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-handles",
+      "num": "01",
+      "part": "foundations",
+      "ready": true,
+      "title": { "en": "Handle arenas and transducers", "zh": "世代句柄与流式变换" },
+      "blurb": {
+        "en": "Dense `(index, generation)` slot maps and single-pass stream transforms.",
+        "zh": "紧凑 `(index, generation)` 句柄池与单遍流式变换。"
+      },
+      "tags": ["moonstl"]
+    },
+    {
+      "slug": "ch02-shortest-path",
+      "num": "02",
+      "part": "graphs",
+      "ready": true,
+      "title": { "en": "Step-by-step shortest paths", "zh": "最短路单步推演" },
+      "blurb": {
+        "en": "Interactive Dijkstra relaxation lab with graph and distance-table views.",
+        "zh": "交互式 Dijkstra 松弛实验，支持有向图与距离表对照。"
+      },
+      "tags": ["moongraph", "lab"]
+    },
+    {
+      "slug": "ch03-semirings",
+      "num": "03",
+      "part": "graphs",
+      "ready": true,
+      "title": { "en": "Semiring graph kernels", "zh": "半环图算法内核" },
+      "blurb": {
+        "en": "Swap `(zero, one, add, mul)` to solve reachability, shortest paths, and bottlenecks.",
+        "zh": "替换 `(zero, one, add, mul)` 求解可达性、最短路与最大瓶颈。"
+      },
+      "tags": ["moongraph"]
+    },
+    {
+      "slug": "ch04-proofs",
+      "num": "04",
+      "part": "graphs",
+      "ready": true,
+      "title": { "en": "Z3 bounds and invariant proofs", "zh": "Z3 边界与不变量证明" },
+      "blurb": {
+        "en": "Prove index clamping and offset monotonicity statically with `moon prove`.",
+        "zh": "用 `moon prove` 静态证明索引钳制与偏移单调性。"
+      },
+      "tags": ["moon prove", "z3"]
+    }
+  ]
+}

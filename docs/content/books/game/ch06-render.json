@@ -1,0 +1,77 @@
+{
+  "num": "06",
+  "title": { "en": "Read-only snapshots and CPU/GPU rendering", "zh": "只读快照与双后端渲染" },
+  "lead": {
+    "en": "Emit read-only frame snapshots from the simulation so presentation swaps freely across CPU raster, GPU pipelines, or dual comparison.",
+    "zh": "仿真层只产出不可变帧快照，渲染层可在 CPU 软件光栅、GPU 管线或双后端比对间自由切换。"
+  },
+  "foot": { "en": "Chapter 06 of 06", "zh": "第 06 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "snapshot-render",
+      "patterns": ["P01", "P09"],
+      "title": { "en": "Read-only CPU/GPU presentation", "zh": "CPU/GPU 只读快照渲染" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Presentation selects CPU, GPU, or Dual backends from one read-only frame without mutating world state:",
+            "zh": "渲染层读取同一份只读帧快照，可在 CPU、GPU 或双后端间切换而不污染世界状态："
+          }
+        },
+        {
+          "type": "example",
+          "key": "renderer"
+        },
+        {
+          "type": "note",
+          "title": { "en": "Pinpointing desyncs", "zh": "定位联机失步帧" },
+          "text": {
+            "en": "Any off-by-one tick or unseeded random draw changes the FNV-1a hash on that exact frame.",
+            "zh": "任何步进偏差或无种子随机调用都会在当帧改变 FNV-1a 哈希，便于直接定位分叉帧。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon test --target native -C examples/mwcz", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三项练习" },
+          "items": [
+            {
+              "en": "Bookmark a frame in chapter 05, alter `dx`, rewind, and confirm `hash=` matches.",
+              "zh": "在第 5 章沙盒中记录帧、修改 `dx` 后回退，验证 `hash=` 完全一致。"
+            },
+            {
+              "en": "Click `Try 999` in chapter 05 and verify frame clamping at `240`.",
+              "zh": "在第 5 章沙盒中点击 `试算 999 帧`，确认帧数上限钳制为 `240`。"
+            },
+            {
+              "en": "Combine `moongame/asset`, `moongame/d2` sprites, and `@moonphys.world2d` contact events in a fixed-step loop.",
+              "zh": "在固定步长循环中串起 `moongame/asset`、`moongame/d2` 精灵与 `@moonphys.world2d` 碰撞事件。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Organize asset handles, fixed-step phases, input buffers, and deferred event queues.", "zh": "组织世代资源句柄、定步长生命周期、输入缓冲与延迟事件队列。" },
+            { "en": "Assemble 2D and 3D loops with sprites, particles, HUD, physics, skeletons, and cameras.", "zh": "串联含精灵、粒子、HUD、物理、骨骼与摄像机的 2D/3D 循环。" },
+            { "en": "Check rollback determinism with per-frame FNV hashes across CPU/GPU renderers.", "zh": "用逐帧 FNV 哈希校验回滚一致性，并隔离 CPU/GPU 渲染后端。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

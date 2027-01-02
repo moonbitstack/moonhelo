@@ -1,0 +1,86 @@
+{
+  "num": "01",
+  "title": { "en": "Dense vectors and tiled matrices", "zh": "稠密向量与分块矩阵" },
+  "lead": {
+    "en": "Store numeric data in contiguous flat buffers with explicit shape and stride metadata, then tile inner loops to stay in cache.",
+    "zh": "用连续一维缓冲配显式形状与步长存放数值数组，并对内层矩阵循环做分块以保持缓存命中。"
+  },
+  "foot": { "en": "Chapter 01 of 04", "zh": "第 01 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "layout",
+      "patterns": ["P01", "P09"],
+      "title": { "en": "Flat buffers and stride views", "zh": "扁平缓冲与步长视图" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Core types", "zh": "核心组件" },
+            { "en": "Role", "zh": "作用" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonvec`", "zh": "`moonvec`" },
+              { "en": "Dense vectors, strided views, dot/norm/matmul", "zh": "稠密向量、步长视图与点积/范数/矩阵乘" },
+              { "en": "Zero-copy slicing and transposes without copying elements", "zh": "切片与转置只改步长，不拷贝底层数据" }
+            ],
+            [
+              { "en": "`moontile`", "zh": "`moontile`" },
+              { "en": "Blocked GEMM, micro-kernels, loop tiling", "zh": "分块矩阵乘、微内核与循环分块" },
+              { "en": "Keep working tiles resident inside L1/L2 cache", "zh": "让热点子块常驻 L1/L2 缓存" }
+            ],
+            [
+              { "en": "`moonnum`", "zh": "`moonnum`" },
+              { "en": "FFT, linear solvers, LU/QR/SVD decompositions", "zh": "FFT、线性方程求解与 LU/QR/SVD 分解" },
+              { "en": "Reusable linear-algebra routines on flat arrays", "zh": "面向稠密数组的通用数值线性代数" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kernels",
+      "patterns": ["P09"],
+      "title": { "en": "Matrix kernel styles", "zh": "矩阵计算写法对照" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Switch between a concise row-fold pipeline and an explicit cache-tiled accumulation loop over flat `Array[Double]` matrices:",
+            "zh": "在同一扁平 `Array[Double]` 矩阵上，对照简洁的向量管道与显式缓存分块循环："
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "matrix",
+          "default": "pipe",
+          "variants": [
+            {
+              "style": "pipe",
+              "file": "guide/mat_pipe.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let a = [1.0, 2.0, 3.0, 4.0]\nlet b = [5.0, 6.0, 7.0, 8.0]\nlet dot = (0).until(a.length()).fold(init=0.0, (acc, i) => acc + a[i] * b[i])\nignore(dot)"
+            },
+            {
+              "style": "tile",
+              "file": "guide/mat_tile.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let n = 4\nlet tile = 2\nlet a = Array::make(n * n, 1.0)\nlet b = Array::make(n * n, 2.0)\nlet c = Array::make(n * n, 0.0)\nlet mut ii = 0\nwhile ii < n {\n  let mut kk = 0\n  while kk < n {\n    for i in ii..<(ii + tile) {\n      for k in kk..<(kk + tile) {\n        let aik = a[i * n + k]\n        for j in 0..<n {\n          c[i * n + j] = c[i * n + j] + aik * b[k * n + j]\n        }\n      }\n    }\n    kk = kk + tile\n  }\n  ii = ii + tile\n}\nignore(c)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Represent matrices as flat `Array[Double]` plus `(rows, cols, stride)` instead of nested arrays.", "zh": "用一维数组配 `(rows, cols, stride)` 替代嵌套数组。" },
+            { "en": "Reorder `i-k-j` and block inner loops so memory reads stay sequential.", "zh": "采用 `i-k-j` 顺序与固定分块保持连续顺序访存。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

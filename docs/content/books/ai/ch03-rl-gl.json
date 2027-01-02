@@ -1,0 +1,50 @@
+{
+  "num": "03",
+  "title": { "en": "Reinforcement and graph learning", "zh": "强化学习与图神经网络" },
+  "lead": {
+    "en": "Drive seeded environment rollouts in `moonrl` and sparse neighborhood aggregation in `moongl` without hidden global randomness.",
+    "zh": "在 `moonrl` 中运行显式种子环境采样，在 `moongl` 中完成稀疏图消息传递，杜绝隐式全局随机状态。"
+  },
+  "foot": { "en": "Chapter 03 of 05", "zh": "第 03 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "envs",
+      "patterns": ["P02", "P04"],
+      "title": { "en": "RL rollouts and GNN message passing", "zh": "强化学习采样与图消息传递" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Core loop", "zh": "核心循环" },
+            { "en": "Key invariant", "zh": "关键约束" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonrl`", "zh": "`moonrl`" },
+              { "en": "`Env::{reset, step}`, replay buffers, Q-learning, PPO, GAE", "zh": "`Env::{reset, step}`、经验回放池、Q-Learning、PPO 与 GAE" },
+              { "en": "Explicit PRNG state passed per episode for reproducible returns", "zh": "按回合显式传入随机状态，回报曲线完全可复现" }
+            ],
+            [
+              { "en": "`moongl`", "zh": "`moongl`" },
+              { "en": "CSR sparse adjacency, GCN, GraphSAGE, GAT message/aggregate/update", "zh": "CSR 稀疏邻接、GCN、GraphSAGE 与 GAT 消息聚合" },
+              { "en": "Bounded scatter-gather indices prevent out-of-range node writes", "zh": "离散聚集索引先做边界检查，防节点越界" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/gnn_agg.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "// Mean neighbor aggregation over a 3-node graph\nlet feats = [1.0, 4.0, 7.0]\nlet neighbors = [[1, 2], [0], [0, 1]]\nlet updated = neighbors.map(nbrs => {\n  let sum = nbrs.fold(init=0.0, (acc, u) => acc + feats[u])\n  sum / nbrs.length().to_double()\n})\nignore(updated)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

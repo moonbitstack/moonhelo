@@ -1,0 +1,64 @@
+{
+  "short": "Data Science",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "arrays",
+      "title": { "en": "Vectors & frames", "zh": "向量与数据表" }
+    },
+    {
+      "id": "analysis",
+      "title": { "en": "Stats, solvers & plots", "zh": "统计优化与图表" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-vectors",
+      "num": "01",
+      "part": "arrays",
+      "ready": true,
+      "title": { "en": "Dense vectors and tiled matrices", "zh": "稠密向量与分块矩阵" },
+      "blurb": {
+        "en": "Strided tensors, matrix multiplication, and cache-tiled kernels in `moonvec` and `moontile`.",
+        "zh": "基于 `moonvec` 与 `moontile` 的步长张量、矩阵运算与缓存分块。"
+      },
+      "tags": ["moonvec", "moontile"]
+    },
+    {
+      "slug": "ch02-frames",
+      "num": "02",
+      "part": "arrays",
+      "ready": true,
+      "title": { "en": "Columnar frames and lazy aggregation", "zh": "列式数据表与惰性聚合" },
+      "blurb": {
+        "en": "Typed column filtering, group-by aggregations, and partitioned plans in `moondata` and `moondask`.",
+        "zh": "使用 `moondata` 与 `moondask` 做列式过滤、分组聚合与分区执行。"
+      },
+      "tags": ["moondata", "moondask"]
+    },
+    {
+      "slug": "ch03-stats-opt",
+      "num": "03",
+      "part": "analysis",
+      "ready": true,
+      "title": { "en": "Statistics, optimization, and solvers", "zh": "统计检验、优化与符号求解" },
+      "blurb": {
+        "en": "Distributions, L-BFGS solvers, symbolic derivatives, and SMT constraints.",
+        "zh": "统计检验、数值优化、符号微分与 SMT 约束求解。"
+      },
+      "tags": ["moonstat", "moonopt"]
+    },
+    {
+      "slug": "ch04-plot",
+      "num": "04",
+      "part": "analysis",
+      "ready": true,
+      "title": { "en": "Series smoothing and plotting", "zh": "序列平滑与图表绘制" },
+      "blurb": {
+        "en": "Interactive SVG signal plotter and columnar summary table backed by compiled MoonBit.",
+        "zh": "由编译 MoonBit 驱动的交互式曲线平滑与统计表实验。"
+      },
+      "tags": ["moonplot", "lab"]
+    }
+  ]
+}

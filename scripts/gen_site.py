@@ -1,9 +1,8 @@
 """Render the course site under docs/ from the content under docs/content/.
 
-One page per chapter, and a cover. Every page carries both languages: each text
-node is emitted twice, tagged `data-lang`, and the reader picks one. Every code
-sample is emitted once per style it has — function, type, annotation — and the
-reader picks one of those too.
+One cover page at docs/index.html, and seven completely independent books under
+docs/<book>/<chapter>.html. Every page carries both languages tagged `data-lang`,
+and inline code switchers stay self-contained inside each chapter.
 
 Generated HTML is committed, so CI can rerun this and diff it.
 
@@ -141,14 +140,12 @@ def highlight_moonbit(code: str) -> str:
     i, n, out = 0, len(code), []
     while i < n:
         ch = code[i]
-        # line comments, including the `///|` separator the formatter writes
         if code.startswith("//", i):
             j = code.find("\n", i)
             j = n if j < 0 else j
             out.append(span("c", code[i:j]))
             i = j
             continue
-        # strings, byte strings and chars
         if ch in "\"'" or (ch == "b" and i + 1 < n and code[i + 1] == '"'):
             start = i
             if ch == "b":
@@ -165,7 +162,6 @@ def highlight_moonbit(code: str) -> str:
                 i += 1
             out.append(span("s", code[start:i]))
             continue
-        # attributes: #derive(...), #app.get(...)
         if ch == "#" and i + 1 < n and (code[i + 1].isalpha() or code[i + 1] == "["):
             j = i + 1
             while j < n and (code[j].isalnum() or code[j] in "._"):
@@ -173,7 +169,6 @@ def highlight_moonbit(code: str) -> str:
             out.append(span("o", code[i:j]))
             i = j
             continue
-        # package references: @moonapi.App
         if ch == "@" and i + 1 < n and code[i + 1].isalpha():
             j = i + 1
             while j < n and (code[j].isalnum() or code[j] == "_"):
@@ -217,7 +212,7 @@ def highlight_moonbit(code: str) -> str:
 # --------------------------------------------------------------------------
 
 def style_controls(group, *, variants=None, compact=False):
-    """One registry drives the preference panel, live stage and source example."""
+    """Build chapter-local inline switcher controls from the paradigm registry."""
     meta = PARADIGMS[group] if group else None
     options = meta["choices"] if meta else {}
     controls = []
@@ -242,61 +237,6 @@ def style_controls(group, *, variants=None, compact=False):
         f'<div class="choices" role="{role}" aria-label="{html.escape(label)}">'
         f'{"".join(controls)}</div>{"".join(hints)}'
     )
-
-
-def preference_panel(course, page):
-    # Derive the selector and links from the same lessons as the inline controls.
-    # A shared example has a single preference, but a different link in each track.
-    links = {}
-    options = []
-    for track in course["tracks"]:
-        num = track["num"]
-        targets = {}
-        for lesson in track["pages"]:
-            slug = lesson["slug"]
-            prefix = "" if page.get("slug") == slug else slug + ".html"
-            if group := lesson.get("paradigm"):
-                targets[group] = prefix + "#lab"
-            for section in lesson["sections"]:
-                for block in section["blocks"]:
-                    if group := block.get("paradigm") or block.get("focus"):
-                        target = prefix + "#" + section["id"]
-                        if group == lesson.get("paradigm"):
-                            continue
-                        preferred = PARADIGMS[group]["lesson"] == slug + "#" + section["id"]
-                        if group not in targets or (not targets[group].startswith("#") and (not prefix or preferred)):
-                            targets[group] = target
-        if not targets:
-            continue
-        for key, href in targets.items():
-            links.setdefault(key, {})[num] = href
-        current = any(p is page for p in track["pages"]) if page.get("slug") else track.get("book") is course["site"]
-        selected = " selected" if current else ""
-        name = {lang: html.escape(num + " · " + label) for lang, label in track["name"].items()}
-        options.append(f'<option value="{num}" data-en="{name["en"]}" data-zh="{name["zh"]}"'
-                       f'{selected}>{name["en"]}</option>')
-
-    rows = []
-    for key, meta in PARADIGMS.items():
-        if key not in links:
-            continue
-        targets = "".join(
-            f'<a data-pref-link="{num}" href="{href}">{html.escape(meta["library"])} ↗</a>'
-            for num, href in links[key].items()
-        )
-        rows.append(
-            f'<section data-scope="{key}"><div class="pref-title">'
-            f'<strong>{bi(meta["title"])}</strong>{targets}</div>'
-            f'{style_controls(key)}</section>'
-        )
-    return f"""<dialog id="preferences" aria-labelledby="pref-name">
-  <header><h2 id="pref-name">{ui("codeStyles")}</h2>
-    <select data-pref-track aria-label="Learning track">{"".join(options)}</select>
-    <button class="icon-btn" type="button" data-close aria-label="Close">×</button>
-  </header>
-  <div class="pref-body">{"".join(rows)}</div>
-  <form method="dialog"><button class="done-button">{ui("done")}</button></form>
-</dialog>"""
 
 
 def render_code(block: dict, *, lab_source=False) -> str:
@@ -471,17 +411,17 @@ UI = {
     "copy": {"en": "Copy", "zh": "复制"},
     "prev": {"en": "Previous", "zh": "上一章"},
     "next": {"en": "Next", "zh": "下一章"},
-    "courselink": {"en": "The course", "zh": "课程首页"},
     "soon": {"en": "not written yet", "zh": "待写"},
     "progress": {"en": "Your progress", "zh": "阅读进度"},
     "edit": {"en": "Edit this page", "zh": "编辑此页"},
     "know": {"en": "You can now", "zh": "现在你能"},
-    "tracks": {"en": "Learning tracks", "zh": "学习轨道"},
+    "tracks": {"en": "Tutorials", "zh": "教程书架"},
+    "allTutorials": {"en": "All tutorials", "zh": "全部教程"},
     "contents": {"en": "Chapters", "zh": "章节"},
     "setup": {"en": "Setup", "zh": "环境准备"},
     "handbook": {"en": "Interactive handbook", "zh": "交互式技术手册"},
     "hello": {"en": "Hello,", "zh": "你好，"},
-    "browse": {"en": "Explore tracks", "zh": "浏览各轨"},
+    "browse": {"en": "Browse tutorials", "zh": "浏览书架"},
     "start": {"en": "Start with chapter 01", "zh": "从第 1 章开始"},
     "diagram": {"en": "The stack", "zh": "技术栈分层"},
     "firstStep": {"en": "Try this first", "zh": "先试一试"},
@@ -489,8 +429,6 @@ UI = {
     "lab": {"en": "Live lab", "zh": "交互实验"},
     "shortLab": {"en": "Lab", "zh": "实验"},
     "backLab": {"en": "Back to the lab", "zh": "回到实验"},
-    "codeStyles": {"en": "Code & views", "zh": "写法与视图"},
-    "done": {"en": "Done", "zh": "完成"},
     "compare": {"en": "Compare", "zh": "对照"},
     "skip": {"en": "Skip to content", "zh": "跳到正文"},
     "loading": {"en": "Loading…", "zh": "加载中…"},
@@ -509,9 +447,9 @@ def ui(key: str) -> str:
         f'<span lang="{lang}" data-lang="{lang}">{html.escape(pair[lang])}</span>' for lang in LANGS
     )
 
+
 def stamp(name: str) -> str:
-    """The first characters of an asset's hash, so a page names the version it was
-    built with and a browser holding the last one fetches the new one."""
+    """The first characters of an asset's hash for cache busting."""
     return hashlib.sha256((DOCS / "assets" / name).read_bytes()).hexdigest()[:10]
 
 
@@ -540,22 +478,31 @@ MOON = (
 
 
 def plain(node: dict) -> str:
-    """The words of a string that may carry markup.
-
-    A cover title is written for the page — `<br>` for the line break, `<em>` for
-    the one word that should lean — and neither belongs in `<title>`, where it
-    would be read out as angle brackets.
-    """
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", node["en"])).strip()
+    """Strip inline HTML and backticks for <title> and meta descriptions."""
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>|`", " ", node["en"])).strip()
 
 
-def head(course: dict, page: dict, skin: str = "cover") -> str:
+def head(course: dict, page: dict, skin: str = "cover", *, prefix: str = "", book: dict | None = None) -> str:
     site = course["site"]
     sheet = "skins/" + skin + ".css"
     title = plain(page["title"])
-    if skin != "cover":
-        title += " — " + site["short"]
+    if book is not None:
+        title += " - " + plain(book["name"]) + " - " + site["short"]
     summary = page.get("lead") or page.get("standfirst") or {"en": ""}
+    if book is None:
+        toplinks = (
+            f'<a href="index.html#tracks">{ui("tracks")}</a>'
+            f'<a href="index.html#contents">{ui("contents")}</a>'
+            f'<a href="index.html#setup">{ui("setup")}</a>'
+        )
+        book_attr = ""
+    else:
+        first_slug = book["pages"][0]["slug"]
+        toplinks = (
+            f'<a class="toplinks__book" href="{first_slug}.html">{book["num"]} · {bi(book["name"])}</a>'
+            f'<a href="../index.html#tracks">← {ui("allTutorials")}</a>'
+        )
+        book_attr = f' data-book="{book["id"]}"'
     return f"""<!DOCTYPE html>
 <html lang="en" data-lang="en">
 <head>
@@ -564,31 +511,25 @@ def head(course: dict, page: dict, skin: str = "cover") -> str:
 <meta name="color-scheme" content="light dark">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(plain(summary))}">
-<link rel="icon" href="assets/favicon.svg?v={stamp("favicon.svg")}" type="image/svg+xml">
-<script src="assets/preferences.js?v={stamp("preferences.js")}"></script>
-<link rel="stylesheet" href="assets/site.css?v={stamp("site.css")}">
-<link rel="stylesheet" href="assets/{sheet}?v={stamp(sheet)}">
+<link rel="icon" href="{prefix}assets/favicon.svg?v={stamp("favicon.svg")}" type="image/svg+xml">
+<script src="{prefix}assets/preferences.js?v={stamp("preferences.js")}"></script>
+<link rel="stylesheet" href="{prefix}assets/site.css?v={stamp("site.css")}">
+<link rel="stylesheet" href="{prefix}assets/{sheet}?v={stamp(sheet)}">
 </head>
-<body data-skin="{skin}" data-slug="{page.get("slug", "")}">
+<body data-skin="{skin}"{book_attr} data-slug="{page.get("slug", "")}">
 <a class="skip" href="#content">{ui("skip")}</a>
 <header class="topbar">
   <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
   </button>
-  <a class="brand" href="index.html" aria-label="moonhelo">
+  <a class="brand" href="{prefix}index.html" aria-label="moonhelo">
     <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
     <span>moonhelo</span>
   </a>
   <nav class="toplinks">
-    <a href="index.html#tracks">{ui("tracks")}</a>
-    <a href="index.html#contents">{ui("contents")}</a>
-    <a href="index.html#setup">{ui("setup")}</a>
+    {toplinks}
   </nav>
   <div class="topbar__end">
-    <button class="styles-btn" type="button" data-styles aria-haspopup="dialog" aria-controls="preferences">
-      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
-      <span>{ui("codeStyles")}</span>
-    </button>
     <div class="lang" data-lang-menu>
       <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
         <span data-lang-current>en</span>
@@ -615,22 +556,22 @@ def head(course: dict, page: dict, skin: str = "cover") -> str:
     <a class="icon-btn" href="{site["repo"]}" aria-label="Source on GitHub">{GITHUB}</a>
   </div>
 </header>
-{preference_panel(course, page)}
 """
 
 
-def sidebar(site: dict, page: dict, prefix: str) -> str:
+def sidebar(track: dict, page: dict) -> str:
+    book = track["book"]
     groups = []
-    ready = len([c for c in site["chapters"] if c.get("ready")])
-    for part in site["parts"]:
+    ready = len([c for c in book["chapters"] if c.get("ready")])
+    for part in book["parts"]:
         items = []
-        for ch in site["chapters"]:
+        for ch in book["chapters"]:
             if ch.get("part") != part["id"]:
                 continue
             current = ' class="on" aria-current="page"' if ch["slug"] == page.get("slug") else ""
             if ch.get("ready"):
                 items.append(
-                    f'<li data-slug="{ch["slug"]}"><a{current} href="{prefix}{ch["slug"]}.html">'
+                    f'<li data-slug="{ch["slug"]}"><a{current} href="{ch["slug"]}.html">'
                     f'<span class="n">{ch["num"]}</span>{bi(ch["title"])}'
                     '<span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12">'
                     '<path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" '
@@ -646,14 +587,21 @@ def sidebar(site: dict, page: dict, prefix: str) -> str:
             f'<div class="side__group"><div class="side__label">{bi(part["title"])}</div>'
             f'<ul>{"".join(items)}</ul></div>'
         )
-    head = (
+    book_head = (
+        '<div class="side__book">'
+        f'<span class="side__book-num">{track["num"]}</span>'
+        f'<strong>{bi(track["title"])}</strong>'
+        "</div>"
+    )
+    progress = (
         '<div class="side__head">'
-        f'<span>{ui("progress")}</span><span class="side__count" data-read-count data-total="{ready}">0 / {ready}</span>'
+        f'<span>{ui("progress")}</span>'
+        f'<span class="side__count" data-read-count data-book="{track["id"]}" data-total="{ready}">0 / {ready}</span>'
         '<span class="side__bar" aria-hidden="true"><span data-read-bar></span></span>'
         "</div>"
     )
     return (
-        f'<aside class="sidebar" data-sidebar><nav aria-label="Chapters">{head}'
+        f'<aside class="sidebar" data-sidebar><nav aria-label="Chapters">{book_head}{progress}'
         f'{"".join(groups)}</nav></aside>'
     )
 
@@ -670,34 +618,31 @@ def toc(page: dict, *, interactive=False) -> str:
     )
 
 
-def pager(site: dict, page: dict, prefix: str) -> str:
-    chapters = [c for c in site["chapters"] if c.get("ready")]
+def pager(track: dict, page: dict) -> str:
+    book = track["book"]
+    chapters = [c for c in book["chapters"] if c.get("ready")]
     slugs = [c["slug"] for c in chapters]
     if page.get("slug") not in slugs:
         return ""
     i = slugs.index(page["slug"])
-    left = ""
     if i > 0:
         prev = chapters[i - 1]
         left = (
-            f'<a class="pager__link" href="{prefix}{prev["slug"]}.html"><span class="pager__dir">{ui("prev")}</span>'
+            f'<a class="pager__link" href="{prev["slug"]}.html"><span class="pager__dir">{ui("prev")}</span>'
             f'<span class="pager__title">{bi(prev["title"])}</span></a>'
         )
     else:
         left = (
-            f'<a class="pager__link" href="{prefix}index.html"><span class="pager__dir">{ui("prev")}</span>'
-            f'<span class="pager__title">{ui("courselink")}</span></a>'
+            f'<a class="pager__link" href="../index.html#tracks"><span class="pager__dir">{ui("prev")}</span>'
+            f'<span class="pager__title">{ui("tracks")}</span></a>'
         )
-    # the next page is the next chapter in the course, written or not: when the
-    # course stops at the last written chapter, the reader is told what comes next
-    # instead of finding the pager empty on one side
-    order = [c["slug"] for c in site["chapters"]]
+    order = [c["slug"] for c in book["chapters"]]
     at = order.index(page["slug"])
-    nxt = site["chapters"][at + 1] if at + 1 < len(site["chapters"]) else None
+    nxt = book["chapters"][at + 1] if at + 1 < len(book["chapters"]) else None
     right = ""
     if nxt and nxt.get("ready"):
         right = (
-            f'<a class="pager__link next" href="{prefix}{nxt["slug"]}.html"><span class="pager__dir">{ui("next")}</span>'
+            f'<a class="pager__link next" href="{nxt["slug"]}.html"><span class="pager__dir">{ui("next")}</span>'
             f'<span class="pager__title">{bi(nxt["title"])}</span></a>'
         )
     elif nxt:
@@ -709,7 +654,7 @@ def pager(site: dict, page: dict, prefix: str) -> str:
     return f'<nav class="pager" aria-label="Chapters">{left}{right}</nav>'
 
 
-def footer(site: dict, page: dict, prefix: str = "") -> str:
+def footer(site: dict, page: dict) -> str:
     edit = ""
     if page.get("slug"):
         edit = (
@@ -728,10 +673,10 @@ def footer(site: dict, page: dict, prefix: str = "") -> str:
 # pages
 # --------------------------------------------------------------------------
 
-def crumb(page: dict) -> str:
-    """A chapter says which chapter it is."""
+def crumb(track: dict, page: dict) -> str:
     return (
-        f'<p class="crumb"><span lang="en" data-lang="en">Chapter {page["num"]}</span>'
+        f'<p class="crumb">{track["num"]} · {bi(track["name"])} &nbsp;/&nbsp; '
+        f'<span lang="en" data-lang="en">Chapter {page["num"]}</span>'
         f'<span lang="zh" data-lang="zh">第 {page["num"]} 章</span></p>'
     )
 
@@ -747,26 +692,10 @@ def mark(track):
 
 def render_lesson(course, track, page):
     site = course["site"]
-    guide = track["guide"]
-    if "book" in track:
-        nav = sidebar(track["book"], page, "")
-        trail = pager(track["book"], page, "")
-        number = crumb(page)
-    else:
-        links = []
-        for t in course["tracks"]:
-            cur = ' class="on" aria-current="page"' if t == track else ""
-            links.append(
-                f'<li><a{cur} href="{t["href"]}"><span class="n">{t["num"]}</span>'
-                f'{bi(t["name"])}</a></li>'
-            )
-        nav = (
-            '<aside class="sidebar" data-sidebar><nav aria-label="Tracks">'
-            f'<div class="side__label">{ui("tracks")}</div>'
-            f'<ul>{"".join(links)}</ul></nav></aside>'
-        )
-        trail = f'<a class="return" href="index.html#tracks">← {ui("tracks")}</a>'
-        number = f'<p class="crumb">{track["num"]} &nbsp; / &nbsp; {bi(guide["name"])}</p>'
+    guide = page["guide"]
+    nav = sidebar(track, page)
+    trail = pager(track, page)
+    number = crumb(track, page)
     first_step = ""
     if step := page.get("step"):
         section = next(s for s in page["sections"] if s["id"] == step["section"])
@@ -776,9 +705,10 @@ def render_lesson(course, track, page):
         )
     widget = ""
     lab_source = None
+    back_to_lab = ""
     if guide.get("interactive") or "export" in guide:
-        trail = f'<a class="return" href="#lab">↑ {ui("backLab")}</a> · ' + trail
-        module = "guides/" + track["mode"] + ".js"
+        back_to_lab = f'<p><a class="return" href="#lab">↑ {ui("backLab")}</a></p>'
+        module = "guides/" + page["mode"] + ".js"
         switch = source_link = ""
         if mode := page.get("paradigm"):
             lab_source = next((block for section in page["sections"] for block in section["blocks"]
@@ -797,7 +727,7 @@ def render_lesson(course, track, page):
   <div data-stage></div>
   <pre data-sb-out aria-live="polite">{ui("loading")}</pre>
 </section>"""
-    return f"""{head(course, page, track["skin"])}
+    return f"""{head(course, page, track["skin"], prefix="../", book=track)}
 <div class="shell">
 {nav}
   <main id="content" class="main">
@@ -808,26 +738,27 @@ def render_lesson(course, track, page):
 {first_step}
 {widget}
 {render_sections(page, course["patterns"], lab_source=lab_source)}
+{back_to_lab}
 {trail}
     </article>
 {footer(site, page)}
   </main>
 {toc(page, interactive=bool(widget))}
 </div>
-{scripts(bool(widget))}
+{scripts(bool(widget), prefix="../")}
 </body>
 </html>
 """
 
 
-def scripts(interactive=False):
+def scripts(interactive=False, *, prefix: str = ""):
     loader = ""
     if interactive:
-        loader = f'<script type="module" src="assets/lab.js?v={stamp("lab.js")}"></script>'
-    return f'<script src="assets/site.js?v={stamp("site.js")}"></script>{loader}'
+        loader = f'<script type="module" src="{prefix}assets/lab.js?v={stamp("lab.js")}"></script>'
+    return f'<script src="{prefix}assets/site.js?v={stamp("site.js")}"></script>{loader}'
 
 
-def render_atlas(course, start):
+def render_atlas(course, start_href):
     cover = course["cover"]
     tracks = course["tracks"]
     links = []
@@ -837,7 +768,7 @@ def render_atlas(course, start):
           <span class="index-line">{t["num"]}<span aria-hidden="true">↗</span></span>
           {mark(t)}
           <strong>{bi(t["name"])}</strong>
-          <small>{bi(t["guide"]["name"])}</small>
+          <small>{bi(t["tag"])}</small>
         </a>""")
     return f"""
   <section class="opening">
@@ -846,7 +777,7 @@ def render_atlas(course, start):
       <h1><em>{ui("hello")}</em><br>MoonBit Stack<span class="stop">.</span></h1>
       <p class="deck">{bi(cover["lead"])}</p>
       <div class="start">
-        <a href="{start}.html">{ui("start")} <span aria-hidden="true">→</span></a>
+        <a href="{start_href}">{ui("start")} <span aria-hidden="true">→</span></a>
         <a href="#tracks">{ui("browse")} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -924,7 +855,7 @@ def render_cover(course: dict) -> str:
     entries = []
     for ch in site["chapters"]:
         tag = "a" if ch.get("ready") else "span"
-        href = f' href="{ch["slug"]}.html"' if ch.get("ready") else ""
+        href = f' href="backend/{ch["slug"]}.html"' if ch.get("ready") else ""
         cls = "entry" + ("" if ch.get("ready") else " soon")
         tags = " · ".join(ch.get("tags", []))
         entries.append(
@@ -937,36 +868,12 @@ def render_cover(course: dict) -> str:
         )
 
     first = next(c["slug"] for c in site["chapters"] if c.get("ready"))
-
+    first_href = f"backend/{first}.html"
     setup = page["setup"]
-    styles = page["styles"]
-
-    def style_name(row: dict) -> str:
-        if row["style"]:
-            return "".join(
-                f'<span lang="{lang}" data-lang="{lang}">{STYLE_LABELS[row["style"]][lang]}</span>'
-                for lang in LANGS
-            )
-        return bi(row["label"])
-
-    style_rows = "".join(
-        f'<li class="layer"><span class="layer__n">{r["n"]}</span>'
-        f'<span class="layer__lib">{style_name(r)}</span>'
-        f'<span class="layer__did">{bi(r["did"])}'
-        f'<span class="layer__lead" aria-hidden="true"></span>'
-        f'<code class="layer__art">{html.escape(r["artifact"])}</code></span></li>'
-        for r in styles["rows"]
-    )
-    picks = "".join(
-        f'<button type="button" data-style="{r["style"]}" data-style-pick aria-pressed="false">'
-        f"{style_name(r)}</button>"
-        for r in styles["rows"]
-        if r["style"]
-    )
 
     body = f"""{head(course, course["cover"])}
 <main id="content" class="cover">
-{render_atlas(course, first)}
+{render_atlas(course, first_href)}
   <section id="backend" class="sheet sheet--first">
     <div class="sheet__gutter"><span class="sheet__num">00</span>{bi(page["gutter"][0])}</div>
     <div class="sheet__body">
@@ -977,7 +884,7 @@ def render_cover(course: dict) -> str:
           <p class="standfirst">{bi(page["standfirst"])}</p>
           <ul class="facts">{facts}</ul>
           <p class="go">
-            <a class="lead-link" href="{first}.html">01 · {bi(site["chapters"][0]["title"])}</a>
+            <a class="lead-link" href="{first_href}">01 · {bi(site["chapters"][0]["title"])}</a>
             <a href="{site["repo"]}">{bi(page["go"]["secondary"])}</a>
           </p>
         </div>
@@ -1016,23 +923,8 @@ def render_cover(course: dict) -> str:
     </div>
   </section>
 
-  <section class="sheet" id="styles">
-    <div class="sheet__gutter"><span class="sheet__num">03</span>{bi(page["gutter"][3])}</div>
-    <div class="sheet__body">
-      <div class="sheet__head">
-        <h2 class="sheet__title">{bi(styles["title"])}</h2>
-        <span class="sheet__hint">{bi(styles["hint"])}</span>
-      </div>
-      <p class="about">{bi(styles["lead"])}</p>
-      <ol class="layers">{style_rows}</ol>
-      <div class="picker" data-scope="routes" role="group" aria-label="API style">
-        <span class="picker__label">{bi(styles["pick"])}</span>{picks}
-      </div>
-    </div>
-  </section>
-
   <section class="sheet" id="contents">
-    <div class="sheet__gutter"><span class="sheet__num">04</span>{bi(page["gutter"][4])}</div>
+    <div class="sheet__gutter"><span class="sheet__num">03</span>{bi(page["gutter"][3])}</div>
     <div class="sheet__body">
       <div class="sheet__head">
         <h2 class="sheet__title">{bi(page["contentsTitle"])}</h2>
@@ -1064,7 +956,10 @@ def main() -> int:
     pages = {"index.html": render_cover(course)}
     for track in course["tracks"]:
         for page in track["pages"]:
-            pages[page["slug"] + ".html"] = render_lesson(course, track, page)
+            pages[f'{track["id"]}/{page["slug"]}.html'] = render_lesson(course, track, page)
+
+    existing = {p.relative_to(DOCS).as_posix() for p in DOCS.rglob("*.html")}
+    stale = sorted(existing - set(pages))
 
     changed = []
     for name, text in pages.items():
@@ -1074,9 +969,18 @@ def main() -> int:
         if old != new:
             changed.append(name)
             if not args.check:
+                target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(new)
-    if args.check and changed:
-        print("out of date: " + ", ".join(changed))
+
+    if not args.check:
+        for name in stale:
+            (DOCS / name).unlink(missing_ok=True)
+
+    if args.check and (changed or stale):
+        if changed:
+            print("out of date: " + ", ".join(changed))
+        if stale:
+            print("stale pages: " + ", ".join(stale))
         return 1
     print(f"wrote {len(pages)} pages" + (f"; {len(changed)} changed" if args.check else ""))
     return 0

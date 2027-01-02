@@ -2,14 +2,14 @@
 
 # MoonBit Stack Hello World (`moonhelo`)
 
-**Six-track interactive handbook and cross-library integration probe for MoonBit Stack.**
+**Seven-book interactive handbook and cross-library integration probe for MoonBit Stack.**
 
 [![Check and Test](https://github.com/moonbitstack/moonhelo/actions/workflows/ci.yml/badge.svg)](https://github.com/moonbitstack/moonhelo/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
 
 </div>
 
-One greeting service built once and served over REST, OpenAPI 3.1, GraphQL, gRPC (h2c + Server Reflection), and MCP, alongside six runnable learning tracks (`UI`, `AI`, `Backend`, `Algorithms`, `Games`, `Systems`). All dependencies resolve together in a single module so any cross-package version or contract mismatch fails CI immediately.
+One greeting service built once and served over REST, OpenAPI 3.1, GraphQL, gRPC (h2c + Server Reflection), and MCP, alongside seven independent multi-chapter tutorial books (`Data Structures`, `Backend`, `Frontend & UI`, `Data Science`, `AI & Agents`, `Game Engines`, `Low-Level Drivers`). All dependencies resolve together in a single module so any cross-package version or contract mismatch fails CI immediately.
 
 This repository is an application and interactive handbook, not a published library. It targets the `native` backend for TCP sockets and SQLite, and compiles `engine/` to JavaScript for in-browser interactive labs.
 
@@ -83,7 +83,7 @@ assert_eq(@utf8.decode_lossy(reply.body), "pong")
 ## Layout
 
 ```console
-docs/                 generated bilingual course site (6 tracks, 15 paradigm switchers)
+docs/                 generated bilingual course site (7 independent books, 38 chapters, 6 compiled JS labs)
 e2e/                  Playwright + Midscene black-box browser & live-server tests
 engine/               MoonBit sandbox functions compiled to JS for interactive labs
 examples/
@@ -101,7 +101,7 @@ src/
   spec/               greet.api and greet.proto contracts
 ```
 
-See [scripts/course.md](scripts/course.md) for adding tracks, chapters, skins, paradigm switchers, and interactive lab guides.
+See [scripts/course.md](scripts/course.md) for adding books, chapters, skins, chapter-local paradigm switchers, and interactive lab guides.
 
 ## Run progressive examples
 

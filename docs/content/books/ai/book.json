@@ -1,0 +1,76 @@
+{
+  "short": "Artificial Intelligence",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "learning",
+      "title": { "en": "ML, DL, RL & GL", "zh": "学习与训练" }
+    },
+    {
+      "id": "agents",
+      "title": { "en": "Inference & agents", "zh": "推理与智能体" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-ml",
+      "num": "01",
+      "part": "learning",
+      "ready": true,
+      "title": { "en": "Feature extraction and classical ML", "zh": "特征提取与经典机器学习" },
+      "blurb": {
+        "en": "Build deterministic feature transforms, tree/linear models, and offline evaluation gates.",
+        "zh": "串联 `moonft` 特征变换、`moonml` 经典模型与 `mooneval` 离线评测。"
+      },
+      "tags": ["moonft", "moonml"]
+    },
+    {
+      "slug": "ch02-dl-jax",
+      "num": "02",
+      "part": "learning",
+      "ready": true,
+      "title": { "en": "Autograd and neural networks", "zh": "自动微分与神经网络" },
+      "blurb": {
+        "en": "Functional `grad`/`vmap` transforms in `moonjax` and modular layers in `moondl`.",
+        "zh": "`moonjax` 函数式自动微分与 `moondl` 网络层、优化器训练。"
+      },
+      "tags": ["moonjax", "moondl"]
+    },
+    {
+      "slug": "ch03-rl-gl",
+      "num": "03",
+      "part": "learning",
+      "ready": true,
+      "title": { "en": "Reinforcement and graph learning", "zh": "强化学习与图神经网络" },
+      "blurb": {
+        "en": "Seeded `Env` rollouts in `moonrl` and sparse message passing in `moongl`.",
+        "zh": "`moonrl` 定种子环境采样与 `moongl` 稀疏图消息传递。"
+      },
+      "tags": ["moonrl", "moongl"]
+    },
+    {
+      "slug": "ch04-infer-dag",
+      "num": "04",
+      "part": "agents",
+      "ready": true,
+      "title": { "en": "Local inference and reactive DAGs", "zh": "本地推理与响应式计算图" },
+      "blurb": {
+        "en": "Tokenizers, local weights, testable prompts, and the reactive cell lab.",
+        "zh": "分词器、本地权重、离线提示词单测与响应式 DAG 沙盒。"
+      },
+      "tags": ["mooninfer", "moonmuse", "lab"]
+    },
+    {
+      "slug": "ch05-agents-mcp",
+      "num": "05",
+      "part": "agents",
+      "ready": true,
+      "title": { "en": "Resumable state graphs and MCP tools", "zh": "持久化状态图与 MCP 工具" },
+      "blurb": {
+        "en": "Checkpointed `moonstate` interrupts, retrieval, tracing, and three MCP tool styles.",
+        "zh": "`moonstate` 检查点中断恢复、检索追踪与三种 MCP 工具定义范式。"
+      },
+      "tags": ["moonstate", "moonmcp"]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Z3 bounds and invariant proofs - Data Structures - Hello MoonBit Stack</title>
+<meta name="description" content="Prove clamping and monotonicity across every Int32 input at compile time with moon prove .">
+<link rel="icon" href="../assets/favicon.svg?v=d9052468e0" type="image/svg+xml">
+<script src="../assets/preferences.js?v=87e2ecc578"></script>
+<link rel="stylesheet" href="../assets/site.css?v=50f05fd555">
+<link rel="stylesheet" href="../assets/skins/chalk.css?v=ed126c2ac6">
+</head>
+<body data-skin="chalk" data-book="algo" data-slug="ch04-proofs">
+<a class="skip" href="#content"><span lang="en" data-lang="en">Skip to content</span><span lang="zh" data-lang="zh">跳到正文</span></a>
+<header class="topbar">
+  <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="moonhelo">
+    <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
+    <span>moonhelo</span>
+  </a>
+  <nav class="toplinks">
+    <a class="toplinks__book" href="ch01-handles.html">01 · <span lang="en" data-lang="en">Data Structures</span><span lang="zh" data-lang="zh">数据结构</span></a><a href="../index.html#tracks">← <span lang="en" data-lang="en">All tutorials</span><span lang="zh" data-lang="zh">全部教程</span></a>
+  </nav>
+  <div class="topbar__end">
+    <div class="lang" data-lang-menu>
+      <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <span data-lang-current>en</span>
+        <svg class="lang__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang__list" role="listbox" aria-label="Language" hidden>
+        <li class="lang__opt" role="option" data-lang-option="en" aria-selected="true" tabindex="-1">en</li>
+        <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
+      </ul>
+    </div>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true"><span lang="en" data-lang="en">System</span><span lang="zh" data-lang="zh">跟随系统</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false"><span lang="en" data-lang="en">Light</span><span lang="zh" data-lang="zh">浅色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span lang="en" data-lang="en">Dark</span><span lang="zh" data-lang="zh">深色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false"><span lang="en" data-lang="en">Scheduled</span><span lang="zh" data-lang="zh">定时切换</span></button>
+        <label class="theme-tz">
+          <span><span lang="en" data-lang="en">Timezone</span><span lang="zh" data-lang="zh">时区</span></span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
+    <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="sidebar" data-sidebar><nav aria-label="Chapters"><div class="side__book"><span class="side__book-num">01</span><strong><span lang="en" data-lang="en">Data Structures &amp; Algorithms</span><span lang="zh" data-lang="zh">数据结构与算法</span></strong></div><div class="side__head"><span><span lang="en" data-lang="en">Your progress</span><span lang="zh" data-lang="zh">阅读进度</span></span><span class="side__count" data-read-count data-book="algo" data-total="4">0 / 4</span><span class="side__bar" aria-hidden="true"><span data-read-bar></span></span></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Arenas &amp; streams</span><span lang="zh" data-lang="zh">句柄与流式</span></div><ul><li data-slug="ch01-handles"><a href="ch01-handles.html"><span class="n">01</span><span lang="en" data-lang="en">Handle arenas and transducers</span><span lang="zh" data-lang="zh">世代句柄与流式变换</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Graphs &amp; proofs</span><span lang="zh" data-lang="zh">图算法与证明</span></div><ul><li data-slug="ch02-shortest-path"><a href="ch02-shortest-path.html"><span class="n">02</span><span lang="en" data-lang="en">Step-by-step shortest paths</span><span lang="zh" data-lang="zh">最短路单步推演</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch03-semirings"><a href="ch03-semirings.html"><span class="n">03</span><span lang="en" data-lang="en">Semiring graph kernels</span><span lang="zh" data-lang="zh">半环图算法内核</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch04-proofs"><a class="on" aria-current="page" href="ch04-proofs.html"><span class="n">04</span><span lang="en" data-lang="en">Z3 bounds and invariant proofs</span><span lang="zh" data-lang="zh">Z3 边界与不变量证明</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div></nav></aside>
+  <main id="content" class="main">
+    <article class="doc">
+      <p class="crumb">01 · <span lang="en" data-lang="en">Data Structures</span><span lang="zh" data-lang="zh">数据结构</span> &nbsp;/&nbsp; <span lang="en" data-lang="en">Chapter 04</span><span lang="zh" data-lang="zh">第 04 章</span></p>
+      <h1><span class="h1__t" lang="en" data-lang="en">Z3 bounds and invariant proofs</span><span class="h1__t" lang="zh" data-lang="zh">Z3 边界与不变量证明</span></h1>
+      <p class="lead"><span lang="en" data-lang="en">Prove clamping and monotonicity across every <code class="ic">Int32</code> input at compile time with <code class="ic">moon prove</code>.</span><span lang="zh" data-lang="zh">使用 <code class="ic">moon prove</code> 在编译期对全体 <code class="ic">Int32</code> 输入证明索引钳制与单调性。</span></p>
+<aside class="first-step"><b><span lang="en" data-lang="en">Try this first</span><span lang="zh" data-lang="zh">先试一试</span></b><div><span lang="en" data-lang="en">Run <code class="ic">moon prove src/laws</code> to check <code class="ic">clamp_track_index</code> and <code class="ic">next_greet_offset</code> across all <code class="ic">Int32</code> inputs.</span><span lang="zh" data-lang="zh">运行 <code class="ic">moon prove src/laws</code>，对全体 <code class="ic">Int32</code> 输入核验 <code class="ic">clamp_track_index</code> 与 <code class="ic">next_greet_offset</code>。</span> <a href="#proof-bounds"><span lang="en" data-lang="en">Clamping and pagination invariants</span><span lang="zh" data-lang="zh">边界钳制与分页单调性</span> →</a></div></aside>
+
+<section id="proof-bounds"><h2><span class="n">01</span><span lang="en" data-lang="en">Clamping and pagination invariants</span><span lang="zh" data-lang="zh">边界钳制与分页单调性</span></h2><div class="pbadges"><span class="pbadge" data-pattern="P13" tabindex="0"><span class="pbadge__id">P13</span><span class="pcard" role="tooltip"><span class="pcard__head">P13 · <span lang="en" data-lang="en">Bounded Resource Envelope</span><span lang="zh" data-lang="zh">有界资源包络</span></span><span class="pcard__lin">Bulkhead / Guard</span><span class="pcard__body"><span lang="en" data-lang="en">Clamp page sizes, offsets, payloads, and timeouts at ingress with Z3-checked bounds.</span><span lang="zh" data-lang="zh">在入口对分页、负载与超时显式限界，并用 Z3 证明边界不变量。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Never pass unclamped external integers to SQL or allocators.</span><span lang="zh" data-lang="zh">禁止将未限界的外部整数直接传入 SQL 或内存分配。</span></span></span></span></div><p><span lang="en" data-lang="en"><code class="ic">src/laws/laws.mbt</code> checks index clamping into <code class="ic">[0, 7)</code> and non-decreasing offsets with Z3:</span><span lang="zh" data-lang="zh"><code class="ic">src/laws/laws.mbt</code> 用 Z3 证明索引始终落入 <code class="ic">[0, 7)</code> 且分页偏移单调递增：</span></p><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">src/laws/laws.mbt</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="moonbit"><span class="k">pub</span> <span class="k">fn</span> <span class="fn">clamp_track_index</span>(
+  idx : <span class="t">Int32</span>,
+) <span class="op">-&gt;</span> <span class="t">Int32</span> <span class="k">where</span> {
+  proof_ensure: r <span class="op">=&gt;</span> r &gt;= <span class="num">0</span> &amp;&amp; r &lt; <span class="num">7</span>,
+} {
+  <span class="k">if</span> idx &lt; <span class="num">0</span> {
+    <span class="num">0</span>
+  } <span class="k">else</span> <span class="k">if</span> idx &gt;= <span class="num">7</span> {
+    <span class="num">6</span>
+  } <span class="k">else</span> {
+    idx
+  }
+}</code></pre></div></div><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">src/laws/laws.mbt</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="moonbit"><span class="k">pub</span> <span class="k">fn</span> <span class="fn">next_greet_offset</span>(
+  offset : <span class="t">Int32</span>,
+  count : <span class="t">Int32</span>,
+) <span class="op">-&gt;</span> <span class="t">Int32</span> <span class="k">where</span> {
+  proof_require: offset &gt;= <span class="num">0</span> &amp;&amp; count &gt;= <span class="num">0</span>,
+  proof_ensure: r <span class="op">=&gt;</span> r &gt;= offset &amp;&amp; r == offset + count,
+} {
+  offset + count
+}</code></pre></div></div></section>
+<section id="try"><h2><span class="n">02</span><span lang="en" data-lang="en">Run and verify</span><span lang="zh" data-lang="zh">运行与练习</span></h2><div class="code term" data-code><div class="pane__bar"><span class="pane__file">shell</span><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">$ </span>moon test --target native src/laws
+<span class="prompt">$ </span>moon prove src/laws</code></pre></div><div class="try"><h3><span lang="en" data-lang="en">Two checks</span><span lang="zh" data-lang="zh">两项练习</span></h3><ol><li><span lang="en" data-lang="en">Change <code class="ic">6</code> to <code class="ic">7</code> in <code class="ic">clamp_track_index</code> and run <code class="ic">moon prove src/laws</code> to watch Z3 emit a counterexample.</span><span lang="zh" data-lang="zh">将 <code class="ic">clamp_track_index</code> 的上界返回值临时改为 <code class="ic">7</code>，运行 <code class="ic">moon prove src/laws</code> 观察 Z3 给出反例。</span></li><li><span lang="en" data-lang="en">Read <code class="ic">src/laws/laws.mbtp</code> to see how reusable predicates pair with <code class="ic">proof_ensure</code>.</span><span lang="zh" data-lang="zh">阅读 <code class="ic">src/laws/laws.mbtp</code>，查看复用谓词如何配合 <code class="ic">proof_ensure</code> 使用。</span></li></ol></div><div class="know"><h3><span lang="en" data-lang="en">Takeaways</span><span lang="zh" data-lang="zh">本章要点</span></h3><ul><li><span class="know__tick" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><span lang="en" data-lang="en">Pair <code class="ic">proof_require</code> and <code class="ic">proof_ensure</code> on boundary arithmetic to catch off-by-one bugs before runtime.</span><span lang="zh" data-lang="zh">在边界算术上配齐前置与后置证明，在运行前拦截越界缺陷。</span></span></li></ul></div></section>
+
+<nav class="pager" aria-label="Chapters"><a class="pager__link" href="ch03-semirings.html"><span class="pager__dir"><span lang="en" data-lang="en">Previous</span><span lang="zh" data-lang="zh">上一章</span></span><span class="pager__title"><span lang="en" data-lang="en">Semiring graph kernels</span><span lang="zh" data-lang="zh">半环图算法内核</span></span></a></nav>
+    </article>
+<footer class="foot"><span>Apache-2.0</span><a href="https://github.com/moonbitstack/moonhelo">github.com/moonbitstack/moonhelo</a><a class="foot__edit" href="https://github.com/moonbitstack/moonhelo/edit/master/docs/content/books/algo/ch04-proofs.json"><span lang="en" data-lang="en">Edit this page</span><span lang="zh" data-lang="zh">编辑此页</span></a><span class="foot__end"><span lang="en" data-lang="en">Chapter 04 of 04</span><span lang="zh" data-lang="zh">第 04 章 / 共 04 章</span></span></footer>
+  </main>
+<aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><ol><li><a href="#proof-bounds"><span lang="en" data-lang="en">Clamping and pagination invariants</span><span lang="zh" data-lang="zh">边界钳制与分页单调性</span></a></li><li><a href="#try"><span lang="en" data-lang="en">Run and verify</span><span lang="zh" data-lang="zh">运行与练习</span></a></li></ol></aside>
+</div>
+<script src="../assets/site.js?v=a4e4ad7bd7"></script>
+</body>
+</html>

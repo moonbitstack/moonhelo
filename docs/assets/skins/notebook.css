@@ -17,3 +17,21 @@
   .lab .cells code { font-size: 12px; }
   .cells strong { font-size: 21px; }
 }
+
+/* Lab notebook cell-toolbar chips */
+.code-tools {
+  background: color-mix(in srgb, var(--accent) 6%, var(--paper));
+}
+.choices button,
+.code-tools .compare {
+  border-radius: 7px;
+  border-color: var(--rule);
+  background: var(--paper);
+}
+.choices button:is([aria-pressed=true], [aria-selected=true]),
+.code-tools .compare[aria-pressed=true] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 26%, transparent);
+}

@@ -1,0 +1,51 @@
+{
+  "num": "04",
+  "title": { "en": "DMA descriptor rings and bounded slices", "zh": "DMA 描述符环与零拷贝切片" },
+  "lead": {
+    "en": "Enforce cache-line alignment, `MutByteSlice` capacity clamping, and ownership-bit write order when handing buffers to hardware DMA engines.",
+    "zh": "在向硬件 DMA 移交缓冲前，用 `MutByteSlice` 守住缓存行对齐、容量上限与归属位写入顺序。"
+  },
+  "foot": { "en": "Chapter 04 of 05", "zh": "第 04 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "dma-layout",
+      "patterns": ["P13", "P09"],
+      "title": { "en": "DMA descriptor layout", "zh": "DMA 描述符布局" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Field", "zh": "字段" },
+            { "en": "Width / Offset", "zh": "位宽 / 偏移" },
+            { "en": "Invariant", "zh": "驱动不变量" }
+          ],
+          "rows": [
+            [
+              { "en": "`addr`", "zh": "`addr`" },
+              { "en": "`UInt64` @ `+0x00`", "zh": "`UInt64` @ `+0x00`" },
+              { "en": "Aligned to cache line / DMA granularity", "zh": "按缓存行或 DMA 粒度对齐" }
+            ],
+            [
+              { "en": "`len`", "zh": "`len`" },
+              { "en": "`UInt32` @ `+0x08`", "zh": "`UInt32` @ `+0x08`" },
+              { "en": "Clamped to `@slice.MutByteSlice` capacity", "zh": "不超过 `@slice.MutByteSlice` 容量上限" }
+            ],
+            [
+              { "en": "`flags`", "zh": "`flags`" },
+              { "en": "`UInt32` @ `+0x0C`", "zh": "`UInt32` @ `+0x0C`" },
+              { "en": "Little-endian ownership bit written last", "zh": "小端序最后写入归属位以移交硬件" }
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "title": { "en": "Write barrier ordering", "zh": "移交前写屏障" },
+          "text": {
+            "en": "Populate `addr` and `len`, flush the payload slice, and flip the descriptor ownership bit last so DMA never reads half-filled descriptors.",
+            "zh": "先写完 `addr` 与 `len` 并刷新负载缓冲，最后置位归属标志，防止 DMA 读到半成品描述符。"
+          }
+        }
+      ]
+    }
+  ]
+}

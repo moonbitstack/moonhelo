@@ -1,0 +1,76 @@
+{
+  "short": "Low-Level Drivers",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "mmio",
+      "title": { "en": "Registers & codegen", "zh": "寄存器与生成" }
+    },
+    {
+      "id": "runtime",
+      "title": { "en": "SimBus & bare-metal", "zh": "仿真总线与裸机" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-registers",
+      "num": "01",
+      "part": "mmio",
+      "ready": true,
+      "title": { "en": "Phantom-typed MMIO registers", "zh": "幻影权限 MMIO 寄存器" },
+      "blurb": {
+        "en": "Encode `RO`, `WO`, and `RW` permissions in `Reg[Access, T]` to block illegal writes at compile time.",
+        "zh": "将 `RO`、`WO`、`RW` 编码进 `Reg[Access, T]`，编译期拦截非法写入。"
+      },
+      "tags": ["moonreg"]
+    },
+    {
+      "slug": "ch02-svd-pac",
+      "num": "02",
+      "part": "mmio",
+      "ready": true,
+      "title": { "en": "SVD codegen and SMT layout checks", "zh": "SVD 生成与 SMT 位域校验" },
+      "blurb": {
+        "en": "Parse vendor SVD/IP-XACT XML, prove zero bitfield overlaps with SMT, and emit typed PACs.",
+        "zh": "解析 SVD/IP-XACT，用 SMT 验证位域无重叠后生成强类型 PAC。"
+      },
+      "tags": ["moonreg", "smt"]
+    },
+    {
+      "slug": "ch03-simbus",
+      "num": "03",
+      "part": "runtime",
+      "ready": true,
+      "title": { "en": "Portable MmioBus and SimBus", "zh": "可移植总线与 SimBus 状态机" },
+      "blurb": {
+        "en": "Write drivers against `&@spec.MmioBus` and step registers in the compiled SimBus lab.",
+        "zh": "针对 `&@spec.MmioBus` 编写可移植驱动，在 SimBus 沙盒观察寄存器位变化。"
+      },
+      "tags": ["SimBus", "lab"]
+    },
+    {
+      "slug": "ch04-dma",
+      "num": "04",
+      "part": "runtime",
+      "ready": true,
+      "title": { "en": "DMA descriptor rings and bounded slices", "zh": "DMA 描述符环与零拷贝切片" },
+      "blurb": {
+        "en": "Alignment, capacity clamping, and ownership bit write order with `MutByteSlice`.",
+        "zh": "使用 `MutByteSlice` 守住 DMA 缓存行对齐、容量边界与归属位写入顺序。"
+      },
+      "tags": ["moonvar/slice", "dma"]
+    },
+    {
+      "slug": "ch05-bare-qemu",
+      "num": "05",
+      "part": "runtime",
+      "ready": true,
+      "title": { "en": "Host and QEMU bare-metal runners", "zh": "宿主机与 QEMU 裸机双端运行" },
+      "blurb": {
+        "en": "Run one `Array[BareCase]` across `RingConsoleSink` and QEMU `MmioUartSink`, plus `moon prove`.",
+        "zh": "同一套 `BareCase` 跨宿主机与 QEMU 运行，并用 `moon prove` 证明状态边界。"
+      },
+      "tags": ["moontest/bare", "qemu"]
+    }
+  ]
+}

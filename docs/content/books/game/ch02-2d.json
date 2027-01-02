@@ -1,0 +1,74 @@
+{
+  "num": "02",
+  "title": { "en": "Sprite atlases, particle pools, and HUD", "zh": "精灵图集、粒子池与 HUD" },
+  "lead": {
+    "en": "Batch 2D sprites by atlas, step pre-allocated particle pools with zero heap allocation, and render read-only HUD overlays.",
+    "zh": "按图集合批绘制 2D 精灵，用预分配粒子池实现热循环零分配，并用只读快照驱动 HUD 界面。"
+  },
+  "foot": { "en": "Chapter 02 of 06", "zh": "第 02 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "sprites-particles-hud",
+      "patterns": ["P01", "P09"],
+      "title": { "en": "Sprites, particles, and HUD", "zh": "精灵图、粒子与 HUD" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Layer", "zh": "表现层" },
+            { "en": "Primitives", "zh": "核心原语" },
+            { "en": "Rule", "zh": "工程准则" }
+          ],
+          "rows": [
+            [
+              { "en": "Sprites (`moongame/d2`)", "zh": "精灵图（`moongame/d2`）" },
+              { "en": "Atlas UV rects, frame loops, pivot, z-order", "zh": "图集 UV 切片、帧循环、锚点与层级排序" },
+              { "en": "Batch sprites by atlas to reduce draw calls", "zh": "按图集合批减少绘制调用" }
+            ],
+            [
+              { "en": "Particles", "zh": "粒子池" },
+              { "en": "Pre-allocated pool, spawn rate, lifetime, curves", "zh": "预分配数组池、发射率、寿命与速度曲线" },
+              { "en": "Reuse dead slots; zero heap allocation per tick", "zh": "复用失效槽位，帧循环内零堆分配" }
+            ],
+            [
+              { "en": "HUD (`moonsurf` / `moonegui`)", "zh": "HUD（`moonsurf` / `moonegui`）" },
+              { "en": "HP bars, score, cooldowns, pause menu, minimap", "zh": "血条、计分、冷却图标、暂停菜单与小地图" },
+              { "en": "Read snapshots and emit UI commands only", "zh": "只读状态快照，仅输出交互指令" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/particles.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "struct Particle {\n  mut x : Double\n  mut y : Double\n  mut vx : Double\n  mut vy : Double\n  mut life : Double\n}\n\nfn step_particles(pool : Array[Particle], dt : Double) -> Unit {\n  for p in pool {\n    if p.life > 0.0 {\n      p.x = p.x + p.vx * dt\n      p.y = p.y + p.vy * dt\n      p.life = p.life - dt\n    }\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game2d-e2e",
+      "patterns": ["P01", "P08", "P11"],
+      "title": { "en": "2D mini-game tick", "zh": "2D 简易游戏帧流程" },
+      "blocks": [
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/mini2d.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// 1. Sample action snapshot (move_x, jump_pressed with buffer & coyote time)\n// 2. Step @moonphys.world2d(gx=0.0, gy=-9.8) and emit Hit / Scored events\n// 3. Drain events -> spawn pooled particles, queue @moonaudio clip, add score\n// 4. Advance sprite atlas frame index from velocity\n// 5. Render sorted sprites, particles, and HUD snapshot"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

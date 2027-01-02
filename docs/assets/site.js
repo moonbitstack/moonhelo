@@ -51,7 +51,7 @@
       if (focusFirst) chosen.focus();
     };
 
-    const choose = (option) => {
+    const switchLang = (next) => {
       // Preserve the paragraph or experiment in view when translated text reflows.
       const readingLine = document.querySelector(".topbar").offsetHeight + 64;
       const anchor =
@@ -62,7 +62,7 @@
           ),
         ].findLast((el) => el.getBoundingClientRect().top <= readingLine);
       const top = anchor && anchor.getBoundingClientRect().top;
-      lang = option.dataset.langOption;
+      lang = next;
       store.set("lang", lang);
       applyLang(lang);
       setOpen(false);
@@ -70,12 +70,33 @@
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - top);
     };
 
-    langToggle.addEventListener("click", (event) => {
+    const choose = (option) => switchLang(option.dataset.langOption);
+
+    const syncLangHint = () => {
+      langToggle.title = tr(
+        "Click: zh / en · Right-click: Language list",
+        "左键切换中英 · 右键语言列表",
+      );
+    };
+    syncLangHint();
+    document.addEventListener("course-language", syncLangHint);
+
+    langToggle.addEventListener("click", () => {
+      switchLang(lang === "zh" ? "en" : "zh");
+    });
+
+    langToggle.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
       setOpen(!isOpen(), true);
     });
 
     langToggle.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "ContextMenu" ||
+        (event.shiftKey && event.key === "F10")
+      ) {
         event.preventDefault();
         setOpen(true, true);
       }
@@ -148,8 +169,34 @@
       themeToggle.setAttribute("aria-expanded", String(open));
       themePop.hidden = !open;
     };
-    themeToggle.addEventListener("click", (e) => {
+    const isDarkNow = () =>
+      root.dataset.theme
+        ? root.dataset.theme === "dark"
+        : matchMedia("(prefers-color-scheme: dark)").matches;
+    const syncThemeHint = () => {
+      themeToggle.title = tr(
+        "Click: Light / Dark · Right-click: System & Scheduled",
+        "左键切换明暗 · 右键选择跟随系统与定时",
+      );
+    };
+    syncThemeHint();
+    document.addEventListener("course-language", syncThemeHint);
+
+    themeToggle.addEventListener("click", () => {
+      themeMode = isDarkNow() ? "light" : "dark";
+      store.set("theme", themeMode);
+      applyTheme(themeMode, themeTz);
+      setOpen(false);
+    });
+    themeToggle.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
       setOpen(!isOpen());
+    });
+    themeToggle.addEventListener("keydown", (e) => {
+      if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10")) {
+        e.preventDefault();
+        setOpen(!isOpen());
+      }
     });
     for (const opt of themeOpts) {
       opt.addEventListener("click", () => {
@@ -185,13 +232,15 @@
     });
   }
 
-  // ---------- which chapters this reader has been through ----------
+  // ---------- which chapters this reader has been through (per book) ----------
 
   const mark = document.querySelector("[data-read-count]");
   if (mark) {
+    const bookId = mark.dataset.book || document.body.dataset.book || "course";
+    const readKey = "read." + bookId;
     let read = [];
     try {
-      read = JSON.parse(store.get("read", "[]"));
+      read = JSON.parse(store.get(readKey, "[]"));
       if (!Array.isArray(read)) read = [];
     } catch {
       read = [];
@@ -202,7 +251,7 @@
     );
     read = read.filter((slug) => chapters.has(slug));
     if (here && !read.includes(here)) read.push(here);
-    store.set("read", JSON.stringify(read));
+    store.set(readKey, JSON.stringify(read));
 
     for (const li of document.querySelectorAll(".sidebar li[data-slug]")) {
       if (read.includes(li.dataset.slug)) li.classList.add("done");
@@ -213,41 +262,7 @@
     if (bar) bar.style.width = `${Math.min(100, (read.length / total) * 100)}%`;
   }
 
-  // Each family has a separate session preference. Changing a view never resets a lab.
-  const panel = document.getElementById("preferences");
-  const trigger = document.querySelector("[data-styles]");
-  const trackPicker = panel.querySelector("[data-pref-track]");
-  const updateTrackNames = () => {
-    trackPicker.setAttribute("aria-label", tr("Learning track", "学习方向"));
-    panel.querySelector("[data-close]").setAttribute("aria-label", tr("Close", "关闭"));
-    for (const option of trackPicker.options) option.textContent = option.dataset[root.lang];
-  };
-  const showTrack = () => {
-    for (const section of panel.querySelectorAll("section[data-scope]")) {
-      let matches = false;
-      for (const link of section.querySelectorAll("[data-pref-link]")) {
-        link.hidden = link.dataset.prefLink !== trackPicker.value;
-        if (!link.hidden) matches = true;
-      }
-      section.hidden = !matches;
-    }
-    panel.querySelector(".pref-body").scrollTop = 0;
-  };
-  updateTrackNames();
-  document.addEventListener("course-language", updateTrackNames);
-  trackPicker.addEventListener("change", showTrack);
-  showTrack();
-  trigger.addEventListener("click", () => panel.showModal());
-  panel.querySelector("[data-close]").addEventListener("click", () => panel.close());
-  panel.addEventListener("click", (e) => {
-    if (e.target.closest("a")) panel.close();
-    if (e.target === panel) {
-      const r = panel.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-        panel.close();
-    }
-  });
-
+  // Chapter-local inline switchers: choices stay self-contained inside the current page.
   function applyChoice(area, preferred) {
     const buttons = [...area.querySelectorAll("button[data-style]")];
     const selected =
@@ -284,8 +299,7 @@
   const areas = [...document.querySelectorAll("[data-scope]")];
   for (const area of areas) {
     const scope = area.dataset.scope;
-    const key = "style." + scope;
-    applyChoice(area, store.get(key, ""));
+    applyChoice(area, "");
     area.addEventListener("click", (e) => {
       const button = e.target.closest("button[data-style]");
       const compare = e.target.closest("[data-compare]");
@@ -297,14 +311,11 @@
         applyChoice(area, area.dataset.current);
       } else {
         const value = button.dataset.style;
-        store.set(key, value);
         for (const other of areas) if (other.dataset.scope === scope) applyChoice(other, value);
       }
       // A pinned toolbar can be halfway down a previous, longer example.
-      if (!panel.open) {
-        const offset = area.getBoundingClientRect().top + (toolbar ? area.clientTop : 0) - top;
-        if (Math.abs(offset) >= 1) window.scrollBy(0, offset);
-      }
+      const offset = area.getBoundingClientRect().top + (toolbar ? area.clientTop : 0) - top;
+      if (Math.abs(offset) >= 1) window.scrollBy(0, offset);
     });
   }
 

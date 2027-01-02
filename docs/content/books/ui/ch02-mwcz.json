@@ -1,0 +1,67 @@
+{
+  "num": "02",
+  "title": { "en": "Dual CPU/GPU rendering and idle skip", "zh": "CPU/GPU 双后端与空闲跳帧" },
+  "lead": {
+    "en": "`examples/mwcz` lowers one immediate-mode tree into `@moonsurf/spec.Frame`, feeds CPU or GPU backends, and skips redraws when idle.",
+    "zh": "`examples/mwcz` 将即时界面树降为 `@moonsurf/spec.Frame`，按需送入 CPU 或 GPU 后端，并在画面无变动时零重绘。"
+  },
+  "foot": { "en": "Chapter 02 of 04", "zh": "第 02 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "mwcz-dual",
+      "patterns": ["P01", "P09"],
+      "title": { "en": "Lowering UI state to Frame", "zh": "界面树降维为 Frame" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`build_frame` turns `Workspace` state and a viewport into a backend-neutral `@spec.Frame`:",
+            "zh": "`build_frame` 把 `Workspace` 状态与视口转为与后端无关的 `@spec.Frame`："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/mwcz/src/ui/view.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub fn build_frame(\n  ws : @model.Workspace,\n  vp : @spec.Viewport,\n  stats : FrameStats,\n) -> @spec.Frame {\n  let theme_kind = ws.theme_kind()\n  let base_style = match theme_kind {\n    @style.ThemeKind::Light => @ctx.light\n    _ => @ctx.dark\n  }\n  let app = @surf.EguiApp::new(\n    ui => draw_workspace(ui, ws, stats),\n    style=base_style,\n    title=\"mwcz · \" + ws.mode.label(),\n  )\n  let raw = @spec.RawInput::new(vp, now=0.0, dt=0.016)\n  @surf.step_for_target(app, raw, @surf.TargetProfile::DesktopSoft)\n}"
+            }
+          ]
+        },
+        {
+          "type": "example",
+          "key": "renderer"
+        }
+      ]
+    },
+    {
+      "id": "idle-skip",
+      "patterns": ["P09"],
+      "title": { "en": "Revision-based idle skip", "zh": "按版本号跳过空闲帧" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`DualEngine::present` caches `(revision, mode)`. Unchanged frames return immediately without touching CPU or GPU queues:",
+            "zh": "`DualEngine::present` 缓存 `(revision, mode)`，状态未变时直接返回旧报告，不触发重绘："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "examples/mwcz/src/render/dual.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "  if self.last_revision == revision && self.last_mode == Some(mode) {\n    self.skipped_idle_frames = self.skipped_idle_frames + 1\n    return {\n      mode,\n      revision,\n      skipped_idle: true,\n      cmd_count: frame.draw.length(),\n      cpu: self.cpu.last,\n      gpu: self.gpu.last,\n    }\n  }"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

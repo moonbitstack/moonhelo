@@ -1,0 +1,79 @@
+{
+  "num": "04",
+  "title": { "en": "3D scenes, culling, and cameras", "zh": "3D 场景、裁剪与摄像机" },
+  "lead": {
+    "en": "Assemble hierarchical 3D scenes, load validated glTF/GLB assets, frustum-cull off-screen meshes, and drive orbit or spring-arm cameras.",
+    "zh": "组装层级 3D 场景、解码 glTF/GLB 资产、按视锥剔除不可见网格并配置轨道或第三人称摄像机。"
+  },
+  "foot": { "en": "Chapter 04 of 06", "zh": "第 04 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "scene3d-camera",
+      "patterns": ["P01", "P02", "P09"],
+      "title": { "en": "3D scenes, culling, and cameras", "zh": "3D 场景、裁剪与摄像机" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Module", "zh": "模块" },
+            { "en": "APIs", "zh": "核心接口" },
+            { "en": "Purpose", "zh": "作用" }
+          ],
+          "rows": [
+            [
+              { "en": "Scene & lighting", "zh": "场景与光照" },
+              { "en": "`@moon3d.{new_scene, pbr, cube, new_light_rig, new_post_stack}`", "zh": "`@moon3d.{new_scene, pbr, cube, new_light_rig, new_post_stack}`" },
+              { "en": "Transform hierarchy, PBR/toon materials, bloom/tonemap", "zh": "层级变换、PBR/卡通材质与后处理" }
+            ],
+            [
+              { "en": "glTF assets", "zh": "glTF 资产" },
+              { "en": "`@moongltf.{decode_image, compute_normals, compute_tangents, encode_glb}`", "zh": "`@moongltf.{decode_image, compute_normals, compute_tangents, encode_glb}`" },
+              { "en": "Load meshes, textures, and animations from glTF/GLB", "zh": "解码 glTF/GLB 网格、贴图与骨骼动画" }
+            ],
+            [
+              { "en": "World culling", "zh": "视锥裁剪与 LOD" },
+              { "en": "`moon3d/graph`, frustum culling, LOD", "zh": "`moon3d/graph`、视锥剔除与 LOD" },
+              { "en": "Skip off-screen draws and swap distant meshes", "zh": "剔除视锥外物体并在远景切换低模" }
+            ],
+            [
+              { "en": "Cameras", "zh": "摄像机" },
+              { "en": "`@moon3d.new_camera(position=..., target=..., aspect=...)`", "zh": "`@moon3d.new_camera(position=..., target=..., aspect=...)`" },
+              { "en": "Orbit, FPS, and third-person spring-arm rigs", "zh": "轨道、第一人称与第三人称弹簧臂视角" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/scene3d.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let scene = @moon3d.new_scene()\nlet box_mesh = @moon3d.cube(size=1.0)\nlet box_mat = @moon3d.pbr(metallic=0.1, roughness=0.5)\nlet cam = @moon3d.new_camera(aspect=16.0 / 9.0)\nlet lights = @moon3d.new_light_rig()\nlet post = @moon3d.new_post_stack()"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "game3d-e2e",
+      "patterns": ["P01", "P08", "P11"],
+      "title": { "en": "3D mini-game tick", "zh": "3D 简易游戏帧流程" },
+      "blocks": [
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/mini3d.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "// 1. Load GLB hero + level via @moongltf into moongame/asset handles\n// 2. Project move input onto camera XZ plane\n// 3. Step @moonphys.world3d capsules and @moonpath enemy steering\n// 4. Solve @moonskel.forward_kinematics / solve_ik for foot placement\n// 5. Frustum-cull @moon3d scene, render PBR + post stack, draw 2D HUD"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

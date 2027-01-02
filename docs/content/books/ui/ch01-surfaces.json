@@ -1,0 +1,89 @@
+{
+  "num": "01",
+  "mode": "split",
+  "paradigm": "ui",
+  "title": { "en": "One layout IR across surfaces", "zh": "统一布局 IR 与多端目标" },
+  "lead": {
+    "en": "One compact layout and event IR drives DOM elements, 2D Canvas, GPU shaders, and terminal cells without rewriting state.",
+    "zh": "同一份布局与事件 IR 同时驱动 DOM、2D 画布、GPU 着色器与终端字符界面，状态逻辑只写一遍。"
+  },
+  "foot": { "en": "Chapter 01 of 04", "zh": "第 01 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "layers",
+      "patterns": ["P01", "P02", "P03"],
+      "title": { "en": "One scene IR, five surfaces", "zh": "一套场景 IR，五种界面" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "UI packages target one shared surface contract so widget state stays decoupled from browser DOM or terminal escape sequences:",
+            "zh": "界面包共用统一渲染契约，组件状态与浏览器 DOM 或终端转义码彻底解耦："
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Surface", "zh": "形态" },
+            { "en": "Use cases", "zh": "适用场景" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonsurf`", "zh": "`moonsurf`" },
+              { "en": "2D surface & raster primitives", "zh": "二维画布与光栅原语" },
+              { "en": "Charts, vector icons, canvas controls", "zh": "自定义图表、矢量图标与画布控件" }
+            ],
+            [
+              { "en": "`moonegui`", "zh": "`moonegui`" },
+              { "en": "Immediate-mode desktop/Web GUI", "zh": "即时模式桌面 / Web GUI" },
+              { "en": "Inspectors, editors, debug panels", "zh": "调试检查器、代码与参数编辑器" }
+            ],
+            [
+              { "en": "`moonetui`", "zh": "`moonetui`" },
+              { "en": "Terminal UI widgets", "zh": "终端 UI 组件" },
+              { "en": "CLI consoles, log viewers, `dbmux`", "zh": "命令行工作台、日志查看器与 `dbmux`" }
+            ],
+            [
+              { "en": "`moondash` / `moonpane`", "zh": "`moondash` / `moonpane`" },
+              { "en": "Dashboards & dockable split panes", "zh": "仪表盘与可停靠分栏" },
+              { "en": "Workbenches and monitoring views", "zh": "多面板工作台与监控看板" }
+            ],
+            [
+              { "en": "`moonvite`", "zh": "`moonvite`" },
+              { "en": "Dev server & asset bundler", "zh": "开发服务器与打包管线" },
+              { "en": "Wasm/JS hot reload", "zh": "Wasm/JS 本地热更新" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split-preview",
+      "patterns": ["P01", "P10"],
+      "title": { "en": "Live sandbox source", "zh": "分栏沙盒源码" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The lab above runs `ui_render` compiled from `engine/src/ui.mbt` to JavaScript:",
+            "zh": "页首实验直接运行由 `engine/src/ui.mbt` 编译出的 JavaScript 函数 `ui_render`："
+          }
+        },
+        {
+          "type": "code",
+          "focus": "ui",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/ui.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"ui_render\")\npub fn ui_render(count : Int, mode : Int) -> String {\n  let label = if mode == 0 {\n    \"HTML DOM\"\n  } else if mode == 1 {\n    \"Canvas 2D\"\n  } else {\n    \"Terminal Cell\"\n  }\n  let bar_len = if count < 0 { 0 } else if count > 12 { 12 } else { count }\n  let bar = StringBuilder()\n  for _ in 0..<bar_len {\n    bar.write_char('█')\n  }\n  for _ in bar_len..<12 {\n    bar.write_char('░')\n  }\n  \"[\\{label}] count=\\{count} meter=\\{bar.to_string()}\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

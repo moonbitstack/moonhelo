@@ -1,0 +1,62 @@
+{
+  "num": "01",
+  "title": { "en": "Feature extraction and classical ML", "zh": "特征提取与经典机器学习" },
+  "lead": {
+    "en": "Separate stateless feature extraction (`moonft`), estimator fitting (`moonml`), and dataset scoring (`mooneval`) so training and serving run the exact same transform.",
+    "zh": "把特征提取（`moonft`）、模型拟合（`moonml`）与离线评测（`mooneval`）分层解耦，保证训练与线上推理执行同一变换。"
+  },
+  "foot": { "en": "Chapter 01 of 05", "zh": "第 01 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "features",
+      "patterns": ["P01", "P04"],
+      "title": { "en": "Fit-transform-evaluate pipeline", "zh": "拟合、变换与评测流水线" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Components", "zh": "核心组件" },
+            { "en": "Contract", "zh": "接口边界" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonft`", "zh": "`moonft`" },
+              { "en": "Standard/min-max scalers, one-hot, TF-IDF, rolling windows", "zh": "标准化缩放、独热编码、TF-IDF 与滑动窗口特征" },
+              { "en": "`fit(train)` freezes parameters; `transform(x)` is pure", "zh": "`fit` 冻结参数，`transform` 纯函数无状态" }
+            ],
+            [
+              { "en": "`moonml`", "zh": "`moonml`" },
+              { "en": "Linear/logistic regression, decision trees, GBDT, k-means, PCA", "zh": "线性/逻辑回归、决策树、GBDT、K-Means 与 PCA" },
+              { "en": "Fixed PRNG seed produces bit-identical models", "zh": "固定随机种子保证模型结果完全复现" }
+            ],
+            [
+              { "en": "`mooneval`", "zh": "`mooneval`" },
+              { "en": "Precision/recall/F1, ROC-AUC, confusion matrix, regression diffs", "zh": "准确率、召回率、F1、ROC-AUC 与回归差异对比" },
+              { "en": "Fails CI when a metric drops below threshold", "zh": "核心指标跌破阈值时直接拦停 CI" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/zscore.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let raw = [10.0, 20.0, 30.0, 40.0]\nlet mean = raw.fold(init=0.0, (a, b) => a + b) / raw.length().to_double()\nlet variance = raw.fold(init=0.0, (a, x) => a + (x - mean) * (x - mean)) / raw.length().to_double()\nlet std = variance.sqrt()\nlet scaled = raw.map(x => (x - mean) / std)\nignore(scaled)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Fit scalers and encoders on training splits only, then serialize them with the model.", "zh": "仅在训练集拟合缩放器与编码器，并随模型一同持久化。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

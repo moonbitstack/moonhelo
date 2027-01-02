@@ -1,0 +1,81 @@
+{
+  "num": "02",
+  "title": { "en": "Columnar frames and lazy aggregation", "zh": "列式数据表与惰性聚合" },
+  "lead": {
+    "en": "Organize tabular records by typed column arrays so filters, joins, and group-by aggregations touch only the columns you query.",
+    "zh": "按列存放强类型字段数组，过滤、连接与分组聚合只扫描实际用到的列。"
+  },
+  "foot": { "en": "Chapter 02 of 04", "zh": "第 02 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "columns",
+      "patterns": ["P01", "P09"],
+      "title": { "en": "Columnar tables vs row objects", "zh": "列式存储与分区执行" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Scope", "zh": "定位" },
+            { "en": "Key primitives", "zh": "常用原语" }
+          ],
+          "rows": [
+            [
+              { "en": "`moondata`", "zh": "`moondata`" },
+              { "en": "In-memory typed dataframes", "zh": "内存强类型数据框" },
+              { "en": "`Series`, `DataFrame`, `filter`, `group_by`, `join`, CSV/Parquet" , "zh": "`Series`、`DataFrame`、`filter`、`group_by`、`join` 与 CSV/Parquet" }
+            ],
+            [
+              { "en": "`moondask`", "zh": "`moondask`" },
+              { "en": "Partitioned lazy execution", "zh": "分区惰性任务图" },
+              { "en": "Chunked partitions, predicate pushdown, streaming reduce", "zh": "分块分区、谓词下推与流式归约" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agg",
+      "patterns": ["P09", "P10"],
+      "title": { "en": "Eager scan vs fused plan", "zh": "即时扫描与融合计划对照" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Both variants filter positive rows and compute the mean without allocating a copy of the table:",
+            "zh": "两种写法在同一列数据上过滤正数并求均值，都不复制整张数据表："
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "dataframe",
+          "default": "eager",
+          "variants": [
+            {
+              "style": "eager",
+              "file": "guide/frame_eager.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let revenue = [12.5, -3.0, 48.0, 19.5]\nlet mut sum = 0.0\nlet mut count = 0\nfor v in revenue {\n  if v > 0.0 {\n    sum = sum + v\n    count = count + 1\n  }\n}\nlet avg = if count == 0 { 0.0 } else { sum / count.to_double() }\nignore(avg)"
+            },
+            {
+              "style": "lazy",
+              "file": "guide/frame_lazy.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let revenue = [12.5, -3.0, 48.0, 19.5]\nlet (sum, count) = revenue\n  .iter()\n  .filter(v => v > 0.0)\n  .fold(init=(0.0, 0), (acc, v) => (acc.0 + v, acc.1 + 1))\nlet avg = if count == 0 { 0.0 } else { sum / count.to_double() }\nignore(avg)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Keep hot numeric columns contiguous to skip unused string fields during scans.", "zh": "将高频数值列连续存放，扫描时跳过无关文本列。" },
+            { "en": "Fuse filter and reduction before materializing intermediate frames.", "zh": "先融合过滤与归约，避免物化多余的中间表。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

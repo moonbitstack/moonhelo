@@ -4,3 +4,17 @@
 .lab .actions button:first-child { background: var(--accent); color: var(--accent-ink); min-width: 72px; }
 .snapshot { color: var(--accent); }
 .snapshot:empty { display: none; }
+
+/* Crisp pixel-HUD cartridge switches */
+.choices button,
+.code-tools .compare {
+  border-radius: 0;
+  border: 1px solid var(--rule-strong);
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--paper);
+}
+.choices button:is([aria-pressed=true], [aria-selected=true]),
+.code-tools .compare[aria-pressed=true] {
+  box-shadow: 2px 2px 0 var(--rule-strong);
+}

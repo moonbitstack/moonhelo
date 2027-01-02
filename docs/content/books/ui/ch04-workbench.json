@@ -1,0 +1,89 @@
+{
+  "num": "04",
+  "title": { "en": "Split panes and hot reload", "zh": "分栏工作台与本地打包" },
+  "lead": {
+    "en": "Combine dockable panes, dashboard widgets, and Wasm/JS bundling into one workspace shell, then run the full UI example tests.",
+    "zh": "组合可停靠分栏、数据看板与 Wasm/JS 热更新管线，并运行完整前端与终端示例测试。"
+  },
+  "foot": { "en": "Chapter 04 of 04", "zh": "第 04 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "packages",
+      "patterns": ["P01", "P02"],
+      "title": { "en": "Workbench composition", "zh": "工作台模块分工" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Module", "zh": "模块" },
+            { "en": "Responsibility", "zh": "职责" },
+            { "en": "Contract", "zh": "边界契约" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonpane`", "zh": "`moonpane`" },
+              { "en": "Split trees, tabs, drag-to-dock layout", "zh": "分栏树、页签与拖拽停靠布局" },
+              { "en": "Pure rect solver over viewport size", "zh": "基于视口尺寸的纯矩形布局求解" }
+            ],
+            [
+              { "en": "`moondash`", "zh": "`moondash`" },
+              { "en": "KPI cards, live tables, sparklines", "zh": "指标卡、实时表格与迷你走势图" },
+              { "en": "Reads typed snapshot props only", "zh": "只读数据快照，无副作用" }
+            ],
+            [
+              { "en": "`moonapp`", "zh": "`moonapp`" },
+              { "en": "Window events, clipboard, lifecycle hooks", "zh": "窗口事件、剪贴板与生命周期钩子" },
+              { "en": "Thin native/browser host adapter", "zh": "薄宿主适配层" }
+            ],
+            [
+              { "en": "`moonvite`", "zh": "`moonvite`" },
+              { "en": "Incremental MoonBit JS/Wasm dev server", "zh": "MoonBit JS/Wasm 增量开发服" },
+              { "en": "Rebuilds and reloads changed modules", "zh": "监听源码改动并局部热更新" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] },
+            { "cmd": "moon test --target native -C examples/mwcz", "out": [] },
+            { "cmd": "moon test --target native -C examples/dbmux", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Three exercises", "zh": "三项练习" },
+          "items": [
+            {
+              "en": "Call `DualEngine::present` twice with the same `revision` in `examples/mwcz` and verify `skipped_idle == true`.",
+              "zh": "在 `examples/mwcz` 中以相同 `revision` 连续调用 `DualEngine::present`，验证 `skipped_idle == true`。"
+            },
+            {
+              "en": "Switch `RenderMode` across `Cpu`, `Gpu`, and `Dual` and compare `C:px` and `G:tris` in `DualReport::summary`.",
+              "zh": "切换 `Cpu`、`Gpu`、`Dual` 模式，比对 `DualReport::summary` 中的 `C:px` 与 `G:tris`。"
+            },
+            {
+              "en": "Add a fourth mode label in `engine/src/ui.mbt`, run `scripts/build_engine.py`, and check it in chapter 01.",
+              "zh": "在 `engine/src/ui.mbt` 新增第四种模式标签，运行 `scripts/build_engine.py` 并在第 1 章沙盒中验证。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Target DOM, CPU raster, GPU shaders, and TTY cells from one `@moonsurf/spec.Frame`.", "zh": "用同一份 `@moonsurf/spec.Frame` 驱动 DOM、CPU 光栅、GPU 与终端。" },
+            { "en": "Skip idle redraws via `(revision, mode)` dirty checks.", "zh": "通过 `(revision, mode)` 脏检查实现空闲零重绘。" },
+            { "en": "Keep keyboard handling pure with `Command` values.", "zh": "用纯状态迁移与 `Command` 值隔离按键交互逻辑。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

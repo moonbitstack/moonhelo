@@ -37,6 +37,15 @@ def unique(values, where):
     return seen
 
 
+def unique_paths(values, where):
+    seen = set()
+    for key in values:
+        check(re.fullmatch(r"[a-zA-Z0-9_/-]+", key) and key not in seen,
+              f"{where}: invalid or repeated path {key!r}")
+        seen.add(key)
+    return seen
+
+
 PARADIGMS = read("paradigms.json")
 
 
@@ -120,39 +129,38 @@ def load_course():
     unique([example["id"] for example in shared], "shared examples")
     examples = {example["id"]: example["blocks"] for example in shared}
     outputs = ["index"]
-    books = []
+    books = {}
     for track in course["tracks"]:
+        book_id = track["id"]
         source = track["source"]
         data = read(source)
-        if "chapters" in data:
-            books.append(data)
-            track["book"] = data
-            pages = []
-            parts = unique([part["id"] for part in data["parts"]], source)
-            unique([entry["slug"] for entry in data["chapters"]], source)
-            for entry in data["chapters"]:
-                pair(entry["title"], entry["slug"])
-                pair(entry["blurb"], entry["slug"])
-                check(entry["part"] in parts, f"{source}: unknown chapter group")
-                if entry.get("ready"):
-                    slug = entry["slug"]
-                    path = f"{slug}.json"
-                    page = dict(read(path), slug=slug, source=path)
-                    check(page["num"] == entry["num"], f"{slug}: inconsistent chapter number")
-                    pages.append(page)
-        else:
-            for key in ("id", "num", "mode", "title"):
-                track[key] = data[key]
-            pages = [dict(data, slug="track-" + track["id"], source=source)]
+        check("chapters" in data and "parts" in data, f"{source}: book requires parts and chapters")
+        books[book_id] = data
+        track["book"] = data
+        parts = unique([part["id"] for part in data["parts"]], source)
+        unique([entry["slug"] for entry in data["chapters"]], source)
+        pages = []
+        for entry in data["chapters"]:
+            pair(entry["title"], f'{book_id}/{entry["slug"]}')
+            pair(entry["blurb"], f'{book_id}/{entry["slug"]}')
+            check(entry["part"] in parts, f"{source}: unknown chapter group")
+            if entry.get("ready"):
+                slug = entry["slug"]
+                path = f"books/{book_id}/{slug}.json"
+                page = dict(read(path), slug=slug, key=f"{book_id}/{slug}", source=path)
+                check(page["num"] == entry["num"], f"{book_id}/{slug}: inconsistent chapter number")
+                mode = page.get("mode", "read")
+                check(mode in course["guides"], f"{book_id}/{slug}: unknown guide {mode}")
+                page["mode"] = mode
+                page["guide"] = course["guides"][mode]
+                pages.append(page)
         check(isinstance(track.get("mark"), str) and track["mark"], f"{source}: missing mark")
-        for key in ("name", "title"):
+        for key in ("name", "title", "tag"):
             pair(track[key], source)
         check(track["skin"] in skins, f"{source}: unknown skin")
-        check(track["mode"] in course["guides"], f"{source}: unknown guide")
-        track["guide"] = course["guides"][track["mode"]]
         check(pages, f"{source}: no published pages")
         track["pages"] = pages
-        track["href"] = pages[0]["slug"] + ".html"
+        track["href"] = f'{book_id}/{pages[0]["slug"]}.html'
         for page in pages:
             for section in page["sections"]:
                 expanded = []
@@ -164,20 +172,20 @@ def load_course():
                         expanded.append(block)
                 section["blocks"] = expanded
             validate_page(page, course["patterns"])
-            if step := steps.get(page["slug"]):
+            if step := steps.get(page["key"]):
                 pair(step, page["source"])
                 check(step["section"] in {s["id"] for s in page["sections"]},
-                      f'{page["slug"]}: unknown first step section')
+                      f'{page["key"]}: unknown first step section')
                 page["step"] = step
-            outputs.append(page["slug"])
-    unique(outputs, "output pages")
-    anchors = {f'{page["slug"]}#{s["id"]}' for track in course["tracks"]
+            outputs.append(page["key"])
+    unique_paths(outputs, "output pages")
+    anchors = {f'{page["key"]}#{s["id"]}' for track in course["tracks"]
                for page in track["pages"] for s in page["sections"]}
     for key, group in PARADIGMS.items():
-        check(group["lesson"] in anchors, f"{key}: missing lesson anchor")
+        check(group["lesson"] in anchors, f"{key}: missing lesson anchor {group['lesson']}")
     check(steps.keys() <= set(outputs), "unknown page in steps.json")
     for key in ("id", "num"):
         unique([t[key] for t in course["tracks"]], key)
-    check(books, "the cover needs a featured book")
-    course["site"] = books[0]
+    check("backend" in books, "the cover needs the backend book")
+    course["site"] = books["backend"]
     return course

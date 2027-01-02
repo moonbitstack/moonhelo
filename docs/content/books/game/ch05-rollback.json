@@ -1,0 +1,40 @@
+{
+  "num": "05",
+  "mode": "canvas",
+  "paradigm": "game",
+  "title": { "en": "Rollback netcode and frame hashes", "zh": "回滚联机与逐帧哈希" },
+  "lead": {
+    "en": "Bookmark snapshots, alter future inputs, and replay from a saved tick while verifying per-frame FNV-1a hashes match bit-for-bit.",
+    "zh": "保存帧快照、改变后续输入再回滚重放，逐帧核验 FNV-1a 状态哈希完全一致。"
+  },
+  "foot": { "en": "Chapter 05 of 06", "zh": "第 05 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "rollback-hash",
+      "patterns": ["P11", "P13"],
+      "title": { "en": "Rollback state-hash sandbox source", "zh": "回滚哈希沙盒源码" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`engine/src/game.mbt` steps integer motion for up to `240` frames and folds `(pos_x, vel_x)` into an FNV-1a checksum so peers detect desync immediately:",
+            "zh": "`engine/src/game.mbt` 在 `240` 帧上限内推进整数位移与速度，并折入 FNV-1a 校验和以供联机对端核验同步："
+          }
+        },
+        {
+          "type": "code",
+          "focus": "game",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/game.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"game_step_hash\")\npub fn game_step_hash(frames : Int, input_dx : Int) -> String {\n  let steps = if frames < 0 { 0 } else if frames > 240 { 240 } else { frames }\n  let mut pos_x = 0\n  let mut vel_x = 0\n  let mut h = 2166136261U\n  for _ in 0..<steps {\n    vel_x = vel_x + input_dx\n    pos_x = pos_x + vel_x\n    h = (h ^ pos_x.reinterpret_as_uint()) * 16777619U\n    h = (h ^ vel_x.reinterpret_as_uint()) * 16777619U\n  }\n  \"frame=\\{steps} pos=\\{pos_x} vel=\\{vel_x} hash=\\{h}\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

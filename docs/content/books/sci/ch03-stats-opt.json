@@ -1,0 +1,82 @@
+{
+  "num": "03",
+  "title": { "en": "Statistics, optimization, and solvers", "zh": "统计检验、优化与符号求解" },
+  "lead": {
+    "en": "Run hypothesis tests, numerical optimization, symbolic differentiation, and SMT constraint checks over the same numeric core.",
+    "zh": "在同一数值底座上衔接统计检验、连续优化、符号求导与 SMT 约束求解。"
+  },
+  "foot": { "en": "Chapter 03 of 04", "zh": "第 03 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "stack",
+      "patterns": ["P01", "P13"],
+      "title": { "en": "Scientific package boundaries", "zh": "科学计算模块边界" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Methods", "zh": "核心方法" },
+            { "en": "Typical output", "zh": "典型输出" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonstat`", "zh": "`moonstat`" },
+              { "en": "Quantiles, t-test, chi-square, OLS regression, bootstrap", "zh": "分位数、t 检验、卡方检验、OLS 回归与自助法" },
+              { "en": "Test statistic, p-value, confidence interval", "zh": "检验统计量、p 值与置信区间" }
+            ],
+            [
+              { "en": "`moonopt`", "zh": "`moonopt`" },
+              { "en": "L-BFGS, conjugate gradient, Nelder-Mead, simplex LP", "zh": "L-BFGS、共轭梯度、Nelder-Mead 与单纯形法" },
+              { "en": "Converged optimum, residual norm, iteration trace", "zh": "收敛最优解、残差范数与迭代轨迹" }
+            ],
+            [
+              { "en": "`moonsym`", "zh": "`moonsym`" },
+              { "en": "Expression trees, symbolic diff, algebraic simplification", "zh": "表达式树、符号求导与代数化简" },
+              { "en": "Exact Jacobian expression before numeric evaluation", "zh": "数值求值前的精确雅可比表达式" }
+            ],
+            [
+              { "en": "`moonsmt`", "zh": "`moonsmt`" },
+              { "en": "Linear/bitvector constraints and model extraction", "zh": "线性/位向量约束与反例模型提取" },
+              { "en": "`Sat(model)` or `Unsat` certificate", "zh": "`Sat(model)` 或 `Unsat` 判定结果" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gd",
+      "patterns": ["P04", "P13"],
+      "title": { "en": "Bounded gradient descent step", "zh": "有界梯度下降步进" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Every iterative solver fixes a hard step budget and convergence tolerance so bad initial guesses never loop forever:",
+            "zh": "迭代求解器一律绑定最大步数上限与收敛阈值，确保初值不佳时按界退出："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/opt_step.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "// Minimize f(x) = (x - 3)^2 with f'(x) = 2 * (x - 3)\nlet mut x = 10.0\nlet lr = 0.25\nfor _ in 0..<24 {\n  let grad = 2.0 * (x - 3.0)\n  if grad.abs() < 1.0e-6 {\n    break\n  }\n  x = x - lr * grad\n}\nignore(x)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Separate model definition from solver configuration (`max_iters`, `tol`).", "zh": "将目标函数定义与求解预算（最大步数、容差）分离。" },
+            { "en": "Verify symbolic derivatives numerically with finite differences in tests.", "zh": "在测试中用有限差分核验解析梯度。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

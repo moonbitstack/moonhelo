@@ -1,0 +1,92 @@
+{
+  "num": "03",
+  "title": { "en": "Semiring graph kernels", "zh": "半环图算法内核" },
+  "lead": {
+    "en": "Parameterize edge relaxation over `(zero, one, add, mul)` so one traversal solves reachability, shortest paths, and bottleneck capacity.",
+    "zh": "将边权组合参数化为 `(zero, one, add, mul)`，同一遍历内核直接求解可达性、最短路与最大瓶颈。"
+  },
+  "foot": { "en": "Chapter 03 of 04", "zh": "第 03 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "semirings",
+      "patterns": ["P01", "P02"],
+      "title": { "en": "Three problems, one algebra", "zh": "三类问题，一套代数" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Problem", "zh": "问题" },
+            { "en": "Carrier & ops", "zh": "类型与运算" },
+            { "en": "Identity `(zero, one)`", "zh": "单位元 `(zero, one)`" }
+          ],
+          "rows": [
+            [
+              { "en": "Shortest path", "zh": "最短路" },
+              { "en": "Tropical `(min, +)`", "zh": "热带半环 `(min, +)`" },
+              { "en": "`(+inf, 0)`", "zh": "`(+inf, 0)`" }
+            ],
+            [
+              { "en": "Reachability", "zh": "可达性" },
+              { "en": "`Bool`, `(||, &&)`", "zh": "`Bool`, `(||, &&)`" },
+              { "en": "`(false, true)`", "zh": "`(false, true)`" }
+            ],
+            [
+              { "en": "Widest bottleneck", "zh": "最大瓶颈路径" },
+              { "en": "`(max, min)`", "zh": "`(max, min)`" },
+              { "en": "`(0, +inf)`", "zh": "`(0, +inf)`" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kernels",
+      "patterns": ["P02"],
+      "title": { "en": "Switch the relaxation algebra", "zh": "切换松弛代数实现" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Each tab plugs a different `(add, mul)` pair into the exact same edge-relaxation expression:",
+            "zh": "每个页签都在同一松弛表达式中替换 `(add, mul)` 运算："
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "semiring",
+          "default": "tropical",
+          "variants": [
+            {
+              "style": "tropical",
+              "file": "guide/semiring_tropical.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let relax = (best : Int, dist_u : Int, weight : Int) => {\n  let cand = dist_u + weight\n  if cand < best { cand } else { best }\n}\nignore(relax(9, 4, 2))"
+            },
+            {
+              "style": "reach",
+              "file": "guide/semiring_reach.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let relax = (best : Bool, reach_u : Bool, edge_open : Bool) => {\n  best || (reach_u && edge_open)\n}\nignore(relax(false, true, true))"
+            },
+            {
+              "style": "widest",
+              "file": "guide/semiring_widest.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let relax = (best : Int, cap_u : Int, edge_cap : Int) => {\n  let bottle = if cap_u < edge_cap { cap_u } else { edge_cap }\n  if bottle > best { bottle } else { best }\n}\nignore(relax(4, 10, 6))"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Unify shortest path, reachability, and bottleneck routing behind one semiring contract.", "zh": "用统一半环契约覆盖最短路、可达性与最大瓶颈求解。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

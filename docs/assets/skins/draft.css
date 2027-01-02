@@ -9,3 +9,19 @@
 .surface[data-mode="1"] { background: #193448; }
 .surface[data-mode="2"] { background: #132625; color: #9ae8c2; }
 .surface code { font-size: 19px; }
+
+/* Blueprint studio capsule switch */
+.code-tools .choices,
+.view-switch .choices {
+  padding: 3px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper));
+}
+.code-tools .choices button,
+.view-switch .choices button,
+.code-tools .compare {
+  border-radius: 999px;
+  border-color: transparent;
+}
+.code-tools .compare { border-color: var(--rule-strong); }

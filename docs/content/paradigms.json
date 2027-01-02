@@ -1,8 +1,57 @@
 {
+  "traversal": {
+    "title": { "en": "Stream traversal", "zh": "流式遍历写法" },
+    "library": "moonstl",
+    "lesson": "algo/ch01-handles#streams",
+    "choices": {
+      "iter": {
+        "name": { "en": "Iterator pipeline", "zh": "迭代器链式" },
+        "hint": {
+          "en": "Compose `iter()`, `filter`, `map`, and `fold` in a single pass with no intermediate array.",
+          "zh": "组合 `iter()`、`filter`、`map` 与 `fold`，单遍求值不分配中间数组。"
+        }
+      },
+      "loop": {
+        "name": { "en": "Indexed scan", "zh": "下标扫描" },
+        "hint": {
+          "en": "Iterate dense arena slots directly with an explicit index and mutable accumulator.",
+          "zh": "直接按整数下标遍历紧凑数组槽位并原地累加。"
+        }
+      }
+    }
+  },
+  "semiring": {
+    "title": { "en": "Semiring algebra", "zh": "半环代数切换" },
+    "library": "moongraph",
+    "lesson": "algo/ch03-semirings#kernels",
+    "choices": {
+      "tropical": {
+        "name": { "en": "Shortest path", "zh": "最短路 (min, +)" },
+        "hint": {
+          "en": "Tropical semiring combines path segments with `+` and selects branches with `min`.",
+          "zh": "热带半环用 `+` 拼接路径权值，用 `min` 选取更短分支。"
+        }
+      },
+      "reach": {
+        "name": { "en": "Reachability", "zh": "可达性 (||, &&)" },
+        "hint": {
+          "en": "Boolean semiring tracks whether any directed path exists between two nodes.",
+          "zh": "布尔半环仅判断两节点间是否存在至少一条有向通路。"
+        }
+      },
+      "widest": {
+        "name": { "en": "Widest bottleneck", "zh": "最大瓶颈 (max, min)" },
+        "hint": {
+          "en": "Bottleneck semiring limits each path by its minimum edge and maximizes across routes.",
+          "zh": "瓶颈半环取单条路径上的最小带宽，并在所有路径中取最大值。"
+        }
+      }
+    }
+  },
   "routes": {
     "title": { "en": "Routes", "zh": "路由写法" },
     "library": "moonapi",
-    "lesson": "ch01-service#routes",
+    "lesson": "backend/ch01-service#routes",
     "choices": {
       "annotation": {
         "name": { "en": "Annotations", "zh": "注解式" },
@@ -30,7 +79,7 @@
   "models": {
     "title": { "en": "Data models", "zh": "数据模型" },
     "library": "moonorm",
-    "lesson": "ch02-spec#model",
+    "lesson": "backend/ch02-spec#model",
     "choices": {
       "annotation": {
         "name": { "en": "Annotations", "zh": "注解式" },
@@ -51,7 +100,7 @@
   "queries": {
     "title": { "en": "SQL queries", "zh": "数据查询" },
     "library": "moonorm · SQL",
-    "lesson": "ch03-rows#query",
+    "lesson": "backend/ch03-rows#query",
     "choices": {
       "annotation": {
         "name": { "en": "SQL mapper", "zh": "SQL 注解" },
@@ -86,7 +135,7 @@
   "graphql": {
     "title": { "en": "GraphQL schema", "zh": "GraphQL 定义" },
     "library": "moongql",
-    "lesson": "ch04-surfaces#graphql",
+    "lesson": "backend/ch04-surfaces#graphql",
     "choices": {
       "annotation": {
         "name": { "en": "Annotations", "zh": "注解式" },
@@ -114,7 +163,7 @@
   "rpc": {
     "title": { "en": "gRPC service", "zh": "gRPC 服务" },
     "library": "moonrpc",
-    "lesson": "ch05-rpc#handler",
+    "lesson": "backend/ch05-rpc#handler",
     "choices": {
       "annotation": {
         "name": { "en": "Annotations", "zh": "注解式" },
@@ -142,7 +191,7 @@
   "assembly": {
     "title": { "en": "Service assembly", "zh": "服务装配" },
     "library": "moonzero",
-    "lesson": "ch06-assembly#assemble",
+    "lesson": "backend/ch06-assembly#assemble",
     "choices": {
       "function": {
         "name": { "en": "Builder", "zh": "代码装配" },
@@ -163,7 +212,7 @@
   "mcp": {
     "title": { "en": "MCP tools", "zh": "MCP 工具" },
     "library": "moonmcp",
-    "lesson": "track-ai#mcp-tool",
+    "lesson": "ai/ch05-agents-mcp#mcp-tool",
     "choices": {
       "annotation": {
         "name": { "en": "Annotations", "zh": "注解式" },
@@ -191,7 +240,7 @@
   "client": {
     "title": { "en": "Service clients", "zh": "客户端协议" },
     "library": "greet",
-    "lesson": "ch10-map#outside",
+    "lesson": "backend/ch10-map#outside",
     "choices": {
       "rest": {
         "name": { "en": "REST", "zh": "REST" },
@@ -226,7 +275,7 @@
   "ui": {
     "title": { "en": "Rendering surface", "zh": "渲染目标" },
     "library": "ui_render",
-    "lesson": "track-ui#split-preview",
+    "lesson": "ui/ch01-surfaces#split-preview",
     "choices": {
       "dom": {
         "name": { "en": "DOM", "zh": "DOM" },
@@ -257,7 +306,7 @@
   "renderer": {
     "title": { "en": "Frame renderer", "zh": "渲染后端" },
     "library": "mwcz",
-    "lesson": "track-ui#mwcz-dual",
+    "lesson": "ui/ch02-mwcz#mwcz-dual",
     "choices": {
       "dual": {
         "name": { "en": "Dual", "zh": "双后端" },
@@ -282,10 +331,75 @@
       }
     }
   },
+  "matrix": {
+    "title": { "en": "Matrix loop style", "zh": "矩阵计算写法" },
+    "library": "moontile",
+    "lesson": "sci/ch01-vectors#kernels",
+    "choices": {
+      "pipe": {
+        "name": { "en": "Vector pipeline", "zh": "向量管道" },
+        "hint": {
+          "en": "Compute dot products and norms by composing row folds directly.",
+          "zh": "用行折叠直接组合内积与范数。"
+        }
+      },
+      "tile": {
+        "name": { "en": "Tiled block", "zh": "缓存分块" },
+        "hint": {
+          "en": "Partition `i`, `j`, `k` into fixed cache blocks to keep hot tiles in L1.",
+          "zh": "按固定块大小切分 `i`、`j`、`k`，提高 L1 缓存命中率。"
+        }
+      }
+    }
+  },
+  "dataframe": {
+    "title": { "en": "Frame execution", "zh": "数据表执行方式" },
+    "library": "moondata",
+    "lesson": "sci/ch02-frames#agg",
+    "choices": {
+      "eager": {
+        "name": { "en": "Eager scan", "zh": "即时列扫描" },
+        "hint": {
+          "en": "Filter and aggregate in-memory typed columns immediately.",
+          "zh": "立即扫描内存中的强类型列并输出聚合结果。"
+        }
+      },
+      "lazy": {
+        "name": { "en": "Fused plan", "zh": "融合计划" },
+        "hint": {
+          "en": "Build a filter-project-reduce pipeline once and stream partitions through it.",
+          "zh": "先组合过滤、投影与归约算子，再按分区流式执行。"
+        }
+      }
+    }
+  },
+  "sci": {
+    "title": { "en": "Series view", "zh": "序列视图" },
+    "library": "sci_series_stats",
+    "lesson": "sci/ch04-plot#series-lab",
+    "choices": {
+      "chart": {
+        "name": { "en": "Signal plot", "zh": "曲线图" },
+        "hint": {
+          "en": "Compare raw samples against the trailing moving average and peak marker.",
+          "zh": "对比原始序列、滑动均值曲线与峰值标记。"
+        },
+        "lines": [15, 16, 17, 21, 22]
+      },
+      "frame": {
+        "name": { "en": "Summary frame", "zh": "统计表" },
+        "hint": {
+          "en": "Inspect row count, window width, mean, moving-average peak, and RMS.",
+          "zh": "按列查看样本行数、窗口宽度、均值、滑动峰值与均方根。"
+        },
+        "lines": [26, 27, 28, 29]
+      }
+    }
+  },
   "ai": {
     "title": { "en": "Computation", "zh": "计算视图" },
     "library": "ai_eval_dag",
-    "lesson": "track-ai#dag-cell",
+    "lesson": "ai/ch04-infer-dag#dag-cell",
     "choices": {
       "cells": {
         "name": { "en": "Reactive cells", "zh": "单元格" },
@@ -308,7 +422,7 @@
   "stl": {
     "title": { "en": "Shortest path", "zh": "最短路视图" },
     "library": "Dijkstra",
-    "lesson": "track-stl#shortest-path",
+    "lesson": "algo/ch02-shortest-path#shortest-path",
     "choices": {
       "graph": {
         "name": { "en": "Graph", "zh": "有向图" },
@@ -331,7 +445,7 @@
   "game": {
     "title": { "en": "Simulation", "zh": "仿真视图" },
     "library": "game_step_hash",
-    "lesson": "track-game#rollback-hash",
+    "lesson": "game/ch05-rollback#rollback-hash",
     "choices": {
       "scene": {
         "name": { "en": "Scene", "zh": "场景" },
@@ -354,7 +468,7 @@
   "sys": {
     "title": { "en": "Device behavior", "zh": "设备视图" },
     "library": "SimBus",
-    "lesson": "track-sys#simbus-fsm",
+    "lesson": "sys/ch03-simbus#simbus-fsm",
     "choices": {
       "bits": {
         "name": { "en": "Register", "zh": "寄存器位" },
@@ -377,7 +491,7 @@
   "board": {
     "title": { "en": "Test target", "zh": "运行目标" },
     "library": "moontest",
-    "lesson": "track-sys#bare-qemu",
+    "lesson": "sys/ch05-bare-qemu#bare-qemu",
     "choices": {
       "host": {
         "name": { "en": "Host", "zh": "宿主机" },

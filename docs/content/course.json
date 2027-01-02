@@ -3,54 +3,95 @@
   "cover": {
     "title": { "en": "Hello, MoonBit Stack.", "zh": "你好，MoonBit Stack。" },
     "lead": {
-      "en": "Six runnable tracks across UI, AI, backend services, graph algorithms, games, and bare-metal drivers.",
-      "zh": "六条可运行教程轨：前端界面、AI 科学计算、后端服务、图算法、游戏引擎与底层驱动。"
+      "en": "Seven areas to learn MoonBit Stack: `Data Structures & Algorithms`, `Backend Services`, `Frontend UI`, `Data Science`, `Artificial Intelligence`, `Game Engines`, and `Low-Level Drivers`.",
+      "zh": "七个您可能感兴趣的领域，学习月比特之栈：`数据结构与算法`、`后端服务`、`前端界面`、`数据科学`、`人工智能`、`游戏引擎` 以及 `底层驱动`。"
     }
   },
-  "skins": ["draft", "notebook", "ledger", "chalk", "raster", "bench"],
+  "skins": ["chalk", "ledger", "draft", "plot", "notebook", "raster", "bench"],
   "guides": {
-    "split": { "name": { "en": "Live preview", "zh": "分栏预览" }, "export": "ui_render" },
-    "dag": { "name": { "en": "Reactive cells", "zh": "响应式单元格" }, "export": "ai_eval_dag" },
     "read": { "name": { "en": "Guided reading", "zh": "分章阅读" } },
     "step": { "name": { "en": "Step by step", "zh": "单步推演" }, "export": "stl_shortest_path" },
+    "split": { "name": { "en": "Live preview", "zh": "分栏预览" }, "export": "ui_render" },
+    "plot": { "name": { "en": "Series plot", "zh": "曲线与统计" }, "export": "sci_series_stats" },
+    "dag": { "name": { "en": "Reactive cells", "zh": "响应式单元格" }, "export": "ai_eval_dag" },
     "canvas": { "name": { "en": "Frame replay", "zh": "逐帧回放" }, "export": "game_step_hash" },
     "simbus": { "name": { "en": "Bus simulator", "zh": "总线仿真" }, "export": "sys_simbus_step" }
   },
   "tracks": [
     {
-      "source": "tracks/ui/index.json", "skin": "draft",
-      "name": { "en": "Frontend & UI", "zh": "前端与界面" },
-      "mark": "M6 5h28a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3h-5M14 34H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M3 13h34M8 9h.5M13 9h.5M11 13v21",
-      "accent": "M17 18l17 7-7 2 4 7-4 2-4-7-5 5Z"
-    },
-    {
-      "source": "tracks/ai/index.json", "skin": "notebook",
-      "name": { "en": "AI & Science", "zh": "智能与科学" },
-      "mark": "M4 20a16 6.7 0 1 0 32 0a16 6.7 0 1 0-32 0ZM12 6.144a16 6.7 60 1 0 16 27.712a16 6.7 60 1 0-16-27.712ZM28 6.144a16 6.7 120 1 0-16 27.712a16 6.7 120 1 0 16-27.712Z",
-      "accent": "M17 20a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"
-    },
-    {
-      "source": "site.json", "skin": "ledger", "id": "backend", "num": "T3", "mode": "read",
-      "name": { "en": "Backend", "zh": "后端与微服务" },
-      "title": { "en": "Backend & microservices", "zh": "后端与微服务" },
-      "mark": "M3 12l17-8 17 8-17 8Zm7 4-7 4 17 8 17-8-7-4M10 24l-7 4 17 8 17-8-7-4",
-      "accent": "M14 12l6-2.8 6 2.8-6 2.8Z"
-    },
-    {
-      "source": "tracks/stl/index.json", "skin": "chalk",
-      "name": { "en": "Algorithms", "zh": "数据结构与图" },
+      "id": "algo",
+      "num": "01",
+      "source": "books/algo/book.json",
+      "skin": "chalk",
+      "name": { "en": "Data Structures", "zh": "数据结构" },
+      "title": { "en": "Data Structures & Algorithms", "zh": "数据结构与算法" },
+      "tag": { "en": "4 chapters · Step lab", "zh": "4 章 · 单步推演" },
       "mark": "M10 17l7-8m6 0 7 8m0 6-7 8m-6 0-7-8M11 20h18M7 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM33 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM20 30a4 4 0 1 1 0 8 4 4 0 1 1 0-8Z",
       "accent": "M16 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"
     },
     {
-      "source": "tracks/game/index.json", "skin": "raster",
-      "name": { "en": "Game engines", "zh": "游戏引擎" },
+      "id": "backend",
+      "num": "02",
+      "source": "books/backend/book.json",
+      "skin": "ledger",
+      "name": { "en": "Backend", "zh": "后端服务" },
+      "title": { "en": "Backend & Microservices", "zh": "后端与微服务" },
+      "tag": { "en": "10 chapters · Live server", "zh": "10 章 · 原生服务" },
+      "mark": "M3 12l17-8 17 8-17 8Zm7 4-7 4 17 8 17-8-7-4M10 24l-7 4 17 8 17-8-7-4",
+      "accent": "M14 12l6-2.8 6 2.8-6 2.8Z"
+    },
+    {
+      "id": "ui",
+      "num": "03",
+      "source": "books/ui/book.json",
+      "skin": "draft",
+      "name": { "en": "Frontend & UI", "zh": "前端界面" },
+      "title": { "en": "Frontend & UI", "zh": "前端界面" },
+      "tag": { "en": "4 chapters · Live preview", "zh": "4 章 · 分栏预览" },
+      "mark": "M6 5h28a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3h-5M14 34H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M3 13h34M8 9h.5M13 9h.5M11 13v21",
+      "accent": "M17 18l17 7-7 2 4 7-4 2-4-7-5 5Z"
+    },
+    {
+      "id": "sci",
+      "num": "04",
+      "source": "books/sci/book.json",
+      "skin": "plot",
+      "name": { "en": "Data Science", "zh": "数据科学" },
+      "title": { "en": "Data Science, Matrices & Plots", "zh": "数据科学" },
+      "tag": { "en": "4 chapters · Series plot", "zh": "4 章 · 矩阵与图表" },
+      "mark": "M6 7v26h28M10 27l6-7 6 4 10-12M10 14h4m-4 6h4",
+      "accent": "M29.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0Z"
+    },
+    {
+      "id": "ai",
+      "num": "05",
+      "source": "books/ai/book.json",
+      "skin": "notebook",
+      "name": { "en": "AI & Agents", "zh": "人工智能" },
+      "title": { "en": "Artificial Intelligence & Agents", "zh": "人工智能" },
+      "tag": { "en": "5 chapters · Reactive DAG", "zh": "5 章 · 响应式计算" },
+      "mark": "M4 20a16 6.7 0 1 0 32 0a16 6.7 0 1 0-32 0ZM12 6.144a16 6.7 60 1 0 16 27.712a16 6.7 60 1 0-16-27.712ZM28 6.144a16 6.7 120 1 0-16 27.712a16 6.7 120 1 0 16-27.712Z",
+      "accent": "M17 20a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z"
+    },
+    {
+      "id": "game",
+      "num": "06",
+      "source": "books/game/book.json",
+      "skin": "raster",
+      "name": { "en": "Game Engines", "zh": "游戏引擎" },
+      "title": { "en": "Game Engines & Rollback", "zh": "游戏引擎" },
+      "tag": { "en": "6 chapters · Frame replay", "zh": "6 章 · 逐帧回放" },
       "mark": "M20 3l15 8.5v17L20 37 5 28.5v-17Zm0 17 15-8.5M20 20 5 11.5M20 20v17M12.5 21v6M10 22.5l5 3M25 27a.8 1.1 0 1 1 1.6 0 .8 1.1 0 1 1-1.6 0M29 21a.8 1.1 0 1 1 1.6 0 .8 1.1 0 1 1-1.6 0",
       "accent": "M15 11.5l5-2.8 5 2.8-5 2.8Z"
     },
     {
-      "source": "tracks/sys/index.json", "skin": "bench",
-      "name": { "en": "Systems", "zh": "底层与驱动" },
+      "id": "sys",
+      "num": "07",
+      "source": "books/sys/book.json",
+      "skin": "bench",
+      "name": { "en": "Low-Level Drivers", "zh": "底层驱动" },
+      "title": { "en": "Low-Level Drivers & Bare-Metal", "zh": "底层驱动" },
+      "tag": { "en": "5 chapters · Bus simulator", "zh": "5 章 · 总线仿真" },
       "mark": "M11 8h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3ZM13 3v5m7-5v5m7-5v5M13 32v5m7-5v5m7-5v5M3 13h5m-5 7h5m-5 7h5M32 13h5m-5 7h5m-5 7h5",
       "accent": "M14 14h12v12H14Z"
     }

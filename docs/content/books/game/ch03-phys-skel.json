@@ -1,0 +1,45 @@
+{
+  "num": "03",
+  "title": { "en": "Collision solving and skeletal animation", "zh": "碰撞求解与骨骼动画" },
+  "lead": {
+    "en": "Run fixed-dt broadphase and narrowphase collision resolution in `moonphys`, and drive character limbs with `moonskel` FK/IK solvers.",
+    "zh": "用 `moonphys` 完成定步长粗筛与窄相碰撞求解，用 `moonskel` 的 FK/IK 与双四元数蒙皮驱动角色骨骼。"
+  },
+  "foot": { "en": "Chapter 03 of 06", "zh": "第 03 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "collision-skeleton",
+      "patterns": ["P08", "P04"],
+      "title": { "en": "Collisions and character skeletons", "zh": "碰撞检测与骨骼动画" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`@moonphys` runs broadphase pruning and narrowphase contact solving (`world2d` / `world3d`). `@moonskel` handles forward kinematics, 2D two-bone IK, iterative IK, and dual-quaternion skinning:",
+            "zh": "`@moonphys` 提供 2D/3D 粗筛与窄相接触求解；`@moonskel` 提供正向运动学、2D 双骨解析 IK、多骨迭代 IK 与双四元数蒙皮："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/phys_skel.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let w2 = @moonphys.world2d(gx=0.0, gy=-9.8)\nlet w3 = @moonphys.world3d(gx=0.0, gy=-9.8, gz=0.0)\nlet mat = @moonphys.new_material(restitution=0.2, friction=0.6)\nlet (elbow, wrist) = @moonskel.two_bone_ik_2d(1.0, 1.0, 1.2, 0.4)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Always step physics with fixed `dt` and convert contact manifolds into deferred gameplay events.", "zh": "物理世界一律用固定 `dt` 推进，并将接触信息转为延迟玩法事件。" },
+            { "en": "Solve foot and hand placement with IK after world-space movement settles.", "zh": "待角色位姿收敛后再执行 IK 求解，避免抖动。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

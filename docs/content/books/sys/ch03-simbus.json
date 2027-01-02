@@ -1,0 +1,66 @@
+{
+  "num": "03",
+  "mode": "simbus",
+  "paradigm": "sys",
+  "title": { "en": "Portable MmioBus and SimBus", "zh": "可移植总线与 SimBus 状态机" },
+  "lead": {
+    "en": "Inject `&@spec.MmioBus` so one driver runs unchanged against real MMIO silicon on board and virtual `SimBus` registers in host unit tests.",
+    "zh": "向驱动注入 `&@spec.MmioBus` 接口，同一份代码上板操作真实硬件，宿主机直接对接 `SimBus` 仿真单测。"
+  },
+  "foot": { "en": "Chapter 03 of 05", "zh": "第 03 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "mmio-driver",
+      "patterns": ["P01", "P04"],
+      "title": { "en": "Portable drivers over MmioBus", "zh": "基于 MmioBus 的可移植驱动" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Passing `&@spec.MmioBus` instead of raw volatile pointers lets FIFO reads and writes run identically on host `SimBus` and board silicon:",
+            "zh": "接收 `&@spec.MmioBus` 而非裸指针，串口 FIFO 读写逻辑无需改写即可在宿主机 `SimBus` 与开发板双端运行："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/mmio_driver.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let bus = @moonreg.sim_from_device(dev, \"UART0\")\n@moonreg.write_fifo_slice(bus, 0x1000_0008UL, b\"hi\\n\")\n@moonreg.read_fifo_slice(bus, 0x1000_000CUL, rx_buf)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simbus-fsm",
+      "patterns": ["P04", "P06"],
+      "title": { "en": "SimBus sandbox source", "zh": "SimBus 状态机源码" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The lab above runs `sys_simbus_step` from `engine/src/sys.mbt`. `Idle(0)`, `Open(1)`, and `Closed(2)` shift into `reg[0x04]`, while event `9` rejects a read-only write:",
+            "zh": "页首实验运行 `engine/src/sys.mbt` 的 `sys_simbus_step`：`Idle(0)`、`Open(1)`、`Closed(2)` 左移编码进 `reg[0x04]`，事件 `9` 模拟只读位写入被拒："
+          }
+        },
+        {
+          "type": "code",
+          "focus": "sys",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/sys.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"sys_simbus_step\")\npub fn sys_simbus_step(state : Int, ev : Int) -> String {\n  let next = match (state, ev) {\n    (0, 1) => 1\n    (1, 2) => 2\n    (2, 0) => 0\n    _ => state\n  }\n  let name = if next == 0 { \"Idle\" } else if next == 1 { \"Open\" } else { \"Closed\" }\n  let ro_err = if ev == 9 { \" | RO write refused\" } else { \"\" }\n  \"state=\\{name}(\\{next}) reg[0x04]=\\{next << 1}\\{ro_err}\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

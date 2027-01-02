@@ -64,7 +64,15 @@ def is_comment(line: str) -> bool:
 def blocks():
     """Every code variant on every page, with the page it came from."""
     for path in sorted(CONTENT.rglob("*.json")):
-        if path.name in ("site.json", "cover.json", "patterns.json"):
+        if path.name in (
+            "site.json",
+            "book.json",
+            "course.json",
+            "cover.json",
+            "patterns.json",
+            "paradigms.json",
+            "steps.json",
+        ):
             continue
         page = json.loads(path.read_text(encoding="utf-8"))
         stack = list(page.get("sections", []))
@@ -112,7 +120,11 @@ def check_compile(page: str, variant: dict) -> list:
 
     shutil.rmtree(SCRATCH, ignore_errors=True)
     SCRATCH.mkdir(parents=True)
-    pkg = "import {\n" + "".join(f'  "{m}",\n' for m in imports) + "}\n"
+    pkg = (
+        "import {\n" + "".join(f'  "{m}",\n' for m in imports) + "}\n"
+        if imports
+        else ""
+    )
     (SCRATCH / "moon.pkg").write_text(pkg, encoding="utf-8", newline="\n")
     (SCRATCH / "snippet.mbt").write_text(
         f"async fn snippet() -> Unit raise {{\n{body}\n}}\n", encoding="utf-8", newline="\n"

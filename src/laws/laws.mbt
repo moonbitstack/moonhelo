@@ -33,19 +33,19 @@ pub fn next_greet_offset(
 ///|
 #proof_pure
 pub fn valid_track_count(tracks : Int32) -> Bool {
-  tracks >= 1 && tracks <= 6
+  tracks >= 1 && tracks <= 7
 }
 
 ///|
 pub fn clamp_track_index(
   idx : Int32,
 ) -> Int32 where {
-  proof_ensure: r => r >= 0 && r < 6,
+  proof_ensure: r => r >= 0 && r < 7,
 } {
   if idx < 0 {
     0
-  } else if idx >= 6 {
-    5
+  } else if idx >= 7 {
+    6
   } else {
     idx
   }

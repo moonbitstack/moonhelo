@@ -1,0 +1,64 @@
+{
+  "short": "Frontend & UI",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "ir",
+      "title": { "en": "Scene & rendering", "zh": "场景与渲染" }
+    },
+    {
+      "id": "apps",
+      "title": { "en": "Terminal & workbenches", "zh": "终端与工作台" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-surfaces",
+      "num": "01",
+      "part": "ir",
+      "ready": true,
+      "title": { "en": "One layout IR across surfaces", "zh": "统一布局 IR 与多端目标" },
+      "blurb": {
+        "en": "Drive DOM, 2D Canvas, and terminal cells from one compiled MoonBit view function.",
+        "zh": "用同一份布局 IR 与编译视图驱动 DOM、2D 画布与终端单元格。"
+      },
+      "tags": ["moonsurf", "lab"]
+    },
+    {
+      "slug": "ch02-mwcz",
+      "num": "02",
+      "part": "ir",
+      "ready": true,
+      "title": { "en": "Dual CPU/GPU rendering and idle skip", "zh": "CPU/GPU 双后端与空闲跳帧" },
+      "blurb": {
+        "en": "Lower `moonegui` into `@moonsurf/spec.Frame`, compare CPU/GPU backends, and skip unchanged frames.",
+        "zh": "将 `moonegui` 降为 `@moonsurf/spec.Frame`，对照 CPU/GPU 双后端并实现空闲跳帧。"
+      },
+      "tags": ["moonegui", "mwcz"]
+    },
+    {
+      "slug": "ch03-dbmux",
+      "num": "03",
+      "part": "apps",
+      "ready": true,
+      "title": { "en": "Pure TUI state machines", "zh": "纯状态终端交互" },
+      "blurb": {
+        "en": "Isolate keyboard modes and return typed `Command` values so TUI shortcuts test offline.",
+        "zh": "隔离模态枚举并返回类型化 `Command`，离线单测全部快捷键。"
+      },
+      "tags": ["moonetui", "dbmux"]
+    },
+    {
+      "slug": "ch04-workbench",
+      "num": "04",
+      "part": "apps",
+      "ready": true,
+      "title": { "en": "Split panes and hot reload", "zh": "分栏工作台与本地打包" },
+      "blurb": {
+        "en": "Compose `moonpane`, `moondash`, and `moonvite` into desktop and browser workbenches.",
+        "zh": "组合 `moonpane`、`moondash` 与 `moonvite` 构建多面板工作台。"
+      },
+      "tags": ["moonpane", "moonvite"]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reinforcement and graph learning - AI &amp; Agents - Hello MoonBit Stack</title>
+<meta name="description" content="Drive seeded environment rollouts in moonrl and sparse neighborhood aggregation in moongl without hidden global randomness.">
+<link rel="icon" href="../assets/favicon.svg?v=d9052468e0" type="image/svg+xml">
+<script src="../assets/preferences.js?v=87e2ecc578"></script>
+<link rel="stylesheet" href="../assets/site.css?v=50f05fd555">
+<link rel="stylesheet" href="../assets/skins/notebook.css?v=61ef58917e">
+</head>
+<body data-skin="notebook" data-book="ai" data-slug="ch03-rl-gl">
+<a class="skip" href="#content"><span lang="en" data-lang="en">Skip to content</span><span lang="zh" data-lang="zh">跳到正文</span></a>
+<header class="topbar">
+  <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="moonhelo">
+    <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
+    <span>moonhelo</span>
+  </a>
+  <nav class="toplinks">
+    <a class="toplinks__book" href="ch01-ml.html">05 · <span lang="en" data-lang="en">AI &amp; Agents</span><span lang="zh" data-lang="zh">人工智能</span></a><a href="../index.html#tracks">← <span lang="en" data-lang="en">All tutorials</span><span lang="zh" data-lang="zh">全部教程</span></a>
+  </nav>
+  <div class="topbar__end">
+    <div class="lang" data-lang-menu>
+      <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <span data-lang-current>en</span>
+        <svg class="lang__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang__list" role="listbox" aria-label="Language" hidden>
+        <li class="lang__opt" role="option" data-lang-option="en" aria-selected="true" tabindex="-1">en</li>
+        <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
+      </ul>
+    </div>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true"><span lang="en" data-lang="en">System</span><span lang="zh" data-lang="zh">跟随系统</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false"><span lang="en" data-lang="en">Light</span><span lang="zh" data-lang="zh">浅色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span lang="en" data-lang="en">Dark</span><span lang="zh" data-lang="zh">深色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false"><span lang="en" data-lang="en">Scheduled</span><span lang="zh" data-lang="zh">定时切换</span></button>
+        <label class="theme-tz">
+          <span><span lang="en" data-lang="en">Timezone</span><span lang="zh" data-lang="zh">时区</span></span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
+    <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="sidebar" data-sidebar><nav aria-label="Chapters"><div class="side__book"><span class="side__book-num">05</span><strong><span lang="en" data-lang="en">Artificial Intelligence &amp; Agents</span><span lang="zh" data-lang="zh">人工智能</span></strong></div><div class="side__head"><span><span lang="en" data-lang="en">Your progress</span><span lang="zh" data-lang="zh">阅读进度</span></span><span class="side__count" data-read-count data-book="ai" data-total="5">0 / 5</span><span class="side__bar" aria-hidden="true"><span data-read-bar></span></span></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">ML, DL, RL &amp; GL</span><span lang="zh" data-lang="zh">学习与训练</span></div><ul><li data-slug="ch01-ml"><a href="ch01-ml.html"><span class="n">01</span><span lang="en" data-lang="en">Feature extraction and classical ML</span><span lang="zh" data-lang="zh">特征提取与经典机器学习</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch02-dl-jax"><a href="ch02-dl-jax.html"><span class="n">02</span><span lang="en" data-lang="en">Autograd and neural networks</span><span lang="zh" data-lang="zh">自动微分与神经网络</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch03-rl-gl"><a class="on" aria-current="page" href="ch03-rl-gl.html"><span class="n">03</span><span lang="en" data-lang="en">Reinforcement and graph learning</span><span lang="zh" data-lang="zh">强化学习与图神经网络</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Inference &amp; agents</span><span lang="zh" data-lang="zh">推理与智能体</span></div><ul><li data-slug="ch04-infer-dag"><a href="ch04-infer-dag.html"><span class="n">04</span><span lang="en" data-lang="en">Local inference and reactive DAGs</span><span lang="zh" data-lang="zh">本地推理与响应式计算图</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch05-agents-mcp"><a href="ch05-agents-mcp.html"><span class="n">05</span><span lang="en" data-lang="en">Resumable state graphs and MCP tools</span><span lang="zh" data-lang="zh">持久化状态图与 MCP 工具</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div></nav></aside>
+  <main id="content" class="main">
+    <article class="doc">
+      <p class="crumb">05 · <span lang="en" data-lang="en">AI &amp; Agents</span><span lang="zh" data-lang="zh">人工智能</span> &nbsp;/&nbsp; <span lang="en" data-lang="en">Chapter 03</span><span lang="zh" data-lang="zh">第 03 章</span></p>
+      <h1><span class="h1__t" lang="en" data-lang="en">Reinforcement and graph learning</span><span class="h1__t" lang="zh" data-lang="zh">强化学习与图神经网络</span></h1>
+      <p class="lead"><span lang="en" data-lang="en">Drive seeded environment rollouts in <code class="ic">moonrl</code> and sparse neighborhood aggregation in <code class="ic">moongl</code> without hidden global randomness.</span><span lang="zh" data-lang="zh">在 <code class="ic">moonrl</code> 中运行显式种子环境采样，在 <code class="ic">moongl</code> 中完成稀疏图消息传递，杜绝隐式全局随机状态。</span></p>
+<aside class="first-step"><b><span lang="en" data-lang="en">Try this first</span><span lang="zh" data-lang="zh">先试一试</span></b><div><span lang="en" data-lang="en">Check how seeded <code class="ic">Env</code> rollouts in <code class="ic">moonrl</code> and CSR message passing in <code class="ic">moongl</code> stay reproducible.</span><span lang="zh" data-lang="zh">查看 <code class="ic">moonrl</code> 固定种子采样与 <code class="ic">moongl</code> 稀疏邻接聚合如何保证复现。</span> <a href="#envs"><span lang="en" data-lang="en">RL rollouts and GNN message passing</span><span lang="zh" data-lang="zh">强化学习采样与图消息传递</span> →</a></div></aside>
+
+<section id="envs"><h2><span class="n">01</span><span lang="en" data-lang="en">RL rollouts and GNN message passing</span><span lang="zh" data-lang="zh">强化学习采样与图消息传递</span></h2><div class="pbadges"><span class="pbadge" data-pattern="P02" tabindex="0"><span class="pbadge__id">P02</span><span class="pcard" role="tooltip"><span class="pcard__head">P02 · <span lang="en" data-lang="en">Open Custom Seam</span><span lang="zh" data-lang="zh">开放 Custom 接缝</span></span><span class="pcard__lin">Strategy / Abstract Factory (GoF)</span><span class="pcard__body"><span lang="en" data-lang="en">Use <code class="ic">pub(open) trait</code> and <code class="ic">Custom</code> hooks so user implementations plug in like built-ins.</span><span lang="zh" data-lang="zh">开放 <code class="ic">pub(open) trait</code> 与 <code class="ic">Custom</code> 入口，第三方实现与内置实现走同一契约。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Do not seal extensible axes behind closed enums.</span><span lang="zh" data-lang="zh">可扩展维度禁止写死为封闭枚举。</span></span></span></span><span class="pbadge" data-pattern="P04" tabindex="0"><span class="pbadge__id">P04</span><span class="pcard" role="tooltip"><span class="pcard__head">P04 · <span lang="en" data-lang="en">Sans-I/O State Machine</span><span lang="zh" data-lang="zh">Sans-I/O 纯状态机</span></span><span class="pcard__lin">State (GoF) + Pure Core</span><span class="pcard__body"><span lang="en" data-lang="en">Take bytes and events in, emit frames and actions out; keep sockets and clocks at the edge.</span><span lang="zh" data-lang="zh">输入字节与事件，输出帧与动作；套接字和时钟留在边界外。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Never perform blocking I/O or wall-clock reads inside transitions.</span><span lang="zh" data-lang="zh">状态迁移内禁止阻塞读写或读取系统时钟。</span></span></span></span></div><div class="table-wrap scroll"><table><thead><tr><th><span lang="en" data-lang="en">Package</span><span lang="zh" data-lang="zh">包</span></th><th><span lang="en" data-lang="en">Core loop</span><span lang="zh" data-lang="zh">核心循环</span></th><th><span lang="en" data-lang="en">Key invariant</span><span lang="zh" data-lang="zh">关键约束</span></th></tr></thead><tbody><tr><td><span lang="en" data-lang="en"><code class="ic">moonrl</code></span><span lang="zh" data-lang="zh"><code class="ic">moonrl</code></span></td><td><span lang="en" data-lang="en"><code class="ic">Env::{reset, step}</code>, replay buffers, Q-learning, PPO, GAE</span><span lang="zh" data-lang="zh"><code class="ic">Env::{reset, step}</code>、经验回放池、Q-Learning、PPO 与 GAE</span></td><td><span lang="en" data-lang="en">Explicit PRNG state passed per episode for reproducible returns</span><span lang="zh" data-lang="zh">按回合显式传入随机状态，回报曲线完全可复现</span></td></tr><tr><td><span lang="en" data-lang="en"><code class="ic">moongl</code></span><span lang="zh" data-lang="zh"><code class="ic">moongl</code></span></td><td><span lang="en" data-lang="en">CSR sparse adjacency, GCN, GraphSAGE, GAT message/aggregate/update</span><span lang="zh" data-lang="zh">CSR 稀疏邻接、GCN、GraphSAGE 与 GAT 消息聚合</span></td><td><span lang="en" data-lang="en">Bounded scatter-gather indices prevent out-of-range node writes</span><span lang="zh" data-lang="zh">离散聚集索引先做边界检查，防节点越界</span></td></tr></tbody></table></div><div class="code" data-code><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">guide/gnn_agg.mbt</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="moonbit"><span class="c">// Mean neighbor aggregation over a 3-node graph</span>
+<span class="k">let</span> feats = [<span class="num">1.0</span>, <span class="num">4.0</span>, <span class="num">7.0</span>]
+<span class="k">let</span> neighbors = [[<span class="num">1</span>, <span class="num">2</span>], [<span class="num">0</span>], [<span class="num">0</span>, <span class="num">1</span>]]
+<span class="k">let</span> updated = neighbors.<span class="fn">map</span>(nbrs <span class="op">=&gt;</span> {
+  <span class="k">let</span> sum = nbrs.<span class="fn">fold</span>(init=<span class="num">0.0</span>, (acc, u) <span class="op">=&gt;</span> acc + feats[u])
+  sum / nbrs.<span class="fn">length</span>().<span class="fn">to_double</span>()
+})
+<span class="fn">ignore</span>(updated)</code></pre></div></div></section>
+
+<nav class="pager" aria-label="Chapters"><a class="pager__link" href="ch02-dl-jax.html"><span class="pager__dir"><span lang="en" data-lang="en">Previous</span><span lang="zh" data-lang="zh">上一章</span></span><span class="pager__title"><span lang="en" data-lang="en">Autograd and neural networks</span><span lang="zh" data-lang="zh">自动微分与神经网络</span></span></a><a class="pager__link next" href="ch04-infer-dag.html"><span class="pager__dir"><span lang="en" data-lang="en">Next</span><span lang="zh" data-lang="zh">下一章</span></span><span class="pager__title"><span lang="en" data-lang="en">Local inference and reactive DAGs</span><span lang="zh" data-lang="zh">本地推理与响应式计算图</span></span></a></nav>
+    </article>
+<footer class="foot"><span>Apache-2.0</span><a href="https://github.com/moonbitstack/moonhelo">github.com/moonbitstack/moonhelo</a><a class="foot__edit" href="https://github.com/moonbitstack/moonhelo/edit/master/docs/content/books/ai/ch03-rl-gl.json"><span lang="en" data-lang="en">Edit this page</span><span lang="zh" data-lang="zh">编辑此页</span></a><span class="foot__end"><span lang="en" data-lang="en">Chapter 03 of 05</span><span lang="zh" data-lang="zh">第 03 章 / 共 05 章</span></span></footer>
+  </main>
+<aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><ol><li><a href="#envs"><span lang="en" data-lang="en">RL rollouts and GNN message passing</span><span lang="zh" data-lang="zh">强化学习采样与图消息传递</span></a></li></ol></aside>
+</div>
+<script src="../assets/site.js?v=a4e4ad7bd7"></script>
+</body>
+</html>

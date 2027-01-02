@@ -22,7 +22,6 @@
     { "en": "cover", "zh": "概览" },
     { "en": "the stack", "zh": "分层" },
     { "en": "setup", "zh": "环境" },
-    { "en": "styles", "zh": "范式" },
     { "en": "contents", "zh": "目录" }
   ],
   "exchange": {
@@ -43,8 +42,8 @@
       "{\"id\":1,\"name\":\"Ada\"}"
     ],
     "note": {
-      "en": "Middleware adds `x-request-id`, `mooncat` serves HTTP, and `moonorm` decodes the SQLite row. Start in [chapter 01](ch01-service.html).",
-      "zh": "中间件写入 `x-request-id`，`mooncat` 负责 HTTP 传输，`moonorm` 解码 SQLite 数据行。从[第 1 章](ch01-service.html)开始。"
+      "en": "Middleware adds `x-request-id`, `mooncat` serves HTTP, and `moonorm` decodes the SQLite row. Start in [chapter 01](backend/ch01-service.html).",
+      "zh": "中间件写入 `x-request-id`，`mooncat` 负责 HTTP 传输，`moonorm` 解码 SQLite 数据行。从[第 1 章](backend/ch01-service.html)开始。"
     }
   },
   "layersTitle": { "en": "Nine libraries, one request", "zh": "九个库，一次请求" },
@@ -123,8 +122,8 @@
       "zh": "服务编译为原生二进制并链接 SQLite，需安装 MoonBit 工具链与 C 编译器（`gcc`、`clang` 或 Windows MSVC）。"
     },
     "next": {
-      "en": "Once `/ping` returns `pong`, continue to [chapter 01](ch01-service.html) or pick your preferred coding style below.",
-      "zh": "收到 `pong` 后即可进入[第 1 章](ch01-service.html)，也可先在下方切换偏好的代码范式。"
+      "en": "Once `/ping` returns `pong`, continue to [chapter 01](backend/ch01-service.html).",
+      "zh": "收到 `pong` 后即可进入[第 1 章](backend/ch01-service.html)。"
     },
     "install": {
       "en": "1. Install the MoonBit CLI, then reopen your terminal.",
@@ -188,53 +187,5 @@
         }
       ]
     }
-  },
-  "styles": {
-    "title": { "en": "Switch coding paradigms", "zh": "切换编程范式" },
-    "hint": { "en": "saved in this tab", "zh": "当前标签页自动记忆" },
-    "lead": {
-      "en": "Annotations are the default across routes, ORM models, SQL queries, GraphQL, gRPC, and MCP. Switch styles inline or from Code & views in the top bar.",
-      "zh": "路由、ORM 模型、SQL 查询、GraphQL、gRPC 与 MCP 默认采用注解式，可在代码块上方或顶栏「写法与视图」随时切换为类式、函数式或配置驱动。"
-    },
-    "rows": [
-      {
-        "n": "01",
-        "style": "annotation",
-        "did": {
-          "en": "Default. Mark functions or structs with `#app.get`, `#orm.table`, `#sql.select`, `#gql.query`, `#rpc.service`, or `#mcp.tool`.",
-          "zh": "默认范式。用 `#app.get`、`#orm.table`、`#sql.select`、`#gql.query`、`#rpc.service` 或 `#mcp.tool` 声明，编译期生成注册代码。"
-        },
-        "artifact": "#app.get(\"/ping\")"
-      },
-      {
-        "n": "02",
-        "style": "type",
-        "did": {
-          "en": "Implement `View` or `Provider` on a struct carrying dependencies (NestJS controller style).",
-          "zh": "为结构体实现 `View` 或 `Provider` 并持有连接与配置（NestJS 控制器风格）。"
-        },
-        "artifact": "impl @moonapi.View for Greeter"
-      },
-      {
-        "n": "03",
-        "style": "function",
-        "did": {
-          "en": "Wire paths, schemas, and handlers directly with `app.get` or builders (Express / Fastify / Hono style).",
-          "zh": "用 `app.get` 或构造器直接绑定路径与处理函数（Express / Fastify / Hono 风格）。"
-        },
-        "artifact": "app.get(\"/ping\", …)"
-      },
-      {
-        "n": "04",
-        "style": "",
-        "label": { "en": "Spec / SDL / YAML", "zh": "契约与配置驱动" },
-        "did": {
-          "en": "Generate models from `.api` (`moonctl`), parse GraphQL SDL, or assemble middleware from YAML (`moonzero`).",
-          "zh": "从 `.api` 生成模型（`moonctl`）、解析 GraphQL SDL，或由 YAML 配置装配服务（`moonzero`）。"
-        },
-        "artifact": "greet.api · greet.proto"
-      }
-    ],
-    "pick": { "en": "Routes", "zh": "路由写法" }
   }
 }

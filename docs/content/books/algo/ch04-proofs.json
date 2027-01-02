@@ -1,0 +1,83 @@
+{
+  "num": "04",
+  "title": { "en": "Z3 bounds and invariant proofs", "zh": "Z3 边界与不变量证明" },
+  "lead": {
+    "en": "Prove clamping and monotonicity across every `Int32` input at compile time with `moon prove`.",
+    "zh": "使用 `moon prove` 在编译期对全体 `Int32` 输入证明索引钳制与单调性。"
+  },
+  "foot": { "en": "Chapter 04 of 04", "zh": "第 04 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "proof-bounds",
+      "patterns": ["P13"],
+      "title": { "en": "Clamping and pagination invariants", "zh": "边界钳制与分页单调性" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`src/laws/laws.mbt` checks index clamping into `[0, 7)` and non-decreasing offsets with Z3:",
+            "zh": "`src/laws/laws.mbt` 用 Z3 证明索引始终落入 `[0, 7)` 且分页偏移单调递增："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/laws/laws.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub fn clamp_track_index(\n  idx : Int32,\n) -> Int32 where {\n  proof_ensure: r => r >= 0 && r < 7,\n} {\n  if idx < 0 {\n    0\n  } else if idx >= 7 {\n    6\n  } else {\n    idx\n  }\n}"
+            }
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "src/laws/laws.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "pub fn next_greet_offset(\n  offset : Int32,\n  count : Int32,\n) -> Int32 where {\n  proof_require: offset >= 0 && count >= 0,\n  proof_ensure: r => r >= offset && r == offset + count,\n} {\n  offset + count\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "moon test --target native src/laws", "out": [] },
+            { "cmd": "moon prove src/laws", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Two checks", "zh": "两项练习" },
+          "items": [
+            {
+              "en": "Change `6` to `7` in `clamp_track_index` and run `moon prove src/laws` to watch Z3 emit a counterexample.",
+              "zh": "将 `clamp_track_index` 的上界返回值临时改为 `7`，运行 `moon prove src/laws` 观察 Z3 给出反例。"
+            },
+            {
+              "en": "Read `src/laws/laws.mbtp` to see how reusable predicates pair with `proof_ensure`.",
+              "zh": "阅读 `src/laws/laws.mbtp`，查看复用谓词如何配合 `proof_ensure` 使用。"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Pair `proof_require` and `proof_ensure` on boundary arithmetic to catch off-by-one bugs before runtime.", "zh": "在边界算术上配齐前置与后置证明，在运行前拦截越界缺陷。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

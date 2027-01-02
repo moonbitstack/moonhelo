@@ -1,0 +1,50 @@
+{
+  "num": "02",
+  "title": { "en": "Autograd and neural networks", "zh": "自动微分与神经网络" },
+  "lead": {
+    "en": "Compose pure differentiable functions in `moonjax` and wire layers, losses, and optimizers in `moondl`.",
+    "zh": "用 `moonjax` 组合纯函数自动微分，用 `moondl` 组织网络层、损失函数与优化器。"
+  },
+  "foot": { "en": "Chapter 02 of 05", "zh": "第 02 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "autograd",
+      "patterns": ["P01", "P10"],
+      "title": { "en": "Functional transforms vs layer modules", "zh": "函数式微分与模块化网络" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Primitives", "zh": "核心原语" },
+            { "en": "Strength", "zh": "适用场景" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonjax`", "zh": "`moonjax`" },
+              { "en": "Reverse/forward AD (`grad`, `value_and_grad`), `vmap`, pure pytrees", "zh": "前向/反向自动微分（`grad`）、批量向量化 `vmap` 与纯参数树" },
+              { "en": "Custom losses, scientific ML, stateless research loops", "zh": "自定义损失、科学计算微分与无状态实验循环" }
+            ],
+            [
+              { "en": "`moondl`", "zh": "`moondl`" },
+              { "en": "`Linear`, `Conv2d`, `LayerNorm`, `Attention`, `AdamW`, checkpoints", "zh": "`Linear`、`Conv2d`、`LayerNorm`、`Attention`、`AdamW` 与权重存档" },
+              { "en": "Composable architectures, training schedules, ONNX/GGUF export", "zh": "标准网络拼装、学习率调度与权重导出" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/dual_ad.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "// Forward-mode dual number (value, derivative) for f(x) = x * x + 3 * x\nlet add = (a : (Double, Double), b : (Double, Double)) => (a.0 + b.0, a.1 + b.1)\nlet mul = (a : (Double, Double), b : (Double, Double)) => (a.0 * b.0, a.1 * b.0 + a.0 * b.1)\nlet x = (2.0, 1.0)\nlet y = add(mul(x, x), mul((3.0, 0.0), x))\nignore(y) // value = 10.0, dy/dx = 7.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

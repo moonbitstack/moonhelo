@@ -33,7 +33,8 @@ html[lang="zh"] .intro h1 em span { font: 600 .75em/1.3 "Songti SC", "Noto Serif
   --orb: light-dark(#ffdfb3, #68371f);
   --copper: light-dark(#ce4a1a, #ffa369);
 }
-.plate a { color: var(--accent); cursor: pointer; }
+.plate a { color: var(--accent); cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.plate a:focus, .plate a:focus-visible { outline: none; }
 .plate a:nth-of-type(even) { --leaf: light-dark(#c9e0cf, #28483e); }
 .plate a:last-of-type { --leaf: var(--paper); }
 .plate a.active { color: var(--copper); --leaf: var(--orb); --edge: var(--copper); --face: var(--orb); }
@@ -48,19 +49,19 @@ figcaption > span:first-child { color: var(--second); }
 html[lang="zh"] .index-head h2 { font: 600 25px/1.4 var(--sans); }
 .index-head > span { color: var(--second); }
 .tracks {
-  display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1px;
+  display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px;
   border-block: 1px solid var(--rule-strong);
 }
-.track-card { box-shadow: 0 0 0 1px var(--rule); display: flex; flex-direction: column; padding: 17px 20px 22px; background: var(--paper); color: var(--ink); text-decoration: none; transition: background .2s; }
+.track-card { box-shadow: 0 0 0 1px var(--rule); display: flex; flex-direction: column; padding: 16px 14px 20px; background: var(--paper); color: var(--ink); text-decoration: none; transition: background .2s; }
 .index-line { justify-content: space-between; color: var(--second); }
 .index-line span { color: var(--muted); font: 18px/1 "Segoe UI", sans-serif; }
-.track-card svg { margin-block: 18px 15px; color: var(--accent); transition: transform .22s ease; }
+.track-card svg { margin-block: 16px 13px; color: var(--accent); transition: transform .22s ease; }
 .track-card.active svg { transform: translateY(-3px); }
 .track-card.active .mark-accent { fill: light-dark(#ffc392,#b24020); stroke: none; }
 .track-card.active .index-line span { transform: translate(2px,-2px); }
 .index-line span { transition: transform .2s; }
-.track-card strong { font: 600 clamp(16px, 1.36vw, 19px)/1.4 var(--sans); letter-spacing: -.025em; }
-.track-card small { margin-top: 4px; color: var(--muted); font: 13px/1.5 var(--sans); }
+.track-card strong { font: 600 clamp(15px, 1.2vw, 18px)/1.38 var(--sans); letter-spacing: -.025em; }
+.track-card small { margin-top: 4px; color: var(--muted); font: 12.5px/1.5 var(--sans); }
 .track-card.active { background: var(--accent); color: var(--accent-ink); }
 .track-card.active :is(small,svg,.index-line,.index-line span) { color: inherit; }
 .sheet--first { border-top: 3px double var(--rule-strong); }
@@ -68,8 +69,9 @@ html[lang="zh"] .index-head h2 { font: 600 25px/1.4 var(--sans); }
 .sheet__title { font: 500 26px/1.2 var(--serif); color: var(--ink); text-transform: none; letter-spacing: -.025em; }
 .masthead h2 { font: 480 clamp(30px, 3.4vw, 44px)/1.15 var(--serif); letter-spacing: -.04em; }
 .sheet__num { color: var(--second); }
-@media (max-width: 1100px) {
-  .track-card { padding: 14px 12px; }
+@media (max-width: 1120px) {
+  .tracks { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .track-card { padding: 16px 16px; }
   .track-card small { font-size: 12px; }
   .start { gap: 14px; }
   .start a { font-size: 14px; gap: 9px; }
@@ -78,11 +80,12 @@ html[lang="zh"] .index-head h2 { font: 600 25px/1.4 var(--sans); }
   .facts { gap: 8px 12px; }
 }
 @media (max-width: 980px) {
-  .tracks { grid-template-columns: repeat(3,minmax(0,1fr)); }
-  .track-card { padding: 18px 20px; }
   .masthead { grid-template-columns: minmax(0,1fr); }
   .track-card svg { margin-block: 14px 8px; }
   .deck { font-size: 15px; }
+}
+@media (max-width: 720px) {
+  .tracks { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 780px) {
   .opening { grid-template-columns: minmax(0,1fr); justify-items: center; gap: 10px; padding-bottom: 42px; }
@@ -107,8 +110,6 @@ html[lang="zh"] .index-head h2 { font: 600 25px/1.4 var(--sans); }
   .layer__did { grid-column: 2; overflow-wrap: anywhere; }
   .layer__art { white-space: normal; }
   .exchange__label { flex-wrap: wrap; }
-  .picker { flex-wrap: wrap; }
-  .picker__label { width: 100%; }
   .colophon { flex-wrap: wrap; overflow-wrap: anywhere; }
   .entry__d { grid-column: 2; }
   .sheet__body { overflow-wrap: anywhere; }

@@ -1,0 +1,93 @@
+{
+  "num": "04",
+  "mode": "plot",
+  "paradigm": "sci",
+  "title": { "en": "Series smoothing and plotting", "zh": "序列平滑与图表绘制" },
+  "lead": {
+    "en": "Compute rolling statistics in MoonBit and inspect the signal either as a coordinate plot or as a summary frame.",
+    "zh": "用编译后的 MoonBit 计算滑动均值与统计量，在同一实验中对照坐标系曲线与统计表。"
+  },
+  "foot": { "en": "Chapter 04 of 04", "zh": "第 04 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "viz",
+      "patterns": ["P01", "P02"],
+      "title": { "en": "Plotting and image primitives", "zh": "图表与视觉处理" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Primitives", "zh": "核心组件" },
+            { "en": "Target", "zh": "输出目标" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonplot`", "zh": "`moonplot`" },
+              { "en": "Line, scatter, bar, histogram, heatmap, scales, axes", "zh": "折线、散点、柱状、直方图、热力图与坐标轴" },
+              { "en": "Vector SVG and 2D Canvas via shared figure spec", "zh": "同一图表规约输出矢量 SVG 与 2D Canvas" }
+            ],
+            [
+              { "en": "`mooncv`", "zh": "`mooncv`" },
+              { "en": "2D image buffers, convolutions, edge detectors, histograms", "zh": "二维图像缓冲、卷积滤波、边缘检测与直方图" },
+              { "en": "Deterministic pixel pipelines on native and browser", "zh": "原生与浏览器一致的确定性图像管线" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "series-lab",
+      "patterns": ["P09", "P13"],
+      "title": { "en": "Series sandbox source", "zh": "序列沙盒源码" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "The interactive figure above executes `sci_series_stats` compiled from `engine/src/sci.mbt`, clamping `rows` to `[4, 64]` and `window` to `[1, 8]`:",
+            "zh": "页首图表直接调用 `engine/src/sci.mbt` 编译出的 `sci_series_stats`，将行数钳制在 `[4, 64]`、窗口钳制在 `[1, 8]`："
+          }
+        },
+        {
+          "type": "code",
+          "focus": "sci",
+          "variants": [
+            {
+              "style": "function",
+              "file": "engine/src/sci.mbt",
+              "lang": "moonbit",
+              "check": "quote",
+              "code": "#export_name(\"sci_series_stats\")\npub fn sci_series_stats(rows : Int32, window : Int32) -> String {\n  let n = if rows < 4 { 4 } else if rows > 64 { 64 } else { rows }\n  let w = if window < 1 { 1 } else if window > 8 { 8 } else { window }\n  let xs = Array::make(n, 0.0)\n  let mut sum = 0.0\n  let mut sq = 0.0\n  for i in 0..<n {\n    let v = ((i * 29 + 17) % 100).to_double()\n    xs[i] = v\n    sum = sum + v\n    sq = sq + v * v\n  }\n  let mut peak = 0.0\n  for i in 0..<n {\n    let start = if i + 1 < w { 0 } else { i + 1 - w }\n    let mut acc = 0.0\n    for j in start..<=i {\n      acc = acc + xs[j]\n    }\n    let avg = acc / (i - start + 1).to_double()\n    if avg > peak {\n      peak = avg\n    }\n  }\n  let mean10 = (sum / n.to_double() * 10.0).to_int()\n  let peak10 = (peak * 10.0).to_int()\n  let rms10 = ((sq / n.to_double()).sqrt() * 10.0).to_int()\n  \"rows=\\{n} win=\\{w} mean=\\{mean10 / 10}.\\{mean10 % 10} peak=\\{peak10 / 10}.\\{peak10 % 10} rms=\\{rms10 / 10}.\\{rms10 % 10}\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
+      "blocks": [
+        {
+          "type": "term",
+          "steps": [
+            { "cmd": "python3 scripts/build_engine.py", "out": [] }
+          ]
+        },
+        {
+          "type": "try",
+          "title": { "en": "Two checks", "zh": "两项练习" },
+          "items": [
+            {
+              "en": "Click `2` and `99` in the lab to confirm `rows` clamps cleanly to `4` and `64`.",
+              "zh": "点击沙盒中的 `2` 与 `99` 边界按钮，验证 `rows` 钳制为 `4` 与 `64`。"
+            },
+            {
+              "en": "Switch from `Signal plot` to `Summary frame` and compare the highlighted `ma_peak` cell with the engine line below.",
+              "zh": "从 `曲线图` 切到 `统计表`，核对高亮的 `ma_peak` 单元格与底部引擎输出一致。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "short": "Game Engines & Rollback",
+  "repo": "https://github.com/moonbitstack/moonhelo",
+  "parts": [
+    {
+      "id": "core2d",
+      "title": { "en": "Loop & 2D gameplay", "zh": "循环与 2D 玩法" }
+    },
+    {
+      "id": "world3d",
+      "title": { "en": "Physics, 3D & netcode", "zh": "物理、3D 与联机" }
+    }
+  ],
+  "chapters": [
+    {
+      "slug": "ch01-loop",
+      "num": "01",
+      "part": "core2d",
+      "ready": true,
+      "title": { "en": "Asset handles, loop phases, and input", "zh": "资源句柄、帧阶段与输入缓冲" },
+      "blurb": {
+        "en": "Deterministic ECS stack, generational asset handles, 6-phase frame loop, and deferred events.",
+        "zh": "确定性 ECS 模块、世代资源句柄、六阶段帧循环与延迟事件队列。"
+      },
+      "tags": ["moonecs", "moongame"]
+    },
+    {
+      "slug": "ch02-2d",
+      "num": "02",
+      "part": "core2d",
+      "ready": true,
+      "title": { "en": "Sprite atlases, particle pools, and HUD", "zh": "精灵图集、粒子池与 HUD" },
+      "blurb": {
+        "en": "Batch 2D sprites, reuse pre-allocated particles, and lay out read-only HUDs.",
+        "zh": "合批 2D 精灵、零分配粒子池、只读 HUD 与完整 2D 游戏帧流。"
+      },
+      "tags": ["moongame/d2", "hud"]
+    },
+    {
+      "slug": "ch03-phys-skel",
+      "num": "03",
+      "part": "world3d",
+      "ready": true,
+      "title": { "en": "Collision solving and skeletal animation", "zh": "碰撞求解与骨骼动画" },
+      "blurb": {
+        "en": "2D/3D broadphase contact solvers in `moonphys` and FK/IK skinning in `moonskel`.",
+        "zh": "`moonphys` 2D/3D 碰撞求解与 `moonskel` 骨骼 IK 与蒙皮。"
+      },
+      "tags": ["moonphys", "moonskel"]
+    },
+    {
+      "slug": "ch04-3d",
+      "num": "04",
+      "part": "world3d",
+      "ready": true,
+      "title": { "en": "3D scenes, culling, and cameras", "zh": "3D 场景、裁剪与摄像机" },
+      "blurb": {
+        "en": "Scene graphs, glTF assets, PBR materials, frustum culling, and 3D gameplay loops.",
+        "zh": "3D 场景图、glTF 资产、PBR 光照、视锥剔除与 3D 帧循环。"
+      },
+      "tags": ["moon3d", "moongltf"]
+    },
+    {
+      "slug": "ch05-rollback",
+      "num": "05",
+      "part": "world3d",
+      "ready": true,
+      "title": { "en": "Rollback netcode and frame hashes", "zh": "回滚联机与逐帧哈希" },
+      "blurb": {
+        "en": "Interactive fixed-step rollback lab computing per-frame FNV-1a state hashes.",
+        "zh": "逐帧回放交互沙盒，按帧折算 FNV-1a 状态哈希以定位失步。"
+      },
+      "tags": ["moonroll", "lab"]
+    },
+    {
+      "slug": "ch06-render",
+      "num": "06",
+      "part": "world3d",
+      "ready": true,
+      "title": { "en": "Read-only snapshots and CPU/GPU rendering", "zh": "只读快照与双后端渲染" },
+      "blurb": {
+        "en": "Keep presentation side-effect free across CPU, GPU, and dual comparison backends.",
+        "zh": "隔离仿真状态与表现层，在 CPU、GPU 与双后端间自由切换。"
+      },
+      "tags": ["moongfx", "mwcz"]
+    }
+  ]
+}

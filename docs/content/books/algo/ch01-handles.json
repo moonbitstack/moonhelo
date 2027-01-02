@@ -1,0 +1,88 @@
+{
+  "num": "01",
+  "title": { "en": "Handle arenas and transducers", "zh": "世代句柄与流式变换" },
+  "lead": {
+    "en": "Dense arrays indexed by `(index, generation)` handles eliminate pointer cycles while keeping cache locality.",
+    "zh": "用 `(index, generation)` 句柄索引紧凑数组，既消除指针环，又保持连续内存局部性。"
+  },
+  "foot": { "en": "Chapter 01 of 04", "zh": "第 01 章 / 共 04 章" },
+  "sections": [
+    {
+      "id": "handles",
+      "patterns": ["P08", "P09"],
+      "title": { "en": "Generational handle arenas", "zh": "世代句柄与紧凑数组" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moonstl` stores graph nodes and tree items in dense arrays indexed by `(index, generation)` handles. Freeing a slot bumps its generation so stale handles fail immediately instead of reading reused memory.",
+            "zh": "`moonstl` 用紧凑数组存放节点并以 `(index, generation)` 句柄寻址；释放槽位时递增世代号，旧句柄会直接失效，不会误读复用槽位。"
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Primitives", "zh": "核心组件" },
+            { "en": "Benefit", "zh": "作用" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonstl`", "zh": "`moonstl`" },
+              { "en": "`Arena`, `DenseSlotMap`, `egraph`, `iter`, `Transducer`", "zh": "`Arena`、`DenseSlotMap`、`egraph`、`iter`、`Transducer`" },
+              { "en": "Contiguous memory layout and single-pass stream transforms", "zh": "连续内存布局与单遍零分配流式变换" }
+            ],
+            [
+              { "en": "`moongraph`", "zh": "`moongraph`" },
+              { "en": "Semiring shortest paths, max flow, SCC, MST", "zh": "半环最短路、最大流、强连通分量与最小生成树" },
+              { "en": "One parameterized kernel across weighted graph problems", "zh": "用统一半环代数内核覆盖多类图问题" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "streams",
+      "patterns": ["P09"],
+      "title": { "en": "Single-pass traversal styles", "zh": "单遍遍历写法对照" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "Both styles compute the same weighted sum over live arena entries without allocating temporary arrays:",
+            "zh": "下面两种写法在同一紧凑槽位数组上单遍求值，均不分配中间数组："
+          }
+        },
+        {
+          "type": "code",
+          "paradigm": "traversal",
+          "default": "iter",
+          "variants": [
+            {
+              "style": "iter",
+              "file": "guide/arena_iter.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let slots = [Some(4), None, Some(7), Some(9)]\nlet total = slots\n  .iter()\n  .filter_map(x => x)\n  .filter(w => w >= 5)\n  .fold(init=0, (acc, w) => acc + w)\nignore(total)"
+            },
+            {
+              "style": "loop",
+              "file": "guide/arena_loop.mbt",
+              "lang": "moonbit",
+              "check": "compile",
+              "code": "let slots = [Some(4), None, Some(7), Some(9)]\nlet mut total = 0\nfor i in 0..<slots.length() {\n  match slots[i] {\n    Some(w) if w >= 5 => total = total + w\n    _ => ()\n  }\n}\nignore(total)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Store mutable graphs in dense arrays addressed by `(index, generation)` handles.", "zh": "用 `(index, generation)` 句柄池替代指针环存储图结构。" },
+            { "en": "Fuse `filter_map` and `fold` or index slots directly to stay allocation-free.", "zh": "通过融合迭代器或直接下标循环保持热路径零分配。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

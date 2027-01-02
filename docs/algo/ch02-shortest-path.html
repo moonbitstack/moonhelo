@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Step-by-step shortest paths - Data Structures - Hello MoonBit Stack</title>
+<meta name="description" content="Watch Dijkstra settle vertices and relax edges one step at a time, backed by compiled MoonBit.">
+<link rel="icon" href="../assets/favicon.svg?v=d9052468e0" type="image/svg+xml">
+<script src="../assets/preferences.js?v=87e2ecc578"></script>
+<link rel="stylesheet" href="../assets/site.css?v=50f05fd555">
+<link rel="stylesheet" href="../assets/skins/chalk.css?v=ed126c2ac6">
+</head>
+<body data-skin="chalk" data-book="algo" data-slug="ch02-shortest-path">
+<a class="skip" href="#content"><span lang="en" data-lang="en">Skip to content</span><span lang="zh" data-lang="zh">跳到正文</span></a>
+<header class="topbar">
+  <button class="icon-btn menu" type="button" data-menu aria-label="Contents" aria-expanded="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="moonhelo">
+    <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M9 21L16 11l7 10" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="var(--accent-ink)"/></svg>
+    <span>moonhelo</span>
+  </a>
+  <nav class="toplinks">
+    <a class="toplinks__book" href="ch01-handles.html">01 · <span lang="en" data-lang="en">Data Structures</span><span lang="zh" data-lang="zh">数据结构</span></a><a href="../index.html#tracks">← <span lang="en" data-lang="en">All tutorials</span><span lang="zh" data-lang="zh">全部教程</span></a>
+  </nav>
+  <div class="topbar__end">
+    <div class="lang" data-lang-menu>
+      <button class="lang__btn" type="button" data-lang-toggle aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <span data-lang-current>en</span>
+        <svg class="lang__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <ul class="lang__list" role="listbox" aria-label="Language" hidden>
+        <li class="lang__opt" role="option" data-lang-option="en" aria-selected="true" tabindex="-1">en</li>
+        <li class="lang__opt" role="option" data-lang-option="zh" aria-selected="false" tabindex="-1">zh</li>
+      </ul>
+    </div>
+    <div class="theme-menu" data-theme-menu>
+      <button class="icon-btn" type="button" data-theme-toggle aria-haspopup="true" aria-expanded="false" aria-label="Switch theme"><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5" stroke-linecap="round"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" stroke-linejoin="round"/></svg></button>
+      <div class="theme-pop" role="menu" aria-label="Theme" hidden>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="system" aria-checked="true"><span lang="en" data-lang="en">System</span><span lang="zh" data-lang="zh">跟随系统</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="light" aria-checked="false"><span lang="en" data-lang="en">Light</span><span lang="zh" data-lang="zh">浅色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="dark" aria-checked="false"><span lang="en" data-lang="en">Dark</span><span lang="zh" data-lang="zh">深色</span></button>
+        <button class="theme-opt" type="button" role="menuitemradio" data-theme-option="scheduled" aria-checked="false"><span lang="en" data-lang="en">Scheduled</span><span lang="zh" data-lang="zh">定时切换</span></button>
+        <label class="theme-tz">
+          <span><span lang="en" data-lang="en">Timezone</span><span lang="zh" data-lang="zh">时区</span></span>
+          <input type="text" data-theme-tz placeholder="UTC" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+    </div>
+    <a class="icon-btn" href="https://github.com/moonbitstack/moonhelo" aria-label="Source on GitHub"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.88 2.34.67.07-.52.28-.88.51-1.08-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.08-1.87 3.76-3.66 3.96.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg></a>
+  </div>
+</header>
+
+<div class="shell">
+<aside class="sidebar" data-sidebar><nav aria-label="Chapters"><div class="side__book"><span class="side__book-num">01</span><strong><span lang="en" data-lang="en">Data Structures &amp; Algorithms</span><span lang="zh" data-lang="zh">数据结构与算法</span></strong></div><div class="side__head"><span><span lang="en" data-lang="en">Your progress</span><span lang="zh" data-lang="zh">阅读进度</span></span><span class="side__count" data-read-count data-book="algo" data-total="4">0 / 4</span><span class="side__bar" aria-hidden="true"><span data-read-bar></span></span></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Arenas &amp; streams</span><span lang="zh" data-lang="zh">句柄与流式</span></div><ul><li data-slug="ch01-handles"><a href="ch01-handles.html"><span class="n">01</span><span lang="en" data-lang="en">Handle arenas and transducers</span><span lang="zh" data-lang="zh">世代句柄与流式变换</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div><div class="side__group"><div class="side__label"><span lang="en" data-lang="en">Graphs &amp; proofs</span><span lang="zh" data-lang="zh">图算法与证明</span></div><ul><li data-slug="ch02-shortest-path"><a class="on" aria-current="page" href="ch02-shortest-path.html"><span class="n">02</span><span lang="en" data-lang="en">Step-by-step shortest paths</span><span lang="zh" data-lang="zh">最短路单步推演</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch03-semirings"><a href="ch03-semirings.html"><span class="n">03</span><span lang="en" data-lang="en">Semiring graph kernels</span><span lang="zh" data-lang="zh">半环图算法内核</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li><li data-slug="ch04-proofs"><a href="ch04-proofs.html"><span class="n">04</span><span lang="en" data-lang="en">Z3 bounds and invariant proofs</span><span lang="zh" data-lang="zh">Z3 边界与不变量证明</span><span class="tick" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></li></ul></div></nav></aside>
+  <main id="content" class="main">
+    <article class="doc">
+      <p class="crumb">01 · <span lang="en" data-lang="en">Data Structures</span><span lang="zh" data-lang="zh">数据结构</span> &nbsp;/&nbsp; <span lang="en" data-lang="en">Chapter 02</span><span lang="zh" data-lang="zh">第 02 章</span></p>
+      <h1><span class="h1__t" lang="en" data-lang="en">Step-by-step shortest paths</span><span class="h1__t" lang="zh" data-lang="zh">最短路单步推演</span></h1>
+      <p class="lead"><span lang="en" data-lang="en">Watch Dijkstra settle vertices and relax edges one step at a time, backed by compiled MoonBit.</span><span lang="zh" data-lang="zh">单步观察 Dijkstra 收敛节点与松弛边权，结果由编译后的 MoonBit 引擎实时给出。</span></p>
+<aside class="first-step"><b><span lang="en" data-lang="en">Try this first</span><span lang="zh" data-lang="zh">先试一试</span></b><div><span lang="en" data-lang="en">Step forward until path <code class="ic">0 -&gt; 4</code> drops from <code class="ic">9</code> to <code class="ic">6</code>, then step back one tick.</span><span lang="zh" data-lang="zh">逐步推进直到 <code class="ic">0 -&gt; 4</code> 距离从 <code class="ic">9</code> 降为 <code class="ic">6</code>，再后退一步查看松弛边。</span> <a href="#shortest-path"><span lang="en" data-lang="en">Shortest-path sandbox source</span><span lang="zh" data-lang="zh">最短路沙盒源码</span> →</a></div></aside>
+<section class="lab" id="lab" data-sandbox="algo"
+  data-plugin="guides/step.js?v=7b6268e967" data-export="stl_shortest_path">
+  <header><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 17l7-8m6 0 7 8m0 6-7 8m-6 0-7-8M11 20h18M7 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM33 16a4 4 0 1 1 0 8 4 4 0 1 1 0-8ZM20 30a4 4 0 1 1 0 8 4 4 0 1 1 0-8Z"/><path class="mark-accent" d="M16 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"/></svg><strong><span lang="en" data-lang="en">Step by step</span><span lang="zh" data-lang="zh">单步推演</span></strong><a class="source-link" href="#lab-source"><span lang="en" data-lang="en">Source</span><span lang="zh" data-lang="zh">源码</span> <span aria-hidden="true">↓</span></a>
+    <button type="button" data-reset><span lang="en" data-lang="en">Reset</span><span lang="zh" data-lang="zh">重置</span>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3.5 3v5h5M3.7 8a6.6 6.6 0 1 1 .3 5"/></svg>
+    </button></header>
+<div class="view-switch" data-scope="stl"><div class="choices" role="group" aria-label="Shortest path"><button type="button" data-style="graph" aria-pressed="true" data-style-pick data-lines="2 3 4 5 6"><span lang="en" data-lang="en">Graph</span><span lang="zh" data-lang="zh">有向图</span></button><button type="button" data-style="table" aria-pressed="false" data-style-pick data-lines="13 14 15 24 25"><span lang="en" data-lang="en">Distance table</span><span lang="zh" data-lang="zh">距离表</span></button></div><div data-hint="graph"><span lang="en" data-lang="en">Gold edges mark the shortest tree; filled nodes are settled.</span><span lang="zh" data-lang="zh">金边表示当前最短路树，实心节点表示距离已收敛。</span></div><div data-hint="table" hidden><span lang="en" data-lang="en">Compare rows per step; highlighted cells were relaxed.</span><span lang="zh" data-lang="zh">按步对比各列距离，高亮格为本步松弛更新项。</span></div></div>
+  <div data-stage></div>
+  <pre data-sb-out aria-live="polite"><span lang="en" data-lang="en">Loading…</span><span lang="zh" data-lang="zh">加载中…</span></pre>
+</section>
+<section id="shortest-path"><h2><span class="n">01</span><span lang="en" data-lang="en">Shortest-path sandbox source</span><span lang="zh" data-lang="zh">最短路沙盒源码</span></h2><div class="pbadges"><span class="pbadge" data-pattern="P08" tabindex="0"><span class="pbadge__id">P08</span><span class="pcard" role="tooltip"><span class="pcard__head">P08 · <span lang="en" data-lang="en">Generational Handle Arena</span><span lang="zh" data-lang="zh">世代句柄池</span></span><span class="pcard__lin">Flyweight / Handle Table</span><span class="pcard__body"><span lang="en" data-lang="en">Address dense arrays with <code class="ic">(index, generation)</code> handles instead of cyclic pointers.</span><span lang="zh" data-lang="zh">用紧凑数组与 <code class="ic">(index, generation)</code> 句柄替代指针环，防悬空引用。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Check generation before reading or mutating a slot.</span><span lang="zh" data-lang="zh">读写槽位前必须核验世代号。</span></span></span></span><span class="pbadge" data-pattern="P13" tabindex="0"><span class="pbadge__id">P13</span><span class="pcard" role="tooltip"><span class="pcard__head">P13 · <span lang="en" data-lang="en">Bounded Resource Envelope</span><span lang="zh" data-lang="zh">有界资源包络</span></span><span class="pcard__lin">Bulkhead / Guard</span><span class="pcard__body"><span lang="en" data-lang="en">Clamp page sizes, offsets, payloads, and timeouts at ingress with Z3-checked bounds.</span><span lang="zh" data-lang="zh">在入口对分页、负载与超时显式限界，并用 Z3 证明边界不变量。</span></span><span class="pcard__warn"><span lang="en" data-lang="en">Never pass unclamped external integers to SQL or allocators.</span><span lang="zh" data-lang="zh">禁止将未限界的外部整数直接传入 SQL 或内存分配。</span></span></span></span></div><p><span lang="en" data-lang="en">The lab above runs <code class="ic">stl_shortest_path</code> from <code class="ic">engine/src/stl.mbt</code> over a 5-node directed graph, clamping the target into <code class="ic">[0, 4]</code>:</span><span lang="zh" data-lang="zh">页首实验运行 <code class="ic">engine/src/stl.mbt</code> 的 <code class="ic">stl_shortest_path</code>，在 5 节点有向图上松弛最短路并将终点限制在 <code class="ic">[0, 4]</code>：</span></p><div class="code" data-code data-scope="stl" id="lab-source" tabindex="-1"><div class="code-tools"><div class="choices" role="group" aria-label="Shortest path"><button type="button" data-style="graph" aria-pressed="true" data-style-pick data-lines="2 3 4 5 6"><span lang="en" data-lang="en">Graph</span><span lang="zh" data-lang="zh">有向图</span></button><button type="button" data-style="table" aria-pressed="false" data-style-pick data-lines="13 14 15 24 25"><span lang="en" data-lang="en">Distance table</span><span lang="zh" data-lang="zh">距离表</span></button></div><a href="#lab" class="lab-link">↑ <span><span lang="en" data-lang="en">Back to the lab</span><span lang="zh" data-lang="zh">回到实验</span></span><span><span lang="en" data-lang="en">Lab</span><span lang="zh" data-lang="zh">实验</span></span></a></div><div class="pane" data-style="function"><div class="pane__bar"><span class="pane__file">engine/src/stl.mbt</span><button class="copy" type="button" data-wrap aria-pressed="false"><span lang="en" data-lang="en">Wrap</span><span lang="zh" data-lang="zh">折行</span></button><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="moonbit"><span data-line="1">  <span class="k">let</span> adj : <span class="t">Array</span>[<span class="t">Array</span>[(<span class="t">Int</span>, <span class="t">Int</span>)]] = [</span>
+<span data-line="2">    [(<span class="num">1</span>, <span class="num">2</span>), (<span class="num">2</span>, <span class="num">5</span>)],</span>
+<span data-line="3">    [(<span class="num">2</span>, <span class="num">1</span>), (<span class="num">3</span>, <span class="num">4</span>)],</span>
+<span data-line="4">    [(<span class="num">3</span>, <span class="num">1</span>), (<span class="num">4</span>, <span class="num">6</span>)],</span>
+<span data-line="5">    [(<span class="num">4</span>, <span class="num">2</span>)],</span>
+<span data-line="6">    [],</span>
+<span data-line="7">  ]</span>
+<span data-line="8">  dist[<span class="num">0</span>] = <span class="num">0</span></span>
+<span data-line="9">  <span class="k">for</span> _ <span class="k">in</span> <span class="num">0..</span>&lt;n {</span>
+<span data-line="10">    <span class="k">let</span> <span class="k">mut</span> u = -<span class="num">1</span></span>
+<span data-line="11">    <span class="k">let</span> <span class="k">mut</span> best = inf</span>
+<span data-line="12">    <span class="k">for</span> i <span class="k">in</span> <span class="num">0..</span>&lt;n {</span>
+<span data-line="13">      <span class="k">if</span> !used[i] &amp;&amp; dist[i] &lt; best {</span>
+<span data-line="14">        best = dist[i]</span>
+<span data-line="15">        u = i</span>
+<span data-line="16">      }</span>
+<span data-line="17">    }</span>
+<span data-line="18">    <span class="k">if</span> u &lt; <span class="num">0</span> {</span>
+<span data-line="19">      <span class="k">break</span></span>
+<span data-line="20">    }</span>
+<span data-line="21">    used[u] = <span class="k">true</span></span>
+<span data-line="22">    <span class="k">for</span> edge <span class="k">in</span> adj[u] {</span>
+<span data-line="23">      <span class="k">let</span> (v, w) = edge</span>
+<span data-line="24">      <span class="k">if</span> dist[u] + w &lt; dist[v] {</span>
+<span data-line="25">        dist[v] = dist[u] + w</span>
+<span data-line="26">      }</span>
+<span data-line="27">    }</span>
+<span data-line="28">  }</span></code></pre></div></div></section>
+<section id="try"><h2><span class="n">02</span><span lang="en" data-lang="en">Exercises</span><span lang="zh" data-lang="zh">练习</span></h2><div class="code term" data-code><div class="pane__bar"><span class="pane__file">shell</span><button class="copy" type="button" data-copy><span lang="en" data-lang="en">Copy</span><span lang="zh" data-lang="zh">复制</span></button></div><pre tabindex="0"><code data-lang="shell"><span class="prompt">$ </span>python3 scripts/build_engine.py</code></pre></div><div class="try"><h3><span lang="en" data-lang="en">Two checks</span><span lang="zh" data-lang="zh">两项练习</span></h3><ol><li><span lang="en" data-lang="en">Check <code class="ic">adj</code> in <code class="ic">engine/src/stl.mbt</code>: confirm <code class="ic">0 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 4</code> costs <code class="ic">6</code> while <code class="ic">0 -&gt; 2 -&gt; 4</code> costs <code class="ic">11</code>.</span><span lang="zh" data-lang="zh">对照 <code class="ic">engine/src/stl.mbt</code> 的邻接表，核算 <code class="ic">0 -&gt; 1 -&gt; 2 -&gt; 3 -&gt; 4</code> 代价为 <code class="ic">6</code>，优于 <code class="ic">0 -&gt; 2 -&gt; 4</code> 的 <code class="ic">11</code>。</span></li><li><span lang="en" data-lang="en">Set target to <code class="ic">-1</code> and <code class="ic">5</code> in the lab slider to confirm <code class="ic">[0, 4]</code> clamping.</span><span lang="zh" data-lang="zh">在沙盒滑块中测试终点 <code class="ic">-1</code> 与 <code class="ic">5</code>，验证 <code class="ic">[0, 4]</code> 边界钳制。</span></li></ol></div></section>
+<p><a class="return" href="#lab">↑ <span lang="en" data-lang="en">Back to the lab</span><span lang="zh" data-lang="zh">回到实验</span></a></p>
+<nav class="pager" aria-label="Chapters"><a class="pager__link" href="ch01-handles.html"><span class="pager__dir"><span lang="en" data-lang="en">Previous</span><span lang="zh" data-lang="zh">上一章</span></span><span class="pager__title"><span lang="en" data-lang="en">Handle arenas and transducers</span><span lang="zh" data-lang="zh">世代句柄与流式变换</span></span></a><a class="pager__link next" href="ch03-semirings.html"><span class="pager__dir"><span lang="en" data-lang="en">Next</span><span lang="zh" data-lang="zh">下一章</span></span><span class="pager__title"><span lang="en" data-lang="en">Semiring graph kernels</span><span lang="zh" data-lang="zh">半环图算法内核</span></span></a></nav>
+    </article>
+<footer class="foot"><span>Apache-2.0</span><a href="https://github.com/moonbitstack/moonhelo">github.com/moonbitstack/moonhelo</a><a class="foot__edit" href="https://github.com/moonbitstack/moonhelo/edit/master/docs/content/books/algo/ch02-shortest-path.json"><span lang="en" data-lang="en">Edit this page</span><span lang="zh" data-lang="zh">编辑此页</span></a><span class="foot__end"><span lang="en" data-lang="en">Chapter 02 of 04</span><span lang="zh" data-lang="zh">第 02 章 / 共 04 章</span></span></footer>
+  </main>
+<aside class="toc" aria-label="On this page"><div class="toc__label"><span lang="en" data-lang="en">On this page</span><span lang="zh" data-lang="zh">本页目录</span></div><a href="#lab" class="toc-lab"><span lang="en" data-lang="en">Live lab</span><span lang="zh" data-lang="zh">交互实验</span></a><ol><li><a href="#shortest-path"><span lang="en" data-lang="en">Shortest-path sandbox source</span><span lang="zh" data-lang="zh">最短路沙盒源码</span></a></li><li><a href="#try"><span lang="en" data-lang="en">Exercises</span><span lang="zh" data-lang="zh">练习</span></a></li></ol></aside>
+</div>
+<script src="../assets/site.js?v=a4e4ad7bd7"></script><script type="module" src="../assets/lab.js?v=19ff65baf3"></script>
+</body>
+</html>

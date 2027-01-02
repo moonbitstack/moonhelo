@@ -1,0 +1,155 @@
+{
+  "num": "01",
+  "title": { "en": "Asset handles, loop phases, and input", "zh": "资源句柄、帧阶段与输入缓冲" },
+  "lead": {
+    "en": "A deterministic game loop fixes its tick rate, references assets by generational handles, samples immutable inputs, and drains typed events at tick end.",
+    "zh": "确定性游戏循环固定步长、以世代句柄管理资源、每帧采样不可变输入，并在帧末统一消费类型化事件。"
+  },
+  "foot": { "en": "Chapter 01 of 06", "zh": "第 01 章 / 共 06 章" },
+  "sections": [
+    {
+      "id": "stack",
+      "patterns": ["P08", "P11", "P09"],
+      "title": { "en": "Deterministic engine stack", "zh": "确定性引擎模块" },
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            { "en": "Package", "zh": "包" },
+            { "en": "Role", "zh": "职责" },
+            { "en": "Determinism rule", "zh": "确定性约束" }
+          ],
+          "rows": [
+            [
+              { "en": "`moonecs`", "zh": "`moonecs`" },
+              { "en": "World, `schedule()`, `access()`, `pair()` queries", "zh": "ECS 世界、`schedule()`、`access()` 与关系查询" },
+              { "en": "Identical entity iteration order on all peers", "zh": "各端实体遍历顺序一致" }
+            ],
+            [
+              { "en": "`moongame`", "zh": "`moongame`" },
+              { "en": "`app`, `asset`, `d2`, `d3`, `input`, `phys`, `scene`", "zh": "`app`、`asset`、`d2`、`d3`、`input`、`phys`、`scene`" },
+              { "en": "Fixed `default_app(fixed_dt=1.0 / 60.0)`", "zh": "固定步长 `default_app(fixed_dt=1.0 / 60.0)`" }
+            ],
+            [
+              { "en": "`moongfx` / `moon3d`", "zh": "`moongfx` / `moon3d`" },
+              { "en": "Scene graph, cameras, PBR/toon shaders, post-processing", "zh": "场景图、摄像机、PBR/卡通着色与后处理" },
+              { "en": "Reads snapshots; never mutates simulation", "zh": "只读快照，不反向修改仿真状态" }
+            ],
+            [
+              { "en": "`moonphys` / `moonskel`", "zh": "`moonphys` / `moonskel`" },
+              { "en": "`world2d`, `world3d`, FK/IK solvers, dual-quat skinning", "zh": "`world2d`、`world3d`、FK/IK 求解与双四元数蒙皮" },
+              { "en": "Fixed `dt`, no wall-clock delta", "zh": "固定 `dt`，禁用系统时钟间隔" }
+            ],
+            [
+              { "en": "`moongltf`", "zh": "`moongltf`" },
+              { "en": "glTF/GLB meshes, textures, meshopt, normals, tangents", "zh": "glTF/GLB 网格、贴图、meshopt、法线与切线" },
+              { "en": "Validated URIs and bounded decode sizes", "zh": "校验 URI 并限制解码上限" }
+            ],
+            [
+              { "en": "`moonpath` / `moonmind`", "zh": "`moonpath` / `moonmind`" },
+              { "en": "Navmesh pathfinding, steering, behavior trees, GOAP", "zh": "寻路避障、行为树与 GOAP" },
+              { "en": "Seeded PRNG only", "zh": "仅使用显式种子伪随机数" }
+            ],
+            [
+              { "en": "`moonaudio` / `moonroll`", "zh": "`moonaudio` / `moonroll`" },
+              { "en": "Spatial audio mixing & rollback netcode", "zh": "空间混音与回滚联机" },
+              { "en": "Frame state hashes match across peers", "zh": "各端每帧状态哈希一致" }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lifecycle-assets",
+      "patterns": ["P08", "P01"],
+      "title": { "en": "Assets and loop phases", "zh": "资源句柄与帧生命周期" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moongame/asset` manages textures, atlases, glTF meshes, and audio clips through generational handles, resolving loads at boot and freeing scene assets on exit:",
+            "zh": "`moongame/asset` 用世代句柄管理贴图、图集、网格与音效，启动期集中加载，退出场景时按序释放："
+          }
+        },
+        {
+          "type": "table",
+          "head": [
+            { "en": "Phase", "zh": "阶段" },
+            { "en": "Cadence", "zh": "频率" },
+            { "en": "Work", "zh": "职责" }
+          ],
+          "rows": [
+            [
+              { "en": "`init`", "zh": "`init`" },
+              { "en": "Once at boot", "zh": "启动一次" },
+              { "en": "Create ECS world, register assets, spawn scene", "zh": "创建 ECS 世界、注册资源并生成初始实体" }
+            ],
+            [
+              { "en": "`input`", "zh": "`input`" },
+              { "en": "Per frame", "zh": "每帧" },
+              { "en": "Sample keys/gamepad into an immutable input snapshot", "zh": "采样键鼠与手柄为不可变输入快照" }
+            ],
+            [
+              { "en": "`fixed_update`", "zh": "`fixed_update`" },
+              { "en": "Fixed `1/60s`", "zh": "固定 `1/60s`" },
+              { "en": "Step physics, AI, collisions, particles, timers", "zh": "推进物理、AI、碰撞、粒子与计时器" }
+            ],
+            [
+              { "en": "`update`", "zh": "`update`" },
+              { "en": "Render delta", "zh": "渲染帧" },
+              { "en": "Interpolate camera, lay out HUD, trigger audio", "zh": "摄像机插值、HUD 布局与音效触发" }
+            ],
+            [
+              { "en": "`render`", "zh": "`render`" },
+              { "en": "Dirty frames", "zh": "脏帧" },
+              { "en": "Submit read-only frame to CPU or GPU backend", "zh": "向 CPU 或 GPU 后端提交只读帧" }
+            ],
+            [
+              { "en": "`shutdown`", "zh": "`shutdown`" },
+              { "en": "Once on exit", "zh": "退出一次" },
+              { "en": "Release scene handles, flush saves, close audio", "zh": "释放场景句柄、落盘存档并关闭音频" }
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/lifecycle.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let app = @moongame.default_app(fixed_dt=1.0 / 60.0)\nlet world = @moonecs.world()\nlet sched = @moonecs.schedule()"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input-events",
+      "patterns": ["P04", "P01"],
+      "title": { "en": "Input buffering and deferred events", "zh": "输入缓冲与延迟事件队列" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moongame/input` maps raw keys to actions (`Jump`, `MoveLeft`, `Attack`), supporting jump buffering and coyote time from frame edge timestamps. Systems push typed events during `fixed_update` and drain them at tick end:",
+            "zh": "`moongame/input` 将物理按键映射为玩法动作（`Jump`、`MoveLeft`、`Attack`），按边沿帧号支持落地前预输入与离台起跳宽限；各系统在 `fixed_update` 内写入类型化事件，帧末统一消费："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/events.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "enum GameEvent {\n  Hit(entity : Int, damage : Int)\n  Scored(points : Int)\n  StageClear\n}\n\nfn drain_events(events : Array[GameEvent], on_event : (GameEvent) -> Unit) -> Unit {\n  for ev in events {\n    on_event(ev)\n  }\n  events.clear()\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

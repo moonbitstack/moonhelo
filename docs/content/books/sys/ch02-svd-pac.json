@@ -1,0 +1,44 @@
+{
+  "num": "02",
+  "title": { "en": "SVD codegen and SMT layout checks", "zh": "SVD 生成与 SMT 位域校验" },
+  "lead": {
+    "en": "Parse vendor SVD or IP-XACT XML, verify bitfields and register offsets have zero overlap via SMT, and emit a typed Peripheral Access Crate.",
+    "zh": "解析厂商 SVD 或 IP-XACT XML，经 SMT 证明位域与寄存器地址无重叠后再生成强类型 PAC。"
+  },
+  "foot": { "en": "Chapter 02 of 05", "zh": "第 02 章 / 共 05 章" },
+  "sections": [
+    {
+      "id": "svd-pac",
+      "patterns": ["P07", "P13"],
+      "title": { "en": "Parse, verify, and emit PAC", "zh": "解析、核验与代码生成" },
+      "blocks": [
+        {
+          "type": "p",
+          "text": {
+            "en": "`moonreg` verifies bit ranges inside a register word and byte spans across a peripheral block before writing generated accessors:",
+            "zh": "`moonreg` 先检查单寄存器内的位域范围与外设基址内的字节跨度，确认无重叠再输出访问代码："
+          }
+        },
+        {
+          "type": "code",
+          "variants": [
+            {
+              "style": "function",
+              "file": "guide/svd_pac.mbt",
+              "lang": "moonbit",
+              "check": "skip",
+              "code": "let dev = @moonreg.parse_svd(svd_xml)\nlet safe_fields = @moonreg.verify_fields_smt(\n  [(\"EN\", 0, 1), (\"MODE\", 1, 2), (\"IRQ\", 4, 1)],\n  word_bits=32,\n)\nlet safe_layout = @moonreg.verify_layout_smt(\n  [(\"CTRL\", 0L, 4L), (\"STAT\", 4L, 4L), (\"TX\", 8L, 4L)],\n  0x100L,\n)\nlet pac_src = @moonreg.generate_pac(dev)"
+            }
+          ]
+        },
+        {
+          "type": "know",
+          "title": { "en": "Takeaways", "zh": "本章要点" },
+          "items": [
+            { "en": "Catch vendor SVD typos with `verify_fields_smt` and `verify_layout_smt` before generating code.", "zh": "在代码生成前用 SMT 拦截厂商 SVD 中的位域或偏移错误。" }
+          ]
+        }
+      ]
+    }
+  ]
+}

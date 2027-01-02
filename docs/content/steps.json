@@ -1,77 +1,192 @@
 {
-  "ch01-service": {
-    "section": "run",
-    "en": "[Set up the toolchain](index.html#setup), start the server, and `curl localhost:12000/ping` for `pong`.",
-    "zh": "完成[环境准备](index.html#setup)，启动服务，请求 `/ping` 确认返回 `pong`。"
+  "algo/ch01-handles": {
+    "section": "streams",
+    "en": "Switch between `Iterator pipeline` and `Indexed scan` to compare single-pass arena traversal.",
+    "zh": "切换 `迭代器链式` 与 `下标扫描`，对比紧凑句柄池的单遍遍历写法。"
   },
-  "ch02-spec": {
-    "section": "model",
-    "en": "Trace `name` from `greet.api` to `models.mbt` and `models.g.mbt`.",
-    "zh": "从 `greet.api` 追踪 `name` 字段到 `models.mbt` 与 `models.g.mbt`。"
-  },
-  "ch03-rows": {
-    "section": "query",
-    "en": "Switch across all four query tabs for note `1`, then check what a missing ID returns.",
-    "zh": "切换四种查询写法读取笔记 `1`，再核对查无此行时的返回值。"
-  },
-  "ch04-surfaces": {
-    "section": "call",
-    "en": "Fetch `/openapi.json`, then POST `{ greeting(name: \"Ada\") }` to `/graphql`.",
-    "zh": "读取 `/openapi.json`，再向 `/graphql` 发送 `{ greeting(name: \"Ada\") }`。"
-  },
-  "ch05-rpc": {
-    "section": "discover",
-    "en": "Run `grpcurl list` and `describe` on port `12001` before calling `SayHello`.",
-    "zh": "对 `12001` 端口依次执行 `grpcurl list`、`describe` 与 `SayHello`。"
-  },
-  "ch06-assembly": {
-    "section": "log",
-    "en": "Run `04-access-log` and confirm both `200` and `404` requests emit a log line.",
-    "zh": "运行 `04-access-log`，确认 `200` 与 `404` 均输出访问日志。"
-  },
-  "ch07-stopping": {
-    "section": "interrupt",
-    "en": "Run `01-lifecycle` and verify teardown order, `GOAWAY`, and checkpoint resume.",
-    "zh": "运行 `01-lifecycle`，核对倒序停机、`GOAWAY` 与检查点恢复。"
-  },
-  "ch08-tour": {
-    "section": "lines",
-    "en": "Run `00-nine-in-one` and match each line to the [stack table](index.html#stack).",
-    "zh": "运行 `00-nine-in-one`，将输出与[首页分层表](index.html#stack)逐行对应。"
-  },
-  "ch09-edges": {
-    "section": "refuse",
-    "en": "Run `05-production` and locate the schema and JWT guards that reject bad requests.",
-    "zh": "运行 `05-production`，找出拦截非法请求体与缺失令牌的入口规则。"
-  },
-  "ch10-map": {
-    "section": "next",
-    "en": "Compare the four client protocols below, then pick a sibling [learning track](index.html#tracks).",
-    "zh": "对照下方四种客户端调用，再选一条[教程轨道](index.html#tracks)继续。"
-  },
-  "track-ui": {
-    "section": "split-preview",
-    "en": "Set count to `13` and switch DOM, Canvas, and TTY: the meter caps at `12` while count stays `13`.",
-    "zh": "将计数设为 `13` 并切换三种视图：进度条封顶 `12` 格，计数值保持 `13`。"
-  },
-  "track-ai": {
-    "section": "dag-cell",
-    "en": "Hold samples fixed and move temperature: only `score` recomputes.",
-    "zh": "固定样本数并调节温度：只有 `score` 重算，`mean` 不变。"
-  },
-  "track-stl": {
+  "algo/ch02-shortest-path": {
     "section": "shortest-path",
     "en": "Step forward until path `0 -> 4` drops from `9` to `6`, then step back one tick.",
     "zh": "逐步推进直到 `0 -> 4` 距离从 `9` 降为 `6`，再后退一步查看松弛边。"
   },
-  "track-game": {
+  "algo/ch03-semirings": {
+    "section": "kernels",
+    "en": "Toggle `Shortest path`, `Reachability`, and `Widest bottleneck` to see one relaxation loop swap algebras.",
+    "zh": "在 `最短路`、`可达性` 与 `最大瓶颈` 间切换，观察同一松弛循环如何更换半环代数。"
+  },
+  "algo/ch04-proofs": {
+    "section": "proof-bounds",
+    "en": "Run `moon prove src/laws` to check `clamp_track_index` and `next_greet_offset` across all `Int32` inputs.",
+    "zh": "运行 `moon prove src/laws`，对全体 `Int32` 输入核验 `clamp_track_index` 与 `next_greet_offset`。"
+  },
+  "backend/ch01-service": {
+    "section": "run",
+    "en": "[Set up the toolchain](../index.html#setup), start the server, and `curl localhost:12000/ping` for `pong`.",
+    "zh": "完成[环境准备](../index.html#setup)，启动服务，请求 `/ping` 确认返回 `pong`。"
+  },
+  "backend/ch02-spec": {
+    "section": "model",
+    "en": "Trace `name` from `greet.api` to `models.mbt` and `models.g.mbt`.",
+    "zh": "从 `greet.api` 追踪 `name` 字段到 `models.mbt` 与 `models.g.mbt`。"
+  },
+  "backend/ch03-rows": {
+    "section": "query",
+    "en": "Switch across all four query tabs for note `1`, then check what a missing ID returns.",
+    "zh": "切换四种查询写法读取笔记 `1`，再核对查无此行时的返回值。"
+  },
+  "backend/ch04-surfaces": {
+    "section": "call",
+    "en": "Fetch `/openapi.json`, then POST `{ greeting(name: \"Ada\") }` to `/graphql`.",
+    "zh": "读取 `/openapi.json`，再向 `/graphql` 发送 `{ greeting(name: \"Ada\") }`。"
+  },
+  "backend/ch05-rpc": {
+    "section": "discover",
+    "en": "Run `grpcurl list` and `describe` on port `12001` before calling `SayHello`.",
+    "zh": "对 `12001` 端口依次执行 `grpcurl list`、`describe` 与 `SayHello`。"
+  },
+  "backend/ch06-assembly": {
+    "section": "log",
+    "en": "Run `04-access-log` and confirm both `200` and `404` requests emit a log line.",
+    "zh": "运行 `04-access-log`，确认 `200` 与 `404` 均输出访问日志。"
+  },
+  "backend/ch07-stopping": {
+    "section": "interrupt",
+    "en": "Run `01-lifecycle` and verify teardown order, `GOAWAY`, and checkpoint resume.",
+    "zh": "运行 `01-lifecycle`，核对倒序停机、`GOAWAY` 与检查点恢复。"
+  },
+  "backend/ch08-tour": {
+    "section": "lines",
+    "en": "Run `00-nine-in-one` and match each line to the [stack table](../index.html#stack).",
+    "zh": "运行 `00-nine-in-one`，将输出与[首页分层表](../index.html#stack)逐行对应。"
+  },
+  "backend/ch09-edges": {
+    "section": "refuse",
+    "en": "Run `05-production` and locate the schema and JWT guards that reject bad requests.",
+    "zh": "运行 `05-production`，找出拦截非法请求体与缺失令牌的入口规则。"
+  },
+  "backend/ch10-map": {
+    "section": "outside",
+    "en": "Switch across REST, GraphQL, gRPC, and MCP clients, then run `06-clients`.",
+    "zh": "切换对照 REST、GraphQL、gRPC 与 MCP 四种客户端写法，再运行 `06-clients`。"
+  },
+  "ui/ch01-surfaces": {
+    "section": "split-preview",
+    "en": "Set count to `13` and switch DOM, Canvas, and TTY: the meter caps at `12` while count stays `13`.",
+    "zh": "将计数设为 `13` 并切换三种视图：进度条封顶 `12` 格，计数值保持 `13`。"
+  },
+  "ui/ch02-mwcz": {
+    "section": "mwcz-dual",
+    "en": "Switch `Dual`, `CPU`, and `GPU`, then trace how `(revision, mode)` skips idle frames.",
+    "zh": "切换 `双后端`、`CPU` 与 `GPU`，查看 `(revision, mode)` 如何跳过空闲重绘。"
+  },
+  "ui/ch03-dbmux": {
+    "section": "dbmux-state",
+    "en": "Inspect `Command` and run `moon test --target native -C examples/dbmux` offline.",
+    "zh": "查看 `Command` 枚举并在离线环境运行 `moon test --target native -C examples/dbmux`。"
+  },
+  "ui/ch04-workbench": {
+    "section": "packages",
+    "en": "Match `moonpane`, `moondash`, and `moonvite` to your workbench layout and build loop.",
+    "zh": "对照 `moonpane`、`moondash` 与 `moonvite`，梳理分栏工作台与热更新链路。"
+  },
+  "sci/ch01-vectors": {
+    "section": "kernels",
+    "en": "Switch `Vector pipeline` and `Tiled block` to compare row folds with cache-blocked loops.",
+    "zh": "切换 `向量管道` 与 `缓存分块`，对比行折叠与分块矩阵循环。"
+  },
+  "sci/ch02-frames": {
+    "section": "agg",
+    "en": "Compare `Eager scan` and `Fused plan` on the same typed revenue column.",
+    "zh": "在同一组强类型数值列上对比 `即时列扫描` 与 `融合计划`。"
+  },
+  "sci/ch03-stats-opt": {
+    "section": "stack",
+    "en": "Map `moonstat`, `moonopt`, `moonsym`, and `moonsmt` by input shape and output guarantees.",
+    "zh": "按输入形态与求解保证对照 `moonstat`、`moonopt`、`moonsym` 与 `moonsmt`。"
+  },
+  "sci/ch04-plot": {
+    "section": "series-lab",
+    "en": "Raise `Window` from `1` to `8` and watch the smoothed peak drop while raw samples stay fixed.",
+    "zh": "将滑动窗口从 `1` 调至 `8`，观察平滑曲线与峰值下降而原始样本保持不变。"
+  },
+  "ai/ch01-ml": {
+    "section": "features",
+    "en": "Follow how `moonft` prepares numeric features before `moonml` fits and `mooneval` scores.",
+    "zh": "沿着特征工程到评估的顺序，对照 `moonft`、`moonml` 与 `mooneval` 的接口边界。"
+  },
+  "ai/ch02-dl-jax": {
+    "section": "autograd",
+    "en": "Compare pure function transforms in `moonjax` with stateful layer modules in `moondl`.",
+    "zh": "对照 `moonjax` 的纯函数变换与 `moondl` 的网络层和优化器组织。"
+  },
+  "ai/ch03-rl-gl": {
+    "section": "envs",
+    "en": "Check how seeded `Env` rollouts in `moonrl` and CSR message passing in `moongl` stay reproducible.",
+    "zh": "查看 `moonrl` 固定种子采样与 `moongl` 稀疏邻接聚合如何保证复现。"
+  },
+  "ai/ch04-infer-dag": {
+    "section": "dag-cell",
+    "en": "Hold samples fixed and move temperature: only `score` recomputes.",
+    "zh": "固定样本数并调节温度：只有 `score` 重算，`mean` 不变。"
+  },
+  "ai/ch05-agents-mcp": {
+    "section": "mcp-tool",
+    "en": "Switch `#mcp.tool`, `Provider`, and `mcp.tool`, then run `01-lifecycle` and `06-clients`.",
+    "zh": "切换三种 MCP 工具写法，并运行 `01-lifecycle` 与 `06-clients` 验证恢复与调用。"
+  },
+  "game/ch01-loop": {
+    "section": "lifecycle-assets",
+    "en": "Trace one tick from `input` snapshot through `fixed_update` to deferred `GameEvent` draining.",
+    "zh": "顺着单帧时钟，从输入快照经 `fixed_update` 追踪到帧末 `GameEvent` 消费。"
+  },
+  "game/ch02-2d": {
+    "section": "sprites-particles-hud",
+    "en": "Check how pre-allocated `Particle` slots avoid per-tick heap allocation in the 2D loop.",
+    "zh": "查看预分配 `Particle` 槽位如何在 2D 帧循环内实现零堆分配。"
+  },
+  "game/ch03-phys-skel": {
+    "section": "collision-skeleton",
+    "en": "Pair `@moonphys.world2d` contact steps with `@moonskel.two_bone_ik_2d` limb solving.",
+    "zh": "对照 `@moonphys.world2d` 碰撞步进与 `@moonskel.two_bone_ik_2d` 骨骼解算。"
+  },
+  "game/ch04-3d": {
+    "section": "scene3d-camera",
+    "en": "Walk through scene graph setup, glTF decoding, frustum culling, and camera projection.",
+    "zh": "顺次核对 3D 场景图、glTF 解码、视锥剔除与摄像机投影。"
+  },
+  "game/ch05-rollback": {
     "section": "rollback-hash",
     "en": "Bookmark a frame, change `dx`, then rewind and verify position and hash match.",
     "zh": "记录当前帧，修改 `dx` 后回退，确认位置与哈希恢复原值。"
   },
-  "track-sys": {
+  "game/ch06-render": {
+    "section": "snapshot-render",
+    "en": "Toggle `Dual`, `CPU`, and `GPU` presentation without mutating simulation state.",
+    "zh": "在只读帧快照上切换 `双后端`、`CPU` 与 `GPU` 渲染器。"
+  },
+  "sys/ch01-registers": {
+    "section": "phantom-mmio",
+    "en": "Inspect how `Reg[RO, UInt32]` rejects writes at compile time before hardware runs.",
+    "zh": "查看 `Reg[RO, UInt32]` 如何在编译期直接拦截只读寄存器误写。"
+  },
+  "sys/ch02-svd-pac": {
+    "section": "svd-pac",
+    "en": "Trace SVD parsing, SMT overlap verification, and typed PAC code generation.",
+    "zh": "依次核对 SVD 解析、SMT 位域无重叠验证与强类型 PAC 生成。"
+  },
+  "sys/ch03-simbus": {
     "section": "simbus-fsm",
     "en": "Click Open, Write RO, Close, and Clear while watching `0x04` bits `b1` and `b2`.",
     "zh": "依次点击打开、写只读位、关闭、清零，观察 `0x04` 的 `b1` 与 `b2` 位。"
+  },
+  "sys/ch04-dma": {
+    "section": "dma-layout",
+    "en": "Check alignment, `MutByteSlice` bounds, and ownership bit write ordering.",
+    "zh": "逐项核对 DMA 对齐粒度、`MutByteSlice` 边界与归属位写入顺序。"
+  },
+  "sys/ch05-bare-qemu": {
+    "section": "bare-qemu",
+    "en": "Switch `Host` and `QEMU` runners, then run `moon prove src/laws`.",
+    "zh": "切换 `宿主机` 与 `QEMU` 入口，再运行 `moon prove src/laws` 核验状态不变量。"
   }
 }
