@@ -3,17 +3,17 @@
   "cover": {
     "title": { "en": "Hello, MoonBit Stack.", "zh": "你好，MoonBit Stack。" },
     "lead": {
-      "en": "Build a service from its first request, trace a shortest path, or rewind a game frame. Explore the stack through code you can run.",
-      "zh": "从第一条请求搭起服务，逐步推演最短路径，或回放游戏中的一帧。用能运行的代码，读懂 MoonBit 技术栈。"
+      "en": "Six runnable tracks across UI, AI, backend services, graph algorithms, games, and bare-metal drivers.",
+      "zh": "六条可运行教程轨：前端界面、AI 科学计算、后端服务、图算法、游戏引擎与底层驱动。"
     }
   },
   "skins": ["draft", "notebook", "ledger", "chalk", "raster", "bench"],
   "guides": {
     "split": { "name": { "en": "Live preview", "zh": "分栏预览" }, "export": "ui_render" },
     "dag": { "name": { "en": "Reactive cells", "zh": "响应式单元格" }, "export": "ai_eval_dag" },
-    "read": { "name": { "en": "Guided reading", "zh": "分章精读" } },
-    "step": { "name": { "en": "Step by step", "zh": "算法步进" }, "export": "stl_shortest_path" },
-    "canvas": { "name": { "en": "Frame replay", "zh": "帧回放" }, "export": "game_step_hash" },
+    "read": { "name": { "en": "Guided reading", "zh": "分章阅读" } },
+    "step": { "name": { "en": "Step by step", "zh": "单步推演" }, "export": "stl_shortest_path" },
+    "canvas": { "name": { "en": "Frame replay", "zh": "逐帧回放" }, "export": "game_step_hash" },
     "simbus": { "name": { "en": "Bus simulator", "zh": "总线仿真" }, "export": "sys_simbus_step" }
   },
   "tracks": [

@@ -33,6 +33,36 @@
       ]
     },
     {
+      "id": "mcp",
+      "blocks": [
+        {
+          "type": "code",
+          "paradigm": "mcp",
+          "default": "annotation",
+          "variants": [
+            {
+              "style": "annotation",
+              "file": "src/examples/06-clients/tools.mbt",
+              "lang": "moonbit",
+              "code": "#mcp.tool(description=\"Greet someone by name\")\nfn greet(name : String) -> String {\n  \"Hello, \" + name\n}\n\nfn annotated_greeter() -> @moonmcp.Server {\n  let mcp = @moonmcp.Server::new(\"greet\", version=\"0.1.0\")\n  register(mcp)\n  mcp\n}"
+            },
+            {
+              "style": "type",
+              "file": "src/examples/06-clients/provider.mbt",
+              "lang": "moonbit",
+              "code": "struct GreetProvider {}\n\nimpl @moonmcp.Provider for GreetProvider with fn tools(_self) {\n  [\n    @moonmcp.Tool::new(\n      \"greet\",\n      description=\"Greet someone by name\",\n      parameters={\n        \"type\": \"object\",\n        \"properties\": { \"name\": { \"type\": \"string\" } },\n        \"required\": [\"name\"],\n      },\n      run_fn=args => {\n        let name = match args.get(\"name\") {\n          Some(String(name)) => name\n          _ => \"stranger\"\n        }\n        @moonmcp.ToolResult::new(content=[@moonmcp.text_block(\"Hello, \" + name)])\n      },\n    ) catch {\n      e => abort(\"greet: \\{e}\")\n    },\n  ]\n}"
+            },
+            {
+              "style": "function",
+              "file": "src/examples/06-clients/main.mbt",
+              "lang": "moonbit",
+              "code": "fn greeter() -> @moonmcp.Server {\n  let mcp = @moonmcp.Server::new(\"greet\", version=\"0.1.0\")\n  mcp.tool(\n    \"greet\",\n    args => {\n      let name = match args.get(\"name\") {\n        Some(String(name)) => name\n        _ => \"stranger\"\n      }\n      Json::string(\"Hello, \" + name)\n    },\n    description=\"Greet someone by name\",\n    input_schema={\n      \"type\": \"object\",\n      \"properties\": { \"name\": { \"type\": \"string\" } },\n      \"required\": [\"name\"],\n    },\n  )\n  mcp\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "client",
       "blocks": [
         {
@@ -40,10 +70,22 @@
           "paradigm": "client",
           "variants": [
             {
+              "style": "rest",
+              "file": "src/examples/06-clients/main.mbt",
+              "lang": "moonbit",
+              "code": "    let http = @moonfetch.Client::new(base_url=base)\n    let made = http.post(\n      \"/users\",\n      body=@moonfetch.Body::Json({ \"name\": \"Ada\" }),\n    )\n    let read = http.get(\"/users/1\")"
+            },
+            {
               "style": "graphql",
               "file": "src/examples/06-clients/main.mbt",
               "lang": "moonbit",
               "code": "    let field = http.post(\n      \"/graphql\",\n      body=@moonfetch.Body::Json({ \"query\": \"{ greeting(name: \\\"Ada\\\") }\" }),\n    )"
+            },
+            {
+              "style": "grpc",
+              "file": "src/rpc/greeter_test.mbt",
+              "lang": "moonbit",
+              "code": "    let reply = ch.unary(\"/greet.Greeter/SayHello\", @rpc.hello_request(\"Ada\"))\n    assert_eq(reply.grpc_status, 0)"
             },
             {
               "style": "mcp",
@@ -53,8 +95,8 @@
             }
           ],
           "note": {
-            "en": "Run `moon run src/examples/06-clients --target native` and compare the two replies for Ada.",
-            "zh": "运行 `moon run src/examples/06-clients --target native`，对比两条路径对 Ada 的问候。"
+            "en": "Run `moon run src/examples/06-clients --target native` to execute the HTTP, GraphQL, and MCP calls.",
+            "zh": "运行 `moon run src/examples/06-clients --target native` 执行 HTTP、GraphQL 与 MCP 调用。"
           }
         }
       ]

@@ -1,30 +1,22 @@
 {
   "num": "02",
-  "title": {
-    "en": "One spec, one model",
-    "zh": "一份描述，一个模型"
-  },
+  "title": { "en": "One spec, one model", "zh": "一份描述，一个模型" },
   "lead": {
-    "en": "Before there is a table there is a description of a table. One file lists the routes and the fields; a generator turns the fields into the model the service persists through, and the build proves the two have not drifted.",
-    "zh": "有表之前，先有一份表的描述。一个文件列出路由和字段；生成器把字段变成服务用来持久化的模型，而构建会证明两者没有走散。"
+    "en": "Declare routes and data types once in `greet.api`. `moonctl` generates the `moonorm` model and migrations, and CI rejects any uncommitted drift.",
+    "zh": "在 `greet.api` 中声明一次路由与数据类型，`moonctl` 生成 `moonorm` 模型与迁移代码，CI 自动拦截未同步的漂移。"
   },
-  "foot": {
-    "en": "Chapter 02 of 10",
-    "zh": "第 02 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 02 of 10", "zh": "第 02 章 / 共 10 章" },
   "sections": [
     {
       "id": "spec",
-      "title": {
-        "en": "The file",
-        "zh": "那份文件"
-      },
+      "patterns": ["P07"],
+      "title": { "en": "The .api spec", "zh": "接口描述文件" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`src/spec/greet.api` is the whole description: one `service` block with three routes, one `type` block with two fields. There is no MoonBit in it — it is the shape of the service, not its implementation.",
-            "zh": "`src/spec/greet.api` 就是全部描述：一个 `service` 块带三条路由，一个 `type` 块带两个字段。里面没有一行 MoonBit —— 它是服务的形状，不是实现。"
+            "en": "`src/spec/greet.api` defines one `service` block with three routes and one `type` block with two fields.",
+            "zh": "`src/spec/greet.api` 包含一个带三条路由的 `service` 块，以及一个带两个字段的 `type` 块。"
           }
         },
         {
@@ -34,31 +26,28 @@
               "style": "spec",
               "file": "src/spec/greet.api",
               "lang": "api",
-              "code": "// greet — the end-to-end slice of the moon* full-stack web suite.\n//\n// One goctl-style .api spec drives the whole chain: mctl (moonctl) turns the\n// service block into a moonapi scaffold and the type block into a moonorm model,\n// the handlers are filled in against that model, moonzero assembles the app with\n// middleware, moonorm persists to SQLite, and mooncat serves it over native HTTP.\n\nservice greet {\n  get  /ping        ping        \"health check\"\n  post /users       create_user \"create a user\"\n  get  /users/:id   get_user    \"fetch a user by id\"\n}\n\ntype User {\n  id:   int\n  name: string\n}"
+              "code": "service greet {\n  get  /ping        ping        \"health check\"\n  post /users       create_user \"create a user\"\n  get  /users/:id   get_user    \"fetch a user by id\"\n}\n\ntype User {\n  id:   int\n  name: string\n}"
             }
           ]
         },
         {
           "type": "p",
           "text": {
-            "en": "mctl reads both blocks. The type block becomes a moonorm model; the service block becomes a moonapi scaffold. This repository keeps the model and writes the routes itself, because the routes carry the business logic — the goctl habit of generating the skeleton and filling in the middle.",
-            "zh": "mctl 两个块都读。类型块变成 moonorm 模型，服务块变成 moonapi 脚手架。本仓库留下模型、路由自己写，因为路由里是业务逻辑 —— 也就是 goctl 的习惯：生成骨架，自己填中间。"
+            "en": "`moonctl` generates the `moonorm` model from `type User` and a `moonapi` route skeleton from `service greet`. This repo commits the generated model and fills business logic into `src/server/`.",
+            "zh": "`moonctl` 从 `type User` 生成 `moonorm` 模型，从 `service greet` 生成 `moonapi` 路由骨架。本仓保留生成的模型，在 `src/server/` 中手写业务逻辑。"
           }
         }
       ]
     },
     {
       "id": "run",
-      "title": {
-        "en": "Run the generator",
-        "zh": "跑一次生成器"
-      },
+      "title": { "en": "Run the generator", "zh": "运行代码生成" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`src/gen` is a program rather than a shell script, so the paths live in one place and a failure is a message instead of a missing file.",
-            "zh": "`src/gen` 是一个程序，不是 shell 脚本：路径集中在一处，失败时给出的是一条消息，而不是一个找不到的文件。"
+            "en": "`src/gen` invokes `moonctl` directly in MoonBit so paths and errors stay typed.",
+            "zh": "`src/gen` 直接调用 `moonctl` 库函数，无需外部 Shell 脚本。"
           }
         },
         {
@@ -77,28 +66,27 @@
         {
           "type": "p",
           "text": {
-            "en": "The output is committed, and so is what the build expands it into. CI runs the same command, then `moon fmt`, then `git diff --exit-code`, and diffs again after the build: a spec change nobody regenerated is a red build, not a model that quietly describes last week's table.",
-            "zh": "生成物入库，构建展开出的文件也入库。CI 跑同一条命令，再 `moon fmt`，再 `git diff --exit-code`，构建之后再比一次：改了描述却忘了重新生成，换来的是红的构建，而不是一个还在描述上周那张表的模型。"
+            "en": "Both `models.mbt` and its build-time expansion `models.g.mbt` are committed. CI reruns `src/gen`, `moon fmt`, `moon build`, and `git diff --exit-code` so stale models fail the build.",
+            "zh": "`models.mbt` 与构建展开后的 `models.g.mbt` 均入库版本控制。CI 重跑 `src/gen`、`moon fmt`、`moon build` 并执行 `git diff --exit-code`，一旦漏跑生成即刻报错。"
           }
         }
       ]
     },
     {
       "id": "model",
-      "title": {
-        "en": "What came out",
-        "zh": "生成了什么"
-      },
+      "patterns": ["P07", "P12"],
+      "title": { "en": "Generated model", "zh": "数据模型双视图" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Two files. `models.mbt` is the type block as a struct with two annotations, and `migrate.mbt` holds the two migration functions. The build reads the annotations and writes the model into `models.g.mbt`: the table's name, each field with its column type, and a closure that turns a row into the record.",
-            "zh": "两个文件。`models.mbt` 是类型块变成的结构体，带两个注解；`migrate.mbt` 是两个迁移函数。构建时读这些注解，把模型写进 `models.g.mbt`：表名、每个字段与它的列类型，以及把一行变成记录的闭包。"
+            "en": "Switch between the `#orm.table` struct in `models.mbt` and the explicit `Model::from_fields` code expanded into `models.g.mbt`.",
+            "zh": "切换查看 `models.mbt` 中的 `#orm.table` 注解结构体，以及展开到 `models.g.mbt` 中的 `Model::from_fields` 显式定义。"
           }
         },
         {
           "type": "code",
+          "paradigm": "models",
           "default": "annotation",
           "variants": [
             {
@@ -113,34 +101,30 @@
               "lang": "moonbit",
               "code": "let user_model : @moonorm.Model[User] = @moonorm.Model::from_fields(\n  \"user\",\n  [\n    @moonorm.field(\"id\", IntType, h => h.id, primary_key=true, nullable=false),\n    @moonorm.field(\"name\", TextType, h => h.name, nullable=false),\n  ],\n  r => { id: r.read(0), name: r.read(1) },\n)\n\npub fn User::model() -> @moonorm.Model[User] {\n  user_model\n}",
               "hint": {
-                "en": "This is the generated expansion. Compare each `field` with its annotation, then follow `r.read` back to the record.",
-                "zh": "这里展示生成后的显式模型。把每个 `field` 和对应的注解配对，再顺着 `r.read` 找到还原记录的代码。"
+                "en": "Build-time expansion of `#orm.table`: explicit column metadata and positional row decoder.",
+                "zh": "`#orm.table` 的编译期展开结果：显式列元数据与按位读取的行解码闭包。"
               }
             }
-          ],
-          "paradigm": "models"
+          ]
         },
         {
           "type": "p",
           "text": {
-            "en": "The closure that decodes a row is what MoonBit cannot synthesise without reflection. The annotation says what you want and the expansion writes the code out where you can read it, so a decoder bug is a line a test can point at. The second tab is that expansion; moonctl's `generate_model` writes the same shape straight into one file, for a project that wants no build rule.",
-            "zh": "把一行解码成记录的闭包，正是 MoonBit 在没有反射时无法自动合成的。注解写出你要什么，展开把代码写在看得见的地方，所以解码出错时，测试能指到具体的一行。第二个页签就是展开的结果；不想要构建规则的项目，可以用 moonctl 的 `generate_model` 把同样的形状直接写进一个文件。"
+            "en": "MoonBit does not use runtime reflection. `#orm.table` generates readable decoder source in `models.g.mbt`, or you can write `Model::from_fields` directly without a build rule.",
+            "zh": "MoonBit 不依赖运行时反射。`#orm.table` 在编译期生成可读的解码代码；不启用构建规则时，也可直接手写 `Model::from_fields`。"
           }
         }
       ]
     },
     {
       "id": "used",
-      "title": {
-        "en": "Where it runs",
-        "zh": "用在哪里"
-      },
+      "title": { "en": "Querying with the model", "zh": "在路由中使用模型" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The handler reads through the generated model, so this code is on the request path and not in the tree for show.",
-            "zh": "处理函数通过生成的模型读取，所以这段代码在请求路径上，不是摆在树里看的。"
+            "en": "`GET /users/{id}` queries SQLite through `@genmodel.User::model()`:",
+            "zh": "`GET /users/{id}` 通过 `@genmodel.User::model()` 查询 SQLite："
           }
         },
         {
@@ -157,63 +141,41 @@
         {
           "type": "p",
           "text": {
-            "en": "The `SELECT` it issues lists the columns the model declares, so a column the model does not know cannot be read by accident. A column added to the type block reaches the query after one regeneration.",
-            "zh": "它发出的 `SELECT` 只列模型声明过的列，所以模型不认识的列不会被误读。类型块里加一个字段，重新生成一次就到达这条查询。"
+            "en": "The generated `SELECT` lists only declared columns. Adding a field to `greet.api` updates both the struct and the query after regeneration.",
+            "zh": "生成的 `SELECT` 只读取模型声明的列。在 `greet.api` 新增字段并重跑生成后，结构体与查询同步更新。"
           }
         }
       ]
     },
     {
       "id": "try",
-      "title": {
-        "en": "Try it",
-        "zh": "动手改"
-      },
+      "title": { "en": "Exercises", "zh": "练习" },
       "blocks": [
         {
           "type": "try",
-          "title": {
-            "en": "Three changes, easiest first",
-            "zh": "三处改动，由易到难"
-          },
+          "title": { "en": "Three quick checks", "zh": "三项练习" },
           "items": [
             {
-              "en": "Add `email : string` to the type block, run `moon run src/gen`, then build. The diff touches the struct, and after the build the expanded model: two files you did not type.",
-              "zh": "给类型块加 `email : string`，跑 `moon run src/gen`，再构建。diff 会动到结构体，构建之后还有展开出的模型：两个文件你都没亲手写。"
+              "en": "Add `email: string` to `greet.api`, run `moon run src/gen --target native` and `moon build --target native`, then inspect `git diff`.",
+              "zh": "在 `greet.api` 中加入 `email: string`，运行 `moon run src/gen --target native` 与 `moon build --target native`，查看 `git diff`。"
             },
             {
-              "en": "Run the tests without touching the handler. They still pass, because nothing reads `email` yet. Add it to `user_json` and one test tells you the response shape moved.",
-              "zh": "先不动处理函数，跑测试。它照样过，因为还没有人读 `email`。把它加进 `user_json`，会有一条测试告诉你响应形状变了。"
+              "en": "Include `email` in `user_json` in `src/server/service.mbt` and observe which test reports the new JSON field.",
+              "zh": "将 `email` 加入 `src/server/service.mbt` 的 `user_json`，观察哪条测试捕获了响应变化。"
             },
             {
-              "en": "Edit `src/genmodel/models.g.mbt` by hand and build. Your edit is gone. The first line of the file said it would be.",
-              "zh": "手改 `src/genmodel/models.g.mbt`，然后构建。改动没了，文件第一行早就这么写了。"
+              "en": "Edit `src/genmodel/models.g.mbt` directly and run `moon build --target native` to see the build rule overwrite hand edits.",
+              "zh": "手改 `src/genmodel/models.g.mbt` 后执行 `moon build --target native`，确认构建规则会自动覆盖手改内容。"
             }
           ]
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Read a `.api` spec and say which block becomes which file.",
-              "zh": "读懂一份 `.api` 描述，说出哪个块变成哪个文件。"
-            },
-            {
-              "en": "Regenerate the model, and explain why the generated file is committed rather than ignored.",
-              "zh": "重新生成模型，并解释生成的代码为什么入库而不是被忽略。"
-            },
-            {
-              "en": "Point at the exact line where a request reaches the generated decoder.",
-              "zh": "指出请求进入生成解码器的那一行。"
-            },
-            {
-              "en": "Add a field and predict every file the regeneration will touch.",
-              "zh": "加一个字段，预判重新生成会动到哪些文件。"
-            }
+            { "en": "Generate ORM models and migrations from a `.api` file with `moonctl`.", "zh": "用 `moonctl` 从 `.api` 描述生成 ORM 模型与迁移函数。" },
+            { "en": "Compare `#orm.table` annotations with explicit `Model::from_fields` definitions.", "zh": "对照 `#orm.table` 注解写法与 `Model::from_fields` 显式建模写法。" },
+            { "en": "Enforce zero codegen drift with `git diff --exit-code` in CI.", "zh": "在 CI 中用 `git diff --exit-code` 锁死生成物一致性。" }
           ]
         }
       ]

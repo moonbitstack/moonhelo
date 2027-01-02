@@ -5,6 +5,10 @@ supported_targets = "native"
 
 pkgtype(kind: "executable")
 
+formatter(ignore: [ "tools.g.mbt" ])
+
+dev_build(rule: "mcp", input: "tools.mbt", output: "tools.g.mbt")
+
 import {
   "moonbitstack/moonhelo/server",
   "moonbitstack/moonhelo/genmodel",

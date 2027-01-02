@@ -2,70 +2,61 @@
   "id": "game",
   "num": "T5",
   "mode": "canvas",
-  "title": {
-    "en": "Game engine & rollback track",
-    "zh": "游戏引擎与回滚联机轨"
-  },
+  "title": { "en": "Game engine & rollback track", "zh": "游戏引擎与回滚联机轨" },
   "lead": {
-    "en": "End-to-end 2D and 3D game development track covering assets, lifecycle, input, events, sprites, particles, HUD, collision, skeletons, scene graphs, cameras, deterministic rollback, and dual CPU/GPU rendering.",
-    "zh": "端到端 2D 与 3D 游戏开发轨：覆盖资源管理、生命周期、输入控制、事件系统、精灵图、粒子、HUD 界面、碰撞检测、人物骨骼、3D 场景管理、摄像机、确定性回滚与 CPU/GPU 双后端呈现。"
+    "en": "Fixed-step 2D and 3D loops: asset handles, input, events, sprites, particles, HUD, physics, skeletons, cameras, rollback hashes, and CPU/GPU presentation.",
+    "zh": "定步长 2D/3D 游戏循环：资源句柄、输入缓冲、事件队列、精灵、粒子、HUD、碰撞、骨骼、摄像机、回滚哈希与双后端渲染。"
   },
-  "foot": {
-    "en": "Track 5 · Game Engine & Rollback",
-    "zh": "第五轨 · 游戏引擎与回滚联机"
-  },
+  "foot": { "en": "Track 5 · Game Engine & Rollback", "zh": "第五轨 · 游戏引擎与回滚联机" },
   "paradigm": "game",
   "sections": [
     {
       "id": "stack",
       "patterns": ["P08", "P11", "P09"],
-      "title": {
-        "en": "Deterministic simulation stack",
-        "zh": "确定性仿真栈"
-      },
+      "title": { "en": "Deterministic engine stack", "zh": "确定性引擎模块" },
       "blocks": [
         {
           "type": "table",
           "head": [
             { "en": "Package", "zh": "包" },
-            { "en": "Responsibility", "zh": "职责" },
-            { "en": "Determinism rule", "zh": "确定性铁律" }
+            { "en": "Role", "zh": "职责" },
+            { "en": "Determinism rule", "zh": "确定性约束" }
           ],
           "rows": [
             [
               { "en": "`moonecs`", "zh": "`moonecs`" },
-              { "en": "World, `schedule()`, `access()`, and `pair()` queries", "zh": "世界、`schedule()`、`access()` 与 `pair()` 关系查询" },
-              { "en": "Stable entity ID order across peers", "zh": "各端实体迭代顺序严格一致" }
+              { "en": "World, `schedule()`, `access()`, `pair()` queries", "zh": "ECS 世界、`schedule()`、`access()` 与关系查询" },
+              { "en": "Identical entity iteration order on all peers", "zh": "各端实体遍历顺序一致" }
             ],
             [
               { "en": "`moongame`", "zh": "`moongame`" },
-              { "en": "`app`, `asset`, `d2`, `d3`, `input`, `phys`, `scene`, `spec`", "zh": "`app`、`asset`、`d2`、`d3`、`input`、`phys`、`scene`、`spec`" },
-              { "en": "Fixed-step `default_app(fixed_dt=1.0 / 60.0)`", "zh": "固定步长 `default_app(fixed_dt=1.0 / 60.0)`" }
+              { "en": "`app`, `asset`, `d2`, `d3`, `input`, `phys`, `scene`", "zh": "`app`、`asset`、`d2`、`d3`、`input`、`phys`、`scene`" },
+              { "en": "Fixed `default_app(fixed_dt=1.0 / 60.0)`", "zh": "固定步长 `default_app(fixed_dt=1.0 / 60.0)`" }
             ],
             [
               { "en": "`moongfx` / `moon3d`", "zh": "`moongfx` / `moon3d`" },
-              { "en": "Scene graph, cameras, PBR/toon shaders, post stack", "zh": "场景图、摄像机、PBR/卡通着色器与后处理栈" },
-              { "en": "Reads snapshot; never mutates simulation", "zh": "只读快照，禁止反向修改仿真态" }
+              { "en": "Scene graph, cameras, PBR/toon shaders, post-processing", "zh": "场景图、摄像机、PBR/卡通着色与后处理" },
+              { "en": "Reads snapshots; never mutates simulation", "zh": "只读快照，不反向修改仿真状态" }
             ],
             [
               { "en": "`moonphys` / `moonskel`", "zh": "`moonphys` / `moonskel`" },
-              { "en": "`world2d`, `world3d`, FK/IK solvers, dual-quat skinning", "zh": "`world2d`、`world3d`、FK/IK 求解器与双四元数蒙皮" },
-              { "en": "Fixed timestep `dt`, no wall-clock delta", "zh": "固定步长 `dt`，禁用墙钟抖动" }
+              { "en": "`world2d`, `world3d`, FK/IK solvers, dual-quat skinning", "zh": "`world2d`、`world3d`、FK/IK 求解与双四元数蒙皮" },
+              { "en": "Fixed `dt`, no wall-clock delta", "zh": "固定 `dt`，禁用系统时钟间隔" }
             ],
             [
               { "en": "`moongltf`", "zh": "`moongltf`" },
-              { "en": "glTF/GLB meshes, images, meshopt, normals, tangents", "zh": "glTF/GLB 网格、贴图、meshopt、法线与切线" },
-              { "en": "Verified URI & bounded decode limits", "zh": "校验安全 URI 并限制解码边界" }
+              { "en": "glTF/GLB meshes, textures, meshopt, normals, tangents", "zh": "glTF/GLB 网格、贴图、meshopt、法线与切线" },
+              { "en": "Validated URIs and bounded decode sizes", "zh": "校验 URI 并限制解码上限" }
             ],
             [
               { "en": "`moonpath` / `moonmind`", "zh": "`moonpath` / `moonmind`" },
-              { "en": "Pathfinding, steering, behavior trees/GOAP", "zh": "寻路避障、行为树与 GOAP" },
-              { "en": "Seeded PRNG only", "zh": "仅允许带种子的伪随机数" }
+              { "en": "Navmesh pathfinding, steering, behavior trees, GOAP", "zh": "寻路避障、行为树与 GOAP" },
+              { "en": "Seeded PRNG only", "zh": "仅使用显式种子伪随机数" }
             ],
             [
               { "en": "`moonaudio` / `moonroll`", "zh": "`moonaudio` / `moonroll`" },
               { "en": "Spatial audio mixing & rollback netcode", "zh": "空间混音与回滚联机" },
-              { "en": "Frame state hash matches across latency injection", "zh": "延迟注入下各端帧状态哈希一致" }
+              { "en": "Frame state hashes match across peers", "zh": "各端每帧状态哈希一致" }
             ]
           ]
         }
@@ -74,55 +65,52 @@
     {
       "id": "lifecycle-assets",
       "patterns": ["P08", "P01"],
-      "title": {
-        "en": "Asset management and game loop lifecycle",
-        "zh": "资源管理与游戏生命周期"
-      },
+      "title": { "en": "Assets and loop phases", "zh": "资源句柄与帧生命周期" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`moongame/asset` tracks textures, sprite atlases, glTF meshes, and audio buffers behind typed generational handles instead of raw paths. Loading resolves handles once at boot; unloading frees entries deterministically on scene exit.",
-            "zh": "`moongame/asset` 通过带世代号的类型化句柄管理贴图、精灵图集、glTF 网格与音频缓冲，避免散落裸路径。启动期集中解析句柄，场景退出时按确定顺序释放。"
+            "en": "`moongame/asset` manages textures, atlases, glTF meshes, and audio clips through generational handles, resolving loads at boot and freeing scene assets on exit.",
+            "zh": "`moongame/asset` 用世代句柄管理贴图、图集、网格与音效，启动期集中加载，退出场景时按序释放。"
           }
         },
         {
           "type": "table",
           "head": [
             { "en": "Phase", "zh": "阶段" },
-            { "en": "Frequency", "zh": "执行时机" },
-            { "en": "Responsibility", "zh": "核心职责" }
+            { "en": "Cadence", "zh": "频率" },
+            { "en": "Work", "zh": "职责" }
           ],
           "rows": [
             [
               { "en": "`init`", "zh": "`init`" },
-              { "en": "Once at startup", "zh": "启动一次" },
-              { "en": "Create ECS world, register assets, build initial scene", "zh": "初始化 ECS 世界、注册资源并构建初始场景" }
+              { "en": "Once at boot", "zh": "启动一次" },
+              { "en": "Create ECS world, register assets, spawn scene", "zh": "创建 ECS 世界、注册资源并生成初始实体" }
             ],
             [
               { "en": "`input`", "zh": "`input`" },
-              { "en": "Every frame", "zh": "每帧" },
-              { "en": "Sample keyboard/pointer/gamepad into immutable snapshot", "zh": "采样键鼠与手柄，生成本帧不可变输入快照" }
+              { "en": "Per frame", "zh": "每帧" },
+              { "en": "Sample keys/gamepad into an immutable input snapshot", "zh": "采样键鼠与手柄为不可变输入快照" }
             ],
             [
               { "en": "`fixed_update`", "zh": "`fixed_update`" },
-              { "en": "Fixed `dt` (e.g. `1/60s`)", "zh": "固定步长 `dt`（如 `1/60s`）" },
-              { "en": "Advance physics, AI, collisions, particles, and timers", "zh": "推进物理、AI、碰撞、粒子与计时器" }
+              { "en": "Fixed `1/60s`", "zh": "固定 `1/60s`" },
+              { "en": "Step physics, AI, collisions, particles, timers", "zh": "推进物理、AI、碰撞、粒子与计时器" }
             ],
             [
               { "en": "`update`", "zh": "`update`" },
-              { "en": "Variable frame delta", "zh": "渲染帧间隔" },
-              { "en": "Interpolate camera, update HUD layout, dispatch audio", "zh": "摄像机插值、HUD 刷新与音频事件派发" }
+              { "en": "Render delta", "zh": "渲染帧" },
+              { "en": "Interpolate camera, lay out HUD, trigger audio", "zh": "摄像机插值、HUD 布局与音效触发" }
             ],
             [
               { "en": "`render`", "zh": "`render`" },
-              { "en": "Every dirty frame", "zh": "脏帧" },
-              { "en": "Present read-only snapshot to CPU/GPU backend", "zh": "把只读快照提交给 CPU 或 GPU 后端绘制" }
+              { "en": "Dirty frames", "zh": "脏帧" },
+              { "en": "Submit read-only frame to CPU or GPU backend", "zh": "向 CPU 或 GPU 后端提交只读帧" }
             ],
             [
               { "en": "`shutdown`", "zh": "`shutdown`" },
               { "en": "Once on exit", "zh": "退出一次" },
-              { "en": "Unload scene assets, flush saves, close audio device", "zh": "卸载场景资源、落盘存档并关闭音频设备" }
+              { "en": "Release scene handles, flush saves, close audio", "zh": "释放场景句柄、落盘存档并关闭音频" }
             ]
           ]
         },
@@ -134,7 +122,7 @@
               "file": "guide/lifecycle.mbt",
               "lang": "moonbit",
               "check": "skip",
-              "code": "// Fixed-step game app and ECS schedule setup\nlet app = @moongame.default_app(fixed_dt=1.0 / 60.0)\nlet world = @moonecs.world()\nlet sched = @moonecs.schedule()"
+              "code": "let app = @moongame.default_app(fixed_dt=1.0 / 60.0)\nlet world = @moonecs.world()\nlet sched = @moonecs.schedule()"
             }
           ]
         }
@@ -143,23 +131,13 @@
     {
       "id": "input-events",
       "patterns": ["P04", "P01"],
-      "title": {
-        "en": "Player control, input buffering, and events",
-        "zh": "玩家控制、输入缓冲与事件系统"
-      },
+      "title": { "en": "Input buffering and deferred events", "zh": "输入缓冲与延迟事件队列" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`moongame/input` decouples physical keys from gameplay actions (`Jump`, `MoveLeft`, `Attack`). Recording action edges in a per-frame snapshot enables input buffering (pressing jump slightly before landing) and coyote time (jumping briefly after leaving a ledge).",
-            "zh": "`moongame/input` 把物理按键解耦为玩法动作（`Jump`、`MoveLeft`、`Attack`）。将边沿触发状态记录在帧快照中，即可自然实现输入缓冲（落地前提前按键）与土狼时间（离开平台边缘后短暂起跳宽限）。"
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "Gameplay decoupling relies on typed events emitted into a deferred queue during `fixed_update` and drained cleanly at the end of the tick so physics, audio, score, and particles never mutate each other mid-iteration.",
-            "zh": "玩法模块之间通过类型化事件解耦：`fixed_update` 期间向延迟队列写入事件，帧末统一消费，避免物理、音效、计分与粒子在遍历途中互相修改状态。"
+            "en": "`moongame/input` maps raw keys to actions (`Jump`, `MoveLeft`, `Attack`), supporting jump buffering and coyote time from frame edge timestamps. Systems push typed events during `fixed_update` and drain them at tick end:",
+            "zh": "`moongame/input` 将物理按键映射为玩法动作（`Jump`、`MoveLeft`、`Attack`），按边沿帧号支持落地前预输入与离台起跳宽限；各系统在 `fixed_update` 内写入类型化事件，帧末统一消费："
           }
         },
         {
@@ -179,33 +157,30 @@
     {
       "id": "sprites-particles-hud",
       "patterns": ["P01", "P09"],
-      "title": {
-        "en": "Sprites, particles, and HUD overlays",
-        "zh": "精灵图、粒子系统与 HUD 界面"
-      },
+      "title": { "en": "Sprites, particles, and HUD", "zh": "精灵图、粒子与 HUD" },
       "blocks": [
         {
           "type": "table",
           "head": [
             { "en": "Layer", "zh": "表现层" },
-            { "en": "Core concepts", "zh": "核心概念" },
-            { "en": "Practical rule", "zh": "工程准则" }
+            { "en": "Primitives", "zh": "核心原语" },
+            { "en": "Rule", "zh": "工程准则" }
           ],
           "rows": [
             [
               { "en": "Sprites (`moongame/d2`)", "zh": "精灵图（`moongame/d2`）" },
-              { "en": "Texture atlas UV slicing, frame loops, pivot, z-order", "zh": "图集 UV 切片、帧动画循环、锚点与层级排序" },
-              { "en": "Batch sprites sharing one atlas to cut draw calls", "zh": "合并同一图集精灵以减少绘制调用" }
+              { "en": "Atlas UV rects, frame loops, pivot, z-order", "zh": "图集 UV 切片、帧循环、锚点与层级排序" },
+              { "en": "Batch sprites by atlas to reduce draw calls", "zh": "按图集合批减少绘制调用" }
             ],
             [
-              { "en": "Particles", "zh": "粒子系统" },
-              { "en": "Pre-allocated pool, emitter rate, lifetime, velocity/color curves", "zh": "预分配对象池、发射速率、生命周期与速度/颜色曲线" },
-              { "en": "Cap emitter count; never allocate per particle in hot ticks", "zh": "限制粒子上限，热循环内禁止逐粒子分配" }
+              { "en": "Particles", "zh": "粒子池" },
+              { "en": "Pre-allocated pool, spawn rate, lifetime, curves", "zh": "预分配数组池、发射率、寿命与速度曲线" },
+              { "en": "Reuse dead slots; zero heap allocation per tick", "zh": "复用失效槽位，帧循环内零堆分配" }
             ],
             [
-              { "en": "HUD (`moonsurf` / `moonegui`)", "zh": "HUD 界面（`moonsurf` / `moonegui`）" },
-              { "en": "Health bars, score, cooldown icons, pause menu, minimap", "zh": "血条、分数、冷却图标、暂停菜单与小地图" },
-              { "en": "HUD reads snapshots and emits UI intents only", "zh": "HUD 只读取状态快照并发送交互意图" }
+              { "en": "HUD (`moonsurf` / `moonegui`)", "zh": "HUD（`moonsurf` / `moonegui`）" },
+              { "en": "HP bars, score, cooldowns, pause menu, minimap", "zh": "血条、计分、冷却图标、暂停菜单与小地图" },
+              { "en": "Read snapshots and emit UI commands only", "zh": "只读状态快照，仅输出交互指令" }
             ]
           ]
         },
@@ -226,23 +201,13 @@
     {
       "id": "collision-skeleton",
       "patterns": ["P08", "P04"],
-      "title": {
-        "en": "Collision detection and character skeletons",
-        "zh": "碰撞检测与人物骨骼"
-      },
+      "title": { "en": "Collisions and character skeletons", "zh": "碰撞检测与骨骼动画" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`@moonphys.world2d` and `@moonphys.world3d` split collision into broadphase candidate pruning and narrowphase contact solving with configurable `@moonphys.new_material(restitution=..., friction=...)`. Contact pairs surface as events so gameplay can play impact audio or spawn sparks cleanly.",
-            "zh": "`@moonphys.world2d` 与 `@moonphys.world3d` 将碰撞分为粗筛与精检接触求解，并通过 `@moonphys.new_material(restitution=..., friction=...)` 配置弹性与摩擦。接触对以事件形态输出，便于触发音效与火花粒子。"
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "Character rigs use `@moonskel` for forward kinematics (`forward_kinematics`), analytic 2D limb placement (`two_bone_ik_2d`), iterative multi-bone solvers (`solve_ik`), and volume-preserving skinning (`dual_quat_skin_point`).",
-            "zh": "角色骨骼动画使用 `@moonskel` 完成正向运动学（`forward_kinematics`）、2D 解析双骨逆向运动学（`two_bone_ik_2d`）、迭代多骨 IK 求解（`solve_ik`）以及保体积双四元数蒙皮（`dual_quat_skin_point`）。"
+            "en": "`@moonphys` runs broadphase pruning and narrowphase contact solving (`world2d` / `world3d`). `@moonskel` handles forward kinematics, 2D two-bone IK, iterative IK, and dual-quaternion skinning:",
+            "zh": "`@moonphys` 提供 2D/3D 粗筛与窄相接触求解；`@moonskel` 提供正向运动学、2D 双骨解析 IK、多骨迭代 IK 与双四元数蒙皮："
           }
         },
         {
@@ -262,18 +227,8 @@
     {
       "id": "game2d-e2e",
       "patterns": ["P01", "P08", "P11"],
-      "title": {
-        "en": "Complete 2D mini-game flow",
-        "zh": "2D 简易游戏全流程"
-      },
+      "title": { "en": "2D mini-game tick", "zh": "2D 简易游戏帧流程" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "A complete 2D platformer or arcade loop chains six small stages in a single fixed-step tick: sample player input, step `world2d` motion and collisions, drain score/hit events, update sprite frames and particle pool, and hand a read-only frame (sprites + HUD) to the renderer.",
-            "zh": "完整的 2D 平台或街机游戏把六个小阶段串进一次固定步长 tick：采样输入、推进 `world2d` 运动与碰撞、消费得分/受击事件、更新精灵帧与粒子池，最后向渲染器提交只读帧（精灵 + HUD）。"
-          }
-        },
         {
           "type": "code",
           "variants": [
@@ -282,7 +237,7 @@
               "file": "guide/mini2d.mbt",
               "lang": "moonbit",
               "check": "skip",
-              "code": "// 2D tick order: input -> phys -> events -> sprite/particles -> hud -> render\n// 1. Sample action snapshot (move_x, jump_pressed with buffer & coyote time)\n// 2. Step @moonphys.world2d(gx=0.0, gy=-9.8) and emit Hit / Scored events\n// 3. Drain events -> spawn pooled particles, queue @moonaudio clip, add score\n// 4. Advance sprite atlas frame index from velocity state\n// 5. Render sorted sprite layer, particle layer, and read-only HUD overlay"
+              "code": "// 1. Sample action snapshot (move_x, jump_pressed with buffer & coyote time)\n// 2. Step @moonphys.world2d(gx=0.0, gy=-9.8) and emit Hit / Scored events\n// 3. Drain events -> spawn pooled particles, queue @moonaudio clip, add score\n// 4. Advance sprite atlas frame index from velocity\n// 5. Render sorted sprites, particles, and HUD snapshot"
             }
           ]
         }
@@ -291,38 +246,35 @@
     {
       "id": "scene3d-camera",
       "patterns": ["P01", "P02", "P09"],
-      "title": {
-        "en": "3D scene graph, world management, and cameras",
-        "zh": "3D 场景、3D 管理与摄像机"
-      },
+      "title": { "en": "3D scenes, culling, and cameras", "zh": "3D 场景、裁剪与摄像机" },
       "blocks": [
         {
           "type": "table",
           "head": [
-            { "en": "Concern", "zh": "模块职责" },
-            { "en": "Key APIs", "zh": "关键接口" },
-            { "en": "Role in a 3D frame", "zh": "在 3D 帧中的作用" }
+            { "en": "Module", "zh": "模块" },
+            { "en": "APIs", "zh": "核心接口" },
+            { "en": "Purpose", "zh": "作用" }
           ],
           "rows": [
             [
-              { "en": "3D scene & materials", "zh": "3D 场景与材质" },
+              { "en": "Scene & lighting", "zh": "场景与光照" },
               { "en": "`@moon3d.{new_scene, pbr, cube, new_light_rig, new_post_stack}`", "zh": "`@moon3d.{new_scene, pbr, cube, new_light_rig, new_post_stack}`" },
-              { "en": "Hierarchy transforms, PBR/toon lighting, bloom/tonemap", "zh": "层级变换、PBR/卡通光照与泛光色调映射" }
+              { "en": "Transform hierarchy, PBR/toon materials, bloom/tonemap", "zh": "层级变换、PBR/卡通材质与后处理" }
             ],
             [
-              { "en": "3D asset import", "zh": "3D 资产导入" },
+              { "en": "glTF assets", "zh": "glTF 资产" },
               { "en": "`@moongltf.{decode_image, compute_normals, compute_tangents, encode_glb}`", "zh": "`@moongltf.{decode_image, compute_normals, compute_tangents, encode_glb}`" },
-              { "en": "Load meshes, textures, animations safely from glTF/GLB", "zh": "安全解码 glTF/GLB 网格、贴图与动画" }
+              { "en": "Load meshes, textures, and animations from glTF/GLB", "zh": "解码 glTF/GLB 网格、贴图与骨骼动画" }
             ],
             [
-              { "en": "3D world management", "zh": "3D 世界管理" },
-              { "en": "`moon3d/graph`, frustum culling, LOD, entity-mesh binding", "zh": "`moon3d/graph`、视锥剔除、LOD 与实体-网格绑定" },
-              { "en": "Skip off-screen draws and swap distant meshes cheaply", "zh": "剔除视锥外物体并在远景切换低模" }
+              { "en": "World culling", "zh": "视锥裁剪与 LOD" },
+              { "en": "`moon3d/graph`, frustum culling, LOD", "zh": "`moon3d/graph`、视锥剔除与 LOD" },
+              { "en": "Skip off-screen draws and swap distant meshes", "zh": "剔除视锥外物体并在远景切换低模" }
             ],
             [
-              { "en": "Camera rigs", "zh": "摄像机系统" },
+              { "en": "Cameras", "zh": "摄像机" },
               { "en": "`@moon3d.new_camera(position=..., target=..., aspect=...)`", "zh": "`@moon3d.new_camera(position=..., target=..., aspect=...)`" },
-              { "en": "2D follow/shake; 3D orbit, FPS, and third-person spring arm", "zh": "2D 跟随与震屏；3D 轨道、第一人称与第三人称弹簧臂" }
+              { "en": "Orbit, FPS, and third-person spring-arm rigs", "zh": "轨道、第一人称与第三人称弹簧臂视角" }
             ]
           ]
         },
@@ -343,18 +295,8 @@
     {
       "id": "game3d-e2e",
       "patterns": ["P01", "P08", "P11"],
-      "title": {
-        "en": "Complete 3D mini-game flow",
-        "zh": "3D 简易游戏全流程"
-      },
+      "title": { "en": "3D mini-game tick", "zh": "3D 简易游戏帧流程" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "A complete 3D third-person mini-game extends the exact same fixed-step loop with glTF rigs, 3D collision capsules, navigation meshes, and camera-relative movement:",
-            "zh": "完整的 3D 第三人称简易游戏复用同一固定步长循环，仅在此基础上接入 glTF 骨骼、3D 碰撞胶囊体、寻路网格与基于摄像机朝向的移动："
-          }
-        },
         {
           "type": "code",
           "variants": [
@@ -363,7 +305,7 @@
               "file": "guide/mini3d.mbt",
               "lang": "moonbit",
               "check": "skip",
-              "code": "// 3D tick order:\n// 1. Load GLB hero + level via @moongltf and bind handles in moongame/asset\n// 2. Transform player move input into camera-relative XZ direction\n// 3. Step @moonphys.world3d capsules and @moonpath steering for enemies\n// 4. Evaluate @moonskel.forward_kinematics / solve_ik for foot placement\n// 5. Cull @moon3d scene graph, render PBR + post stack, draw 2D HUD overlay"
+              "code": "// 1. Load GLB hero + level via @moongltf into moongame/asset handles\n// 2. Project move input onto camera XZ plane\n// 3. Step @moonphys.world3d capsules and @moonpath enemy steering\n// 4. Solve @moonskel.forward_kinematics / solve_ik for foot placement\n// 5. Frustum-cull @moon3d scene, render PBR + post stack, draw 2D HUD"
             }
           ]
         }
@@ -372,20 +314,18 @@
     {
       "id": "rollback-hash",
       "patterns": ["P11", "P13"],
-      "title": {
-        "en": "Fixed-step ticks and FNV state hashing",
-        "zh": "定步长帧与 FNV 状态哈希"
-      },
+      "title": { "en": "Rollback state-hash sandbox source", "zh": "回滚哈希沙盒源码" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Rollback netcode compares compact integer hashes instead of shipping whole worlds across the wire. `engine/src/game.mbt` advances integer position and velocity for a clamped frame count and folds both into an FNV-1a checksum.",
-            "zh": "回滚联机通过比对紧凑哈希而不是全量同步世界状态来校验一致。`engine/src/game.mbt` 在受限帧数内用整数推进位置与速度，并把两者折入 FNV-1a 校验和。"
+            "en": "`engine/src/game.mbt` steps integer motion for up to `240` frames and folds `(pos_x, vel_x)` into an FNV-1a checksum so peers detect desync immediately:",
+            "zh": "`engine/src/game.mbt` 在 `240` 帧上限内推进整数位移与速度，并折入 FNV-1a 校验和以供联机对端核验同步："
           }
         },
         {
           "type": "code",
+          "focus": "game",
           "variants": [
             {
               "style": "function",
@@ -394,24 +334,20 @@
               "check": "quote",
               "code": "#export_name(\"game_step_hash\")\npub fn game_step_hash(frames : Int, input_dx : Int) -> String {\n  let steps = if frames < 0 { 0 } else if frames > 240 { 240 } else { frames }\n  let mut pos_x = 0\n  let mut vel_x = 0\n  let mut h = 2166136261U\n  for _ in 0..<steps {\n    vel_x = vel_x + input_dx\n    pos_x = pos_x + vel_x\n    h = (h ^ pos_x.reinterpret_as_uint()) * 16777619U\n    h = (h ^ vel_x.reinterpret_as_uint()) * 16777619U\n  }\n  \"frame=\\{steps} pos=\\{pos_x} vel=\\{vel_x} hash=\\{h}\"\n}"
             }
-          ],
-          "focus": "game"
+          ]
         }
       ]
     },
     {
       "id": "snapshot-render",
       "patterns": ["P01", "P09"],
-      "title": {
-        "en": "Read-only frame presentation across CPU and GPU",
-        "zh": "CPU 与 GPU 只读帧快照呈现"
-      },
+      "title": { "en": "Read-only CPU/GPU presentation", "zh": "CPU/GPU 只读快照渲染" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The same rule that keeps `examples/mwcz` fast keeps game rendering deterministic: simulation emits a frame snapshot, and presentation chooses CPU, GPU, or Dual backends without writing back into simulation state.",
-            "zh": "与 `examples/mwcz` 相同的设计原则也保障了游戏渲染的确定性：仿真层输出只读帧快照，表现层自由选择 CPU、GPU 或双后端，绝不反向修改仿真状态。"
+            "en": "Simulation produces a read-only frame; presentation selects CPU, GPU, or Dual backends without mutating world state:",
+            "zh": "仿真层只输出不可变帧快照，渲染层可在 CPU、GPU 或双后端间自由切换而不污染世界状态："
           }
         },
         {
@@ -420,23 +356,17 @@
         },
         {
           "type": "note",
-          "title": {
-            "en": "Why frame hashes catch desync early",
-            "zh": "为何帧哈希能尽早暴露失步"
-          },
+          "title": { "en": "Pinpointing desyncs", "zh": "定位联机失步帧" },
           "text": {
-            "en": "A single off-by-one tick or unseeded random draw changes every subsequent FNV hash, making divergence reproducible on the exact frame it first occurred.",
-            "zh": "哪怕只有一帧步进偏差或未设种子的随机调用，都会立刻改变后续所有 FNV 哈希，使失步精确复现在首次分叉的那一帧。"
+            "en": "Any off-by-one tick or unseeded random draw changes the FNV-1a hash on that exact frame.",
+            "zh": "任何步进偏差或无种子随机调用都会在当帧改变 FNV-1a 哈希，便于直接定位分叉帧。"
           }
         }
       ]
     },
     {
       "id": "try",
-      "title": {
-        "en": "Verify and try it",
-        "zh": "验证与动手改"
-      },
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
       "blocks": [
         {
           "type": "term",
@@ -447,42 +377,33 @@
         },
         {
           "type": "try",
-          "title": { "en": "Four exercises", "zh": "四处练习" },
+          "title": { "en": "Four exercises", "zh": "四项练习" },
           "items": [
             {
-              "en": "Wire a 2D loop using `moongame/asset`, `moongame/d2` sprite frames, and `@moonphys.world2d` contact events.",
-              "zh": "用 `moongame/asset`、`moongame/d2` 精灵帧与 `@moonphys.world2d` 碰撞事件串通一个 2D 最小循环。"
+              "en": "Combine `moongame/asset`, `moongame/d2` sprites, and `@moonphys.world2d` contact events in a fixed-step loop.",
+              "zh": "在固定步长循环中串起 `moongame/asset`、`moongame/d2` 精灵与 `@moonphys.world2d` 碰撞事件。"
             },
             {
-              "en": "Extend the scene with a `@moon3d.new_camera`, PBR `@moon3d.cube`, and `@moonskel.two_bone_ik_2d` target solver.",
-              "zh": "给场景添加 `@moon3d.new_camera`、PBR `@moon3d.cube` 与 `@moonskel.two_bone_ik_2d` 目标求解。"
+              "en": "Add `@moon3d.new_camera`, a PBR `@moon3d.cube`, and `@moonskel.two_bone_ik_2d`.",
+              "zh": "添加 `@moon3d.new_camera`、PBR `@moon3d.cube` 与 `@moonskel.two_bone_ik_2d` 求解。"
             },
             {
-              "en": "Run the rollback sandbox twice with identical `(frames, input_dx)` values and confirm `hash=` matches bit-for-bit.",
-              "zh": "用相同的 `(frames, input_dx)` 运行回滚沙盒两次，确认输出的 `hash=` 完全一致。"
+              "en": "Bookmark a frame in the lab, alter `dx`, rewind, and confirm `hash=` matches.",
+              "zh": "在沙盒中记录帧、修改 `dx` 后回退，验证 `hash=` 完全一致。"
             },
             {
-              "en": "Pass `frames = 999` into the sandbox and verify it clamps at `240`.",
-              "zh": "向沙盒传入 `frames = 999`，确认引擎将其上限钳制在 `240` 帧。"
+              "en": "Click `Try 999` in the lab and verify frame clamping at `240`.",
+              "zh": "点击沙盒中的 `试算 999 帧`，确认帧数上限钳制为 `240`。"
             }
           ]
         },
         {
           "type": "know",
-          "title": { "en": "You can now", "zh": "你现在会了" },
+          "title": { "en": "Takeaways", "zh": "本轨要点" },
           "items": [
-            {
-              "en": "Structure asset handles, lifecycle phases, input buffering, and deferred event queues.",
-              "zh": "组织资源句柄、生命周期阶段、输入缓冲与延迟事件队列。"
-            },
-            {
-              "en": "Build complete 2D and 3D game loops combining sprites, particles, HUD, collision, skeletons, scene graphs, and cameras.",
-              "zh": "串通含精灵图、粒子、HUD、碰撞、骨骼、场景图与摄像机的完整 2D 与 3D 游戏循环。"
-            },
-            {
-              "en": "Verify rollback peers via compact frame-state hashes and decouple CPU/GPU render backends.",
-              "zh": "用紧凑帧状态哈希校验回滚联机一致性，并干净解耦 CPU/GPU 渲染后端。"
-            }
+            { "en": "Organize asset handles, fixed-step phases, input buffers, and deferred event queues.", "zh": "组织世代资源句柄、定步长生命周期、输入缓冲与延迟事件队列。" },
+            { "en": "Assemble 2D and 3D loops with sprites, particles, HUD, physics, skeletons, and cameras.", "zh": "串联含精灵、粒子、HUD、物理、骨骼与摄像机的 2D/3D 循环。" },
+            { "en": "Check rollback determinism with per-frame FNV hashes across CPU/GPU renderers.", "zh": "用逐帧 FNV 哈希校验回滚一致性，并隔离 CPU/GPU 渲染后端。" }
           ]
         }
       ]

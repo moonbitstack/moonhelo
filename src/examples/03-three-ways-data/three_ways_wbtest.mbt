@@ -30,11 +30,16 @@ test "one row, three readers" {
     note_by_hand.select().eq("id", @moondb.Value::Int(1)),
   )
   let by_sql = find_note(db, 1L)
+  let by_raw = sess.query("SELECT id, text FROM note WHERE id = ?", [
+    @moondb.Value::Int(1),
+  ])
   assert_eq(by_model.length(), 1)
   assert_eq(by_hand.length(), 1)
+  assert_eq(by_raw.length(), 1)
   assert_eq(by_model[0].text, "first")
   assert_eq(by_hand[0].text, "first")
   assert_eq(by_sql.unwrap().text, "first")
+  assert_eq(by_raw[0].text(1), "first")
 }
 
 ///|

@@ -2,52 +2,43 @@
   "id": "stl",
   "num": "T4",
   "mode": "step",
-  "title": {
-    "en": "Data structures & graphs track",
-    "zh": "数据结构与图算法轨"
-  },
+  "title": { "en": "Data structures & graphs track", "zh": "数据结构与图算法轨" },
   "lead": {
-    "en": "Hands-on engineering track for generational handle arenas, e-graph equality saturation, balanced trees, probabilistic sketches, transducers, and semiring graph algorithms.",
-    "zh": "工程实战学习轨：覆盖世代句柄池、E-Graph 等式饱和、平衡树、概率草图、零分配 Transducer 与半环图算法。"
+    "en": "Generational handle arenas, zero-allocation transducers, semiring graph algorithms, and Z3 bounds proofs.",
+    "zh": "世代句柄池、零分配 Transducer、半环图算法与 Z3 边界证明。"
   },
-  "foot": {
-    "en": "Track 4 · Data Structures & Graphs",
-    "zh": "第四轨 · 数据结构与图算法"
-  },
+  "foot": { "en": "Track 4 · Data Structures & Graphs", "zh": "第四轨 · 数据结构与图算法" },
   "paradigm": "stl",
   "sections": [
     {
       "id": "handles",
       "patterns": ["P08", "P09"],
-      "title": {
-        "en": "Generational handles over raw pointers",
-        "zh": "用世代句柄替代裸指针环"
-      },
+      "title": { "en": "Generational handle arenas", "zh": "世代句柄与紧凑数组" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`moonstl` avoids cyclic GC pointer graphs by storing nodes in dense arrays addressed by `(index, generation)` handles. Removing a slot bumps its generation, turning stale handles into clean misses instead of silent aliasing.",
-            "zh": "`moonstl` 将节点存入紧凑数组并以 `(index, generation)` 句柄寻址，消除循环引用与悬空别名。释放槽位会递增世代号，旧句柄只会判定失效而不会误指新元素。"
+            "en": "`moonstl` stores graph and arena nodes in dense arrays indexed by `(index, generation)` handles. Freeing a slot increments its generation so stale handles fail cleanly without cyclic pointers.",
+            "zh": "`moonstl` 用紧凑数组存储节点并以 `(index, generation)` 句柄寻址；释放槽位时递增世代号，旧句柄立即失效，避免指针环与悬空误读。"
           }
         },
         {
           "type": "table",
           "head": [
             { "en": "Package", "zh": "包" },
-            { "en": "Key primitives", "zh": "核心原语" },
-            { "en": "Why it matters", "zh": "工程价值" }
+            { "en": "Primitives", "zh": "核心组件" },
+            { "en": "Benefit", "zh": "作用" }
           ],
           "rows": [
             [
               { "en": "`moonstl`", "zh": "`moonstl`" },
               { "en": "`Arena`, `DenseSlotMap`, `egraph`, `iter`, `Transducer`", "zh": "`Arena`、`DenseSlotMap`、`egraph`、`iter`、`Transducer`" },
-              { "en": "Cache-friendly storage and zero-allocation pipelines", "zh": "缓存友好存储与零分配变换管线" }
+              { "en": "Contiguous memory layout and single-pass stream transforms", "zh": "连续内存布局与单遍零分配流式变换" }
             ],
             [
               { "en": "`moongraph`", "zh": "`moongraph`" },
               { "en": "Semiring shortest paths, max flow, SCC, MST", "zh": "半环最短路、最大流、强连通分量与最小生成树" },
-              { "en": "Unified algebraic view over weighted graphs", "zh": "加权图算法的统一代数抽象" }
+              { "en": "One parameterized kernel across weighted graph problems", "zh": "用统一半环代数内核覆盖多类图问题" }
             ]
           ]
         }
@@ -56,20 +47,18 @@
     {
       "id": "shortest-path",
       "patterns": ["P08", "P13"],
-      "title": {
-        "en": "Shortest path walkthrough in the sandbox",
-        "zh": "沙盒最短路步进拆解"
-      },
+      "title": { "en": "Shortest-path sandbox source", "zh": "最短路沙盒源码" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The interactive control runs `stl_shortest_path` from `engine/src/stl.mbt` on a fixed 5-node directed graph. The target index is clamped into `[0, 4]` before relaxing edges.",
-            "zh": "页首交互控件运行 `engine/src/stl.mbt` 中的 `stl_shortest_path`，在固定 5 节点有向图上计算最短路，并在松弛前将目标节点钳制在 `[0, 4]`。"
+            "en": "The lab above runs `stl_shortest_path` from `engine/src/stl.mbt` over a 5-node directed graph, clamping the target into `[0, 4]`:",
+            "zh": "页首实验运行 `engine/src/stl.mbt` 的 `stl_shortest_path`，在 5 节点有向图上松弛最短路并将终点限制在 `[0, 4]`："
           }
         },
         {
           "type": "code",
+          "focus": "stl",
           "variants": [
             {
               "style": "function",
@@ -78,31 +67,27 @@
               "check": "quote",
               "code": "  let adj : Array[Array[(Int, Int)]] = [\n    [(1, 2), (2, 5)],\n    [(2, 1), (3, 4)],\n    [(3, 1), (4, 6)],\n    [(4, 2)],\n    [],\n  ]\n  dist[0] = 0\n  for _ in 0..<n {\n    let mut u = -1\n    let mut best = inf\n    for i in 0..<n {\n      if !used[i] && dist[i] < best {\n        best = dist[i]\n        u = i\n      }\n    }\n    if u < 0 {\n      break\n    }\n    used[u] = true\n    for edge in adj[u] {\n      let (v, w) = edge\n      if dist[u] + w < dist[v] {\n        dist[v] = dist[u] + w\n      }\n    }\n  }"
             }
-          ],
-          "focus": "stl"
+          ]
         }
       ]
     },
     {
       "id": "semirings",
       "patterns": ["P01", "P02"],
-      "title": {
-        "en": "Algebraic reuse with semirings and transducers",
-        "zh": "用半环与 Transducer 复用算法"
-      },
+      "title": { "en": "Semiring parameterization", "zh": "半环参数化复用" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "One traversal kernel covers reachability, shortest distance, widest path, and path counting when parameterized by `(zero, one, add, mul)`.",
-            "zh": "只要把边权运算参数化为 `(zero, one, add, mul)`，同一份遍历内核就能覆盖可达性、最短路、最宽路径与路径计数。"
+            "en": "Parameterizing edge relaxation over `(zero, one, add, mul)` reuses one graph kernel across three problems:",
+            "zh": "将边权组合参数化为 `(zero, one, add, mul)` 后，同一遍历内核可直接求解三类问题："
           }
         },
         {
           "type": "table",
           "head": [
             { "en": "Problem", "zh": "问题" },
-            { "en": "Carrier & ops", "zh": "载体与运算" },
+            { "en": "Carrier & ops", "zh": "类型与运算" },
             { "en": "Identity `(zero, one)`", "zh": "单位元 `(zero, one)`" }
           ],
           "rows": [
@@ -128,16 +113,13 @@
     {
       "id": "proof-bounds",
       "patterns": ["P13"],
-      "title": {
-        "en": "Bounding indices with Z3 proofs",
-        "zh": "用 Z3 形式化证明索引边界"
-      },
+      "title": { "en": "Z3 bounds proofs", "zh": "Z3 索引边界证明" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`src/laws/laws.mbt` proves index clamping and pagination offset monotonicity directly with `moon prove` so boundary checks hold for every `Int32`, not just sample cases.",
-            "zh": "`src/laws/laws.mbt` 通过 `moon prove` 直接证明索引钳制与分页偏移单调性，保证边界条件对全体 `Int32` 成立而非仅覆盖样例。"
+            "en": "`src/laws/laws.mbt` proves index clamping and pagination monotonicity for all `Int32` inputs with `moon prove`:",
+            "zh": "`src/laws/laws.mbt` 使用 `moon prove` 对全体 `Int32` 证明索引钳制与分页单调性："
           }
         },
         {
@@ -156,10 +138,7 @@
     },
     {
       "id": "try",
-      "title": {
-        "en": "Verify and try it",
-        "zh": "验证与动手改"
-      },
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
       "blocks": [
         {
           "type": "term",
@@ -170,38 +149,29 @@
         },
         {
           "type": "try",
-          "title": { "en": "Three exercises", "zh": "三处练习" },
+          "title": { "en": "Three exercises", "zh": "三项练习" },
           "items": [
             {
-              "en": "Trace `0 -> 4` by hand on `adj` in `engine/src/stl.mbt`: verify `0 -> 1 -> 2 -> 3 -> 4` costs `6`, beating `0 -> 2 -> 4` (`11`).",
-              "zh": "手算 `engine/src/stl.mbt` 中 `0 -> 4` 的最短路：确认 `0 -> 1 -> 2 -> 3 -> 4` 代价为 `6`，优于 `0 -> 2 -> 4`（`11`）。"
+              "en": "Check `adj` in `engine/src/stl.mbt`: confirm `0 -> 1 -> 2 -> 3 -> 4` costs `6` while `0 -> 2 -> 4` costs `11`.",
+              "zh": "对照 `engine/src/stl.mbt` 的邻接表，核算 `0 -> 1 -> 2 -> 3 -> 4` 代价为 `6`，优于 `0 -> 2 -> 4` 的 `11`。"
             },
             {
-              "en": "Verify in the sandbox that negative targets clamp to `0` and targets above `4` clamp to `4`.",
-              "zh": "在页首沙盒输入负数与大于 `4` 的目标，验证其分别钳制为 `0` 和 `4`。"
+              "en": "Set target to `-1` and `5` in the lab slider to confirm `[0, 4]` clamping.",
+              "zh": "在沙盒滑块中测试终点 `-1` 与 `5`，验证 `[0, 4]` 边界钳制。"
             },
             {
-              "en": "Check how `next_greet_offset` in `src/laws/laws.mbt` states both `proof_require` and `proof_ensure`.",
-              "zh": "查阅 `src/laws/laws.mbt` 中的 `next_greet_offset`，观察它如何同时声明前置与后置约束。"
+              "en": "Read `next_greet_offset` in `src/laws/laws.mbt` to see `proof_require` and `proof_ensure` paired.",
+              "zh": "查看 `src/laws/laws.mbt` 中的 `next_greet_offset`，了解前置与后置证明约束。"
             }
           ]
         },
         {
           "type": "know",
-          "title": { "en": "You can now", "zh": "你现在会了" },
+          "title": { "en": "Takeaways", "zh": "本轨要点" },
           "items": [
-            {
-              "en": "Explain why generational handles prevent stale aliasing without GC pointer cycles.",
-              "zh": "说明世代句柄为何能在不引入循环引用的前提下防止悬空别名。"
-            },
-            {
-              "en": "Map shortest-path, reachability, and bottleneck queries onto one semiring abstraction.",
-              "zh": "把最短路、可达性与瓶颈查询统一映射到半环抽象。"
-            },
-            {
-              "en": "Pair runtime index clamping with `moon prove` postconditions.",
-              "zh": "把运行期索引钳制与 `moon prove` 后置条件配合使用。"
-            }
+            { "en": "Replace cyclic pointer graphs with `(index, generation)` arenas.", "zh": "用 `(index, generation)` 句柄池替代指针环。" },
+            { "en": "Unify reachability, shortest path, and bottleneck queries under semirings.", "zh": "用半环统一表达可达性、最短路与最大瓶颈路径。" },
+            { "en": "Prove clamping invariants statically with `moon prove`.", "zh": "用 `moon prove` 静态证明边界不变量。" }
           ]
         }
       ]

@@ -72,3 +72,23 @@ rule(
   name: "routes",
   command: "moonx moonbitstack/moonapi/cmd/routes@0.26.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
 )
+
+rule(
+  name: "gql",
+  command: "moonx moonbitstack/moongql/cmd/gql@0.16.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+)
+
+rule(
+  name: "proto",
+  command: "moonx moonbitstack/moonproto/cmd/proto@0.5.1 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+)
+
+rule(
+  name: "rpc",
+  command: "moonx moonbitstack/moonrpc/cmd/rpc@0.29.0 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+)
+
+rule(
+  name: "mcp",
+  command: "moonx moonbitstack/moonmcp/cmd/mcp@0.4.2 -C \"$mod_dir\" \"$input\" -o \"$output\"",
+)

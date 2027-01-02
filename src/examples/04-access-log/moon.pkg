@@ -7,6 +7,7 @@ pkgtype(kind: "executable")
 
 import {
   "moonbitstack/moonapi",
+  "moonbitstack/moonasgi",
   "moonbitstack/moonzero" @zero,
   "moonbitstack/moonlog",
   "moonbitstack/moonlog/global" @moonlog_global,

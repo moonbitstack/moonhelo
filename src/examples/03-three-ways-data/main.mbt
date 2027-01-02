@@ -18,7 +18,11 @@ fn main raise {
     note_by_hand.select().eq("id", @moondb.Value::Int(1)),
   )
   let mapped = find_note(db, 1L)
+  let raw = sess.query("SELECT id, text FROM note WHERE id = ?", [
+    @moondb.Value::Int(1),
+  ])
   println("generated model : " + text_of(generated))
   println("written model   : " + text_of(written))
   println("generated SQL   : " + mapped.map(n => n.text).unwrap_or("none"))
+  println("raw SQL         : " + (try! raw[0].text(1)))
 }

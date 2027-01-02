@@ -34,6 +34,8 @@ fn greeter() -> @moonmcp.Server {
 
 ///|
 async fn main {
+  ignore(annotated_greeter())
+  ignore(provider_greeter())
   let sess = @moonorm.Session::new(@sqlite.SqliteDriver::open(":memory:"))
   @genmodel.user_up(sess) |> ignore
   // One listener, two applications: the MCP endpoint under /mcp, the greet

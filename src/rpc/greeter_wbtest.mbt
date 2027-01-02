@@ -11,7 +11,7 @@ test "hello messages round-trip" {
   assert_eq(parse_hello_request(b""), "")
 
   // Field 2 is not HelloRequest's, and it does not disturb field 1.
-  let w = @wire.Writer::new()
+  let w = @pwire.Writer::new()
   w.int32(2, 7)
   w.string_(1, "Ada")
   assert_eq(parse_hello_request(w.to_bytes()), "Ada")
@@ -25,4 +25,12 @@ test "say_hello greets what it can read" {
   assert_eq(parse_hello_reply(say_hello(hello_request("Ada"))), "Hello, Ada")
   assert_eq(parse_hello_reply(say_hello(b"")), "Hello, ")
   assert_eq(parse_hello_reply(say_hello(b"\xff")), "Hello, ")
+}
+
+///|
+test "annotated rpc and manual wire codecs match byte for byte" {
+  let req = HelloRequest::{ name: "Ada", }
+  assert_eq(req.encode_proto(), hello_request("Ada"))
+  let reply = Greeter::{ prefix: "Hello", }.say_hello(req)
+  assert_eq(reply.encode_proto(), say_hello(hello_request("Ada")))
 }

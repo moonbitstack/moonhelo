@@ -1,32 +1,16 @@
 {
   "num": "08",
-  "title": {
-    "en": "The whole stack, once",
-    "zh": "全家桶，一次走完"
-  },
+  "title": { "en": "Nine libraries in one run", "zh": "九库同跑" },
   "lead": {
-    "en": "Nine libraries, one greeting, no socket and no database. Each layer contributes a line to the output, and reading the nine lines in order is the shortest tour of what the stack is.",
-    "zh": "九个库、一句问候、不开端口、不连数据库。每一层在输出里贡献一行，按顺序读完这九行，就是这一栈最短的导览。"
+    "en": "`src/examples/00-nine-in-one` passes one greeting through nine libraries in memory without opening a socket or touching disk.",
+    "zh": "`src/examples/00-nine-in-one` 在纯内存环境下让同一句问候依次穿过九个库，不开端口、不写磁盘。"
   },
-  "foot": {
-    "en": "Chapter 08 of 10",
-    "zh": "第 08 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 08 of 10", "zh": "第 08 章 / 共 10 章" },
   "sections": [
     {
       "id": "run",
-      "title": {
-        "en": "Run it",
-        "zh": "跑起来"
-      },
+      "title": { "en": "Run it", "zh": "运行" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "One program, everything in process. It is the chapter you can hand to someone who has ten minutes and wants to know what this family of libraries is for.",
-            "zh": "一个程序，全部在进程内。这一章适合交给只有十分钟、又想知道这一族库到底做什么的人。"
-          }
-        },
         {
           "type": "term",
           "steps": [
@@ -52,188 +36,61 @@
     },
     {
       "id": "lines",
-      "title": {
-        "en": "Line by line",
-        "zh": "逐行看"
-      },
+      "patterns": ["P01", "P04"],
+      "title": { "en": "Output breakdown", "zh": "逐行对照" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "Eleven lines, nine libraries, and one of them speaks twice because a conditional request is answered twice.",
-            "zh": "十一行、九个库；其中一个说了两次，因为一次条件请求被回答了两次。"
-          }
-        },
         {
           "type": "table",
           "head": [
-            {
-              "en": "Line",
-              "zh": "那一行"
-            },
-            {
-              "en": "Library",
-              "zh": "库"
-            },
-            {
-              "en": "What it did",
-              "zh": "做了什么"
-            }
+            { "en": "Output line", "zh": "输出项" },
+            { "en": "Library", "zh": "库" },
+            { "en": "Operation", "zh": "执行动作" }
           ],
           "rows": [
             [
-              {
-                "en": "`moonctl` parsed the service",
-                "zh": "`moonctl` 解析了服务"
-              },
-              {
-                "en": "moonctl",
-                "zh": "moonctl"
-              },
-              {
-                "en": "Read the `.api` text into a spec: one service, one route, one type.",
-                "zh": "把 `.api` 文本读成 spec：一个服务、一条路由、一个类型。"
-              }
+              { "en": "parsed service `greet`", "zh": "解析 `greet` 服务" },
+              { "en": "moonctl", "zh": "moonctl" },
+              { "en": "Parses `.api` text into an AST with 1 route and 1 type.", "zh": "将 `.api` 文本解析为含 1 条路由与 1 个类型的语法树。" }
             ],
             [
-              {
-                "en": "`moonasgi` scope",
-                "zh": "`moonasgi` 的 scope"
-              },
-              {
-                "en": "moonasgi",
-                "zh": "moonasgi"
-              },
-              {
-                "en": "Built the request value the whole stack speaks, without a socket.",
-                "zh": "造出整栈都说的那个请求值，不用 socket。"
-              }
+              { "en": "scope `GET /api/v1/greet/...`", "zh": "构造请求 `scope`" },
+              { "en": "moonasgi", "zh": "moonasgi" },
+              { "en": "Builds an in-memory request value.", "zh": "在内存中构造标准请求对象。" }
             ],
             [
-              {
-                "en": "`moonzero` group",
-                "zh": "`moonzero` 分组"
-              },
-              {
-                "en": "moonzero",
-                "zh": "moonzero"
-              },
-              {
-                "en": "Mounted `/api/v1` once and made every route inside it relative.",
-                "zh": "把 `/api/v1` 挂一次，里面的路由都变成相对路径。"
-              }
+              { "en": "group `/api/v1`", "zh": "挂载 `/api/v1` 分组" },
+              { "en": "moonzero", "zh": "moonzero" },
+              { "en": "Prefixes inner routes under `/api/v1`.", "zh": "为组内相对路由统一加上 `/api/v1` 前缀。" }
             ],
             [
-              {
-                "en": "`moonapi` 200",
-                "zh": "`moonapi` 200"
-              },
-              {
-                "en": "moonapi",
-                "zh": "moonapi"
-              },
-              {
-                "en": "Matched the path, bound `name`, produced the body.",
-                "zh": "匹配路径、绑定 `name`、产出响应体。"
-              }
+              { "en": "`200` then `304`", "zh": "`200` 与条件 `304`" },
+              { "en": "moonapi", "zh": "moonapi" },
+              { "en": "Answers the route, then short-circuits conditional ETag/If-None-Match with `304`.", "zh": "首次返回 `200`，二次带条件头命中缓存返回空体 `304`。" }
             ],
             [
-              {
-                "en": "`moonapi` 200 then 304",
-                "zh": "`moonapi` 200 然后 304"
-              },
-              {
-                "en": "moonapi",
-                "zh": "moonapi"
-              },
-              {
-                "en": "Weighed the conditional headers and answered with a status instead of a body.",
-                "zh": "比较条件头，用一个状态代替响应体作答。"
-              }
+              { "en": "would serve on `:12000`", "zh": "监听地址配置" },
+              { "en": "mooncat", "zh": "mooncat" },
+              { "en": "Formats the HTTP bind config without opening a socket.", "zh": "格式化 HTTP 监听配置（未实际绑定端口）。" }
             ],
             [
-              {
-                "en": "`mooncat` would serve",
-                "zh": "`mooncat` 将服务在"
-              },
-              {
-                "en": "mooncat",
-                "zh": "mooncat"
-              },
-              {
-                "en": "Rendered the address it would bind — the only line that is not a run.",
-                "zh": "渲染出它会绑定的地址 —— 唯一一行不是真的跑。"
-              }
+              { "en": "`SELECT ... WHERE name = ?`", "zh": "生成参数化 `SELECT`" },
+              { "en": "moonorm", "zh": "moonorm" },
+              { "en": "Renders parameterized SQL and bound arguments.", "zh": "生成带 `?` 占位符的 SQL 语句与参数列表。" }
             ],
             [
-              {
-                "en": "`moonorm` SELECT",
-                "zh": "`moonorm` 的 SELECT"
-              },
-              {
-                "en": "moonorm",
-                "zh": "moonorm"
-              },
-              {
-                "en": "Built the statement and its parameters; `?` is where the value goes.",
-                "zh": "拼出语句和参数；`?` 就是值要去的位置。"
-              }
+              { "en": "gRPC message 23 octets", "zh": "23 字节 gRPC 帧" },
+              { "en": "moonrpc", "zh": "moonrpc" },
+              { "en": "Frames a length-prefixed protobuf payload.", "zh": "编码带 5 字节长度前缀的 gRPC 消息帧。" }
             ],
             [
-              {
-                "en": "`moonrpc` message",
-                "zh": "`moonrpc` 消息"
-              },
-              {
-                "en": "moonrpc",
-                "zh": "moonrpc"
-              },
-              {
-                "en": "Encoded the greeting as a length-prefixed gRPC message.",
-                "zh": "把问候编成长度前缀的 gRPC 消息。"
-              }
+              { "en": "`{\"data\":{\"greet\":...}}`", "zh": "GraphQL JSON 响应" },
+              { "en": "moongql", "zh": "moongql" },
+              { "en": "Executes a GraphQL query against an in-memory schema.", "zh": "对内存 Schema 执行查询并返回 JSON。" }
             ],
             [
-              {
-                "en": "`moongql` data",
-                "zh": "`moongql` 的 data"
-              },
-              {
-                "en": "moongql",
-                "zh": "moongql"
-              },
-              {
-                "en": "Executed a query against the schema and returned the document.",
-                "zh": "对着 schema 执行查询，返回文档。"
-              }
-            ],
-            [
-              {
-                "en": "`moonmuse` prompt",
-                "zh": "`moonmuse` 的提示词"
-              },
-              {
-                "en": "moonmuse",
-                "zh": "moonmuse"
-              },
-              {
-                "en": "Rendered the template — the text a model would receive.",
-                "zh": "渲染模板 —— 模型会收到的文本。"
-              }
-            ],
-            [
-              {
-                "en": "`moonmuse` reply",
-                "zh": "`moonmuse` 的回复"
-              },
-              {
-                "en": "moonmuse",
-                "zh": "moonmuse"
-              },
-              {
-                "en": "Answered through a scripted provider: same call, no network, no key.",
-                "zh": "由脚本化提供者作答：同样的调用，不联网、不要密钥。"
-              }
+              { "en": "prompt + scripted reply", "zh": "提示模板与离线回复" },
+              { "en": "moonmuse", "zh": "moonmuse" },
+              { "en": "Renders a `{{ who }}` template and answers via `@fake.Fake`.", "zh": "渲染 `{{ who }}` 模板并由离线 `@fake.Fake` 返回结果。" }
             ]
           ]
         }
@@ -241,76 +98,35 @@
     },
     {
       "id": "what",
-      "title": {
-        "en": "What this proves",
-        "zh": "这证明了什么"
-      },
+      "title": { "en": "Orthogonal boundaries", "zh": "解耦验证" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "That the layers are separable. Nothing here needed a port, a database file or an API key, because each library exposes a value you can build and hand to the next one by hand.",
-            "zh": "各层是可分的。这里不需要端口、数据库文件或 API 密钥，因为每个库都暴露一个可构造的值，你可以手动交给下一个。"
-          }
-        },
-        {
-          "type": "note",
-          "title": {
-            "en": "Where the demo is thinner than the service",
-            "zh": "这个演示比真实服务薄的地方"
-          },
-          "text": {
-            "en": "The nine-in-one program stops at the seam where a real deployment would keep going: the SQL is built but not executed, the gRPC message is encoded but not sent, the prompt is answered by a scripted provider. Chapters 1 to 7 are the parts that do run.",
-            "zh": "全家桶停在真实部署会继续往前走的那条缝上：SQL 拼出来但没执行，gRPC 消息编好但没发出去，提示词由脚本化提供者作答。真正跑起来的部分在第 1 到第 7 章。"
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "Read it as a map rather than a demo. Every line names the library that produced it, which is the whole reason it exists.",
-            "zh": "把它当地图读，而不是当演示。每一行都点出了产出它的库 —— 这正是它存在的全部理由。"
+            "en": "Every library exposes plain values before I/O, so unit tests run fast without sockets, database files, or API keys. Chapters 01 - 07 connect those values to real SQLite files and TCP ports.",
+            "zh": "每个库都在 I/O 边界内提供纯数据接口，无需端口、磁盘文件或密钥即可单测；第 1 - 7 章再把它们接入真实 SQLite 与 TCP 端口。"
           }
         },
         {
           "type": "try",
-          "title": {
-            "en": "Two changes",
-            "zh": "两处改动"
-          },
+          "title": { "en": "Two quick checks", "zh": "两项练习" },
           "items": [
             {
-              "en": "Delete one of the nine blocks and run it again. The program still builds, and the output loses exactly one line — the layers do not depend on each other in the order you expect.",
-              "zh": "删掉九块里的一块再跑。程序照样能编，输出只少一行 —— 各层之间的依赖并不像你预期的那样成链。"
+              "en": "Delete any one of the nine blocks in `00-nine-in-one/main.mbt` and rerun: the remaining eight compile and run independently.",
+              "zh": "删掉 `00-nine-in-one/main.mbt` 中任意一段再运行，确认其余八个库互不耦合、照常编译。"
             },
             {
-              "en": "Change `who` and read which lines move. The spec does not; everything downstream does.",
-              "zh": "改掉 `who`，看哪几行动了。spec 不动，下游全动。"
+              "en": "Change `who` at the top of `main.mbt` and check which outputs update.",
+              "zh": "修改 `main.mbt` 顶部的 `who` 变量，观察下游各层输出如何同步更新。"
             }
           ]
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Name the library behind each line of the output.",
-              "zh": "说出输出里每一行背后是哪个库。"
-            },
-            {
-              "en": "Explain what one request passes through, in order.",
-              "zh": "按顺序说出一次请求经过了什么。"
-            },
-            {
-              "en": "Say which parts of the demo would need a socket, a file or a key to become real.",
-              "zh": "说出演示里哪些部分要变成真的需要端口、文件或密钥。"
-            },
-            {
-              "en": "Use the program as a map when you forget which library does what.",
-              "zh": "忘记哪个库干什么时，把这个程序当地图用。"
-            }
+            { "en": "Verify all nine backend/AI libraries resolve and compile together in one module.", "zh": "在同一模块内验证九个核心库无版本冲突、联合编译通过。" },
+            { "en": "Test HTTP, SQL, gRPC, GraphQL, and LLM prompts purely in memory.", "zh": "在纯内存环境下测试 HTTP、SQL、gRPC、GraphQL 与提示词模板。" }
           ]
         }
       ]

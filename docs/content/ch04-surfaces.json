@@ -1,30 +1,21 @@
 {
   "num": "04",
-  "title": {
-    "en": "A second surface",
-    "zh": "第二个入口"
-  },
+  "title": { "en": "OpenAPI and GraphQL", "zh": "OpenAPI 与 GraphQL" },
   "lead": {
-    "en": "The same application answers as JSON over REST, describes itself as an OpenAPI document, and speaks GraphQL on one of its own routes. None of the three is written twice.",
-    "zh": "同一个应用，用 REST 回 JSON、用 OpenAPI 文档描述自己、又在自己的一条路由上说 GraphQL。这三样没有一处是写两遍的。"
+    "en": "One `moonapi.App` serves JSON routes, publishes OpenAPI 3.1 at `/openapi.json`, and mounts GraphQL at `/graphql`.",
+    "zh": "同一个 `moonapi.App` 同时承载 REST JSON 路由、`/openapi.json` 接口文档与 `/graphql` 查询端点。"
   },
-  "foot": {
-    "en": "Chapter 04 of 10",
-    "zh": "第 04 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 04 of 10", "zh": "第 04 章 / 共 10 章" },
   "sections": [
     {
       "id": "document",
-      "title": {
-        "en": "The document is derived",
-        "zh": "文档是推出来的"
-      },
+      "title": { "en": "Derived OpenAPI", "zh": "自动导出 OpenAPI" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Every route call carries a `summary`; `App::describe` carries the title and the version. The document is assembled from those at the moment it is read.",
-            "zh": "每条路由调用都带一个 `summary`；`App::describe` 带标题和版本。文档在读取的那一刻由这些拼出来。"
+            "en": "`App::describe` sets title and version; each route's `summary` and `status_code` populate `/openapi.json` and `/docs` on the fly.",
+            "zh": "`App::describe` 设置服务标题与版本号，各路由的 `summary` 与 `status_code` 实时汇总为 `/openapi.json` 与 `/docs` 阅读页。"
           }
         },
         {
@@ -47,76 +38,58 @@
           ]
         },
         {
-          "type": "p",
-          "text": {
-            "en": "There is no OpenAPI file in this repository. A route added in an exercise appears here with no edit, and a route deleted leaves no stale line behind.",
-            "zh": "本仓库没有 OpenAPI 文件。练习里加的一条路由会自己出现在这里，删掉的路由也不会留下过期的一行。"
-          }
-        }
-      ]
-    },
-    {
-      "id": "readers",
-      "title": {
-        "en": "The readers",
-        "zh": "阅读器"
-      },
-      "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "`/openapi.json` and `/docs` are published by the application itself, and `/docs` is a page that reads the document the app serves. Neither is listed in the document, which is why the reader pages are not paths in it.",
-            "zh": "`/openapi.json` 与 `/docs` 由应用自己发布，`/docs` 是一个读应用所发文档的页面。两者都不列在文档里 —— 所以文档中没有阅读器这两条路径。"
-          }
-        },
-        {
           "type": "note",
-          "title": {
-            "en": "What the document does not describe",
-            "zh": "文档不描述的部分"
-          },
+          "title": { "en": "OpenAPI vs GraphQL introspection", "zh": "OpenAPI 与 GraphQL 内省" },
           "text": {
-            "en": "The GraphQL route appears as a path, but its schema is not translated into OpenAPI. GraphQL describes itself through introspection, on the same URL, which is the point of mounting it on a route rather than beside one.",
-            "zh": "GraphQL 那条路由作为路径出现，但它的 schema 不会翻译成 OpenAPI。GraphQL 在同一个 URL 上通过内省描述自己 —— 这也正是把它挂在路由上、而不是放在路由旁边的意义。"
+            "en": "`/graphql` appears as an HTTP path in OpenAPI, while its own types and fields are served via GraphQL introspection on `/graphql`.",
+            "zh": "`/graphql` 在 OpenAPI 中仅作为一条 HTTP 路径出现，其类型与字段结构由 GraphQL 自身的内省协议提供。"
           }
         }
       ]
     },
     {
       "id": "graphql",
-      "title": {
-        "en": "GraphQL on a route",
-        "zh": "路由上的 GraphQL"
-      },
+      "patterns": ["P01", "P07", "P12"],
+      "title": { "en": "GraphQL in three styles", "zh": "三种 GraphQL 定义范式" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The schema is a value, the resolvers are another, and the handler is mounted as an ordinary route — so GraphQL rides the same transport and the same middleware as every JSON endpoint.",
-            "zh": "schema 是一个值，resolvers 是另一个值，处理函数作为普通路由挂上去 —— 于是 GraphQL 和每个 JSON 端点走同一套传输、同一套中间件。"
+            "en": "`moongql` supports `#gql.query` annotations (default), schema-first SDL (`Schema::of_sdl`), and programmatic `Schema::new()` builders:",
+            "zh": "`moongql` 支持 `#gql.query` 注解式（默认）、SDL 文本解析（`Schema::of_sdl`）与 `Schema::new()` 代码构造三种等价写法："
           }
         },
         {
           "type": "code",
+          "paradigm": "graphql",
+          "default": "annotation",
           "variants": [
+            {
+              "style": "annotation",
+              "file": "src/server/forms.mbt",
+              "lang": "moonbit",
+              "code": "#gql.query\npub fn greeting(name : String) -> String {\n  \"Hello, \" + name\n}\n\npub fn annotated_gql_handler() -> @moonasgi.Handler {\n  let schema = @moongql.Schema::new()\n  let resolvers = @moongql.Resolvers::new()\n  register(schema, resolvers)\n  @moongql.graphql_handler(schema, resolvers)\n}"
+            },
+            {
+              "style": "sdl",
+              "file": "src/server/gql.mbt",
+              "lang": "moonbit",
+              "code": "pub fn sdl_gql_handler() -> @moonasgi.Handler raise {\n  let schema = @moongql.Schema::of_sdl(\n    \"type Query { greeting(name: String!): String! }\",\n  )\n  @moongql.graphql_handler(schema, gql_resolvers())\n}"
+            },
             {
               "style": "function",
               "file": "src/server/gql.mbt",
               "lang": "moonbit",
-              "code": "fn gql_schema() -> @gql.Schema {\n  let schema = @gql.Schema::new()\n  let query = schema.object(\"Query\")\n  query.field_args(\n    \"greeting\",\n    [(\"name\", NonNull(Scalar(\"String\")))],\n    NonNull(Scalar(\"String\")),\n  )\n  schema\n}"
+              "code": "fn gql_schema() -> @moongql.Schema {\n  let schema = @moongql.Schema::new()\n  let query = schema.object(\"Query\")\n  query.field_args(\n    \"greeting\",\n    [(\"name\", NonNull(Scalar(\"String\")))],\n    NonNull(Scalar(\"String\")),\n  )\n  schema\n}"
             }
           ]
         },
         {
-          "type": "code",
-          "variants": [
-            {
-              "style": "function",
-              "file": "src/server/gql.mbt",
-              "lang": "moonbit",
-              "code": "fn gql_resolvers() -> @gql.Resolvers {\n  let resolvers = @gql.Resolvers::new()\n  resolvers.field(\"Query\", \"greeting\", info => {\n    let name = match info.arg(\"name\") {\n      String(s) => s\n      _ => \"\"\n    }\n    Json(\"Hello, \" + name)\n  })\n  resolvers\n}"
-            }
-          ]
+          "type": "p",
+          "text": {
+            "en": "Mount the resulting `@moonasgi.Handler` on `POST /graphql` and `GET /graphql` (GraphiQL) to share transport and middleware:",
+            "zh": "将生成的 `@moonasgi.Handler` 挂载到 `POST /graphql` 与 `GET /graphql`（GraphiQL），即可复用同一传输层与中间件："
+          }
         },
         {
           "type": "code",
@@ -133,33 +106,26 @@
     },
     {
       "id": "call",
-      "title": {
-        "en": "Calling it",
-        "zh": "调它"
-      },
+      "title": { "en": "Querying GraphQL", "zh": "发起查询" },
       "blocks": [
         {
           "type": "term",
           "steps": [
             {
               "cmd": "curl -s -XPOST localhost:12000/graphql -H \"content-type: application/json\" -d '{\"query\":\"{ greeting(name: \\\"Ada\\\") }\"}'",
-              "out": [
-                "{\"data\":{\"greeting\":\"Hello, Ada\"}}"
-              ]
+              "out": ["{\"data\":{\"greeting\":\"Hello, Ada\"}}"]
             },
             {
               "cmd": "curl -s -XPOST localhost:12000/graphql -H \"content-type: application/json\" -d '{\"query\":\"{ nope }\"}'",
-              "out": [
-                "{\"errors\":[{\"message\":\"Cannot query field 'nope' on type 'Query'\",\"locations\":[{\"line\":1,\"column\":3}]}]}"
-              ]
+              "out": ["{\"errors\":[{\"message\":\"Cannot query field 'nope' on type 'Query'\",\"locations\":[{\"line\":1,\"column\":3}]}]}"]
             }
           ]
         },
         {
           "type": "p",
           "text": {
-            "en": "An unknown field is not a `400`: the query failed but the transport succeeded, so the answer is `200` with an `errors` document. A request without a JSON content type fails before the query is parsed, and that is `415`.",
-            "zh": "未知字段不是 `400`：查询失败了，但传输成功了，所以答案是 `200` 加一份 `errors` 文档。不带 JSON content type 的请求在解析查询之前就失败，那是 `415`。"
+            "en": "Missing `content-type: application/json` fails at HTTP ingress with `415`. An unknown GraphQL field returns HTTP `200` with an `errors` array.",
+            "zh": "缺少 `content-type: application/json` 会在 HTTP 入口返回 `415`；字段不存在则返回 HTTP `200` 与 `errors` 数组。"
           }
         },
         {
@@ -170,55 +136,33 @@
     },
     {
       "id": "try",
-      "title": {
-        "en": "Try it",
-        "zh": "动手改"
-      },
+      "title": { "en": "Exercises", "zh": "练习" },
       "blocks": [
         {
           "type": "try",
-          "title": {
-            "en": "Three changes, easiest first",
-            "zh": "三处改动，由易到难"
-          },
+          "title": { "en": "Three quick checks", "zh": "三项练习" },
           "items": [
             {
-              "en": "Add a field `shout(name: String!): String!` that upper-cases the greeting. Fetch `/openapi.json` afterwards and find which of the two surfaces learned about it.",
-              "zh": "加一个 `shout(name: String!): String!` 字段，把问候变成大写。之后取 `/openapi.json`，看看两个门面里哪一个知道了它的存在。"
+              "en": "Add `#gql.query pub fn shout(name : String) -> String` in `src/server/forms.mbt` and test `{ shout(name: \"Ada\") }`.",
+              "zh": "在 `src/server/forms.mbt` 添加 `#gql.query pub fn shout(name : String) -> String`，测试 `{ shout(name: \"Ada\") }`。"
             },
             {
-              "en": "Ask for `{ greeting }` without the argument. The schema says `String!`, so the answer is an error document — read the message before you fix the query.",
-              "zh": "请求 `{ greeting }` 但不给参数。schema 写的是 `String!`，所以回来的是一份错误文档 —— 先读那条消息，再改查询。"
+              "en": "Send `{ greeting }` without `name` and inspect the non-null argument validation error.",
+              "zh": "发送不带参数的 `{ greeting }`，查看非空参数校验错误。"
             },
             {
-              "en": "Change `App::describe`'s title and re-read the document. Nothing else in the repository mentions the title; find the one place it is written.",
-              "zh": "改掉 `App::describe` 的标题再看文档。仓库里没有别处提到这个标题 —— 找出它被写下的那一处。"
+              "en": "Change `title` in `App::describe` and confirm `/openapi.json` reflects it immediately.",
+              "zh": "修改 `App::describe` 的 `title`，确认 `/openapi.json` 同步变化。"
             }
           ]
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Fetch an OpenAPI document from a running service and read a path out of it.",
-              "zh": "从运行中的服务取一份 OpenAPI 文档，并读出其中一条路径。"
-            },
-            {
-              "en": "Explain why the document needs no separate file.",
-              "zh": "解释文档为什么不需要另存一份文件。"
-            },
-            {
-              "en": "Mount a GraphQL schema on an existing application and call it with curl.",
-              "zh": "把 GraphQL schema 挂到已有应用上，并用 curl 调用。"
-            },
-            {
-              "en": "Tell a `415` from an `errors` document, and say which layer decided each.",
-              "zh": "分清 `415` 与 `errors` 文档，并说出各自是哪一层决定的。"
-            }
+            { "en": "Serve OpenAPI 3.1 and `/docs` from route metadata without static YAML files.", "zh": "从路由元数据直接生成 OpenAPI 3.1 与 `/docs`，无需手写静态 YAML。" },
+            { "en": "Define GraphQL schemas via `#gql.query` annotations, SDL, or `Schema::new()`.", "zh": "用 `#gql.query` 注解、SDL 或 `Schema::new()` 三种范式构建 GraphQL。" },
+            { "en": "Distinguish HTTP `415` media errors from GraphQL `errors` payloads.", "zh": "区分 HTTP `415` 媒体类型错误与 GraphQL `errors` 业务错误。" }
           ]
         }
       ]

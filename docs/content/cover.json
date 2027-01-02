@@ -1,87 +1,33 @@
 {
-  "kicker": {
-    "en": "the greet example",
-    "zh": "greet 示例"
-  },
+  "kicker": { "en": "greet service", "zh": "greet 示例服务" },
   "title": {
     "en": "Getting started with the MoonBit backend stack",
     "zh": "MoonBit 后端与微服务<br>快速入门"
   },
   "standfirst": {
-    "en": "Every chapter adds one capability to the same running service. By the last one it answers over HTTP, GraphQL and gRPC, keeps its rows in SQLite, and carries tests that fail when any of that stops being true.",
-    "zh": "每章只给同一个服务添一样能力。到最后一章，它同时用 HTTP、GraphQL 和 gRPC 对外服务，数据落在 SQLite 里，还带着一套测试：哪一样坏了，测试就会失败。"
+    "en": "Ten chapters build one native service step by step: REST, OpenAPI, GraphQL, gRPC, and MCP backed by SQLite and verified in CI.",
+    "zh": "十章递进搭起同一个原生服务：同时提供 REST、OpenAPI、GraphQL、gRPC 与 MCP 接口，SQLite 落盘，CI 实测。"
   },
   "facts": [
-    {
-      "label": {
-        "en": "chapters",
-        "zh": "章"
-      },
-      "value": "@chapters"
-    },
-    {
-      "label": {
-        "en": "libraries",
-        "zh": "库"
-      },
-      "value": "@libraries"
-    },
-    {
-      "label": {
-        "en": "target",
-        "zh": "目标"
-      },
-      "value": "native"
-    },
-    {
-      "label": {
-        "en": "license",
-        "zh": "许可"
-      },
-      "value": "Apache-2.0"
-    }
+    { "label": { "en": "chapters", "zh": "章" }, "value": "@chapters" },
+    { "label": { "en": "libraries", "zh": "库" }, "value": "@libraries" },
+    { "label": { "en": "target", "zh": "目标" }, "value": "native" },
+    { "label": { "en": "license", "zh": "许可" }, "value": "Apache-2.0" }
   ],
   "go": {
-    "primary": {
-      "en": "Start with chapter 01",
-      "zh": "从第 1 章开始"
-    },
-    "secondary": {
-      "en": "Source on GitHub",
-      "zh": "源码在 GitHub"
-    }
+    "primary": { "en": "Start with chapter 01", "zh": "从第 1 章开始" },
+    "secondary": { "en": "Source on GitHub", "zh": "GitHub 源码" }
   },
   "gutter": [
-    {
-      "en": "cover",
-      "zh": "封面"
-    },
-    {
-      "en": "the stack",
-      "zh": "技术栈"
-    },
-    {
-      "en": "setup",
-      "zh": "准备"
-    },
-    {
-      "en": "styles",
-      "zh": "写法"
-    },
-    {
-      "en": "contents",
-      "zh": "目录"
-    }
+    { "en": "cover", "zh": "概览" },
+    { "en": "the stack", "zh": "分层" },
+    { "en": "setup", "zh": "环境" },
+    { "en": "styles", "zh": "范式" },
+    { "en": "contents", "zh": "目录" }
   ],
   "exchange": {
-    "reqLabel": {
-      "en": "request",
-      "zh": "请求"
-    },
-    "resLabel": {
-      "en": "response",
-      "zh": "响应"
-    },
+    "reqLabel": { "en": "request", "zh": "请求" },
+    "resLabel": { "en": "response", "zh": "响应" },
     "reqNote": "curl localhost:12000/users/1",
     "resNote": "21 bytes",
     "request": [
@@ -97,137 +43,92 @@
       "{\"id\":1,\"name\":\"Ada\"}"
     ],
     "note": {
-      "en": "`x-request-id` is the chapter-01 middleware. `server: mooncat` is the transport signing its own work. The body is a row moonsqlite returned and moonorm decoded, on the connection the process opened at boot. [Open chapter 01](ch01-service.html) to watch each of them land.",
-      "zh": "`x-request-id` 由中间件加上；`server: mooncat` 是传输层写下的名字。正文是 moonsqlite 返回、moonorm 解码出的一行，走的是进程启动时打开的那条连接。详见[从第 1 章开始](ch01-service.html)。"
+      "en": "Middleware adds `x-request-id`, `mooncat` serves HTTP, and `moonorm` decodes the SQLite row. Start in [chapter 01](ch01-service.html).",
+      "zh": "中间件写入 `x-request-id`，`mooncat` 负责 HTTP 传输，`moonorm` 解码 SQLite 数据行。从[第 1 章](ch01-service.html)开始。"
     }
   },
-  "layersTitle": {
-    "en": "Nine libraries, one request",
-    "zh": "九个库，一次请求"
-  },
-  "layersHint": {
-    "en": "in the order the request meets them",
-    "zh": "按请求经过的顺序"
-  },
+  "layersTitle": { "en": "Nine libraries, one request", "zh": "九个库，一次请求" },
+  "layersHint": { "en": "request execution order", "zh": "按请求经过顺序" },
   "layersLead": {
-    "en": "Each line is one library doing one thing to the same request, and any of them can be swapped without the others noticing. The numbers match the transcript in chapter 8.",
-    "zh": "每行只做一件事；换掉任何一个库，其余都不用改。编号与第 8 章的回放对得上。"
+    "en": "Each library owns one boundary and can be replaced independently. Numbers match chapter 08.",
+    "zh": "每个库只管一层边界，可独立替换。编号对应第 8 章输出。"
   },
   "layers": [
     {
       "n": "01",
       "lib": "moonctl",
-      "did": {
-        "en": "Reads the `.api` spec into routes and types.",
-        "zh": "把 `.api` 描述读成路由与类型。"
-      },
+      "did": { "en": "Parses `.api` specs into routes and models.", "zh": "将 `.api` 描述生成路由与数据模型。" },
       "artifact": "service greet · 1 route"
     },
     {
       "n": "02",
       "lib": "moonasgi",
-      "did": {
-        "en": "Carries the request value that every layer shares.",
-        "zh": "在各层之间传递同一个请求值。"
-      },
+      "did": { "en": "Defines the shared `Scope` / `Request` / `Response` contract.", "zh": "定义各层共用的请求与响应契约。" },
       "artifact": "GET /users/1"
     },
     {
       "n": "03",
       "lib": "moonzero",
-      "did": {
-        "en": "Wraps the routes in a service and logs the call.",
-        "zh": "把路由装进服务，并记下这次调用。"
-      },
+      "did": { "en": "Wraps routes with service config, middleware, and logs.", "zh": "装配服务配置、中间件与访问日志。" },
       "artifact": "x-request-id: greet-1"
     },
     {
       "n": "04",
       "lib": "moonapi",
-      "did": {
-        "en": "Matches the path, binds `id`, builds the body.",
-        "zh": "匹配路径、绑定 `id`、拼出响应体。"
-      },
+      "did": { "en": "Matches routes, binds parameters, and emits OpenAPI.", "zh": "匹配路由、绑定参数并导出 OpenAPI。" },
       "artifact": "200 · 21 bytes"
     },
     {
       "n": "05",
       "lib": "moonorm",
-      "did": {
-        "en": "Builds the statement, then decodes the row it gets back.",
-        "zh": "拼出 SQL，再把查回的行解码成记录。"
-      },
+      "did": { "en": "Builds SQL statements and decodes typed rows.", "zh": "构造 SQL 并解码为强类型结构体。" },
       "artifact": "SELECT … WHERE id = ?"
     },
     {
       "n": "06",
       "lib": "mooncat",
-      "did": {
-        "en": "Writes the bytes to the socket.",
-        "zh": "把字节写到 socket 上。"
-      },
+      "did": { "en": "Serves the ASGI app over native HTTP.", "zh": "通过原生 HTTP 承载 ASGI 应用。" },
       "artifact": "server: mooncat"
     },
     {
       "n": "07",
       "lib": "moongql",
-      "did": {
-        "en": "Answers the same data as a GraphQL field on the same app.",
-        "zh": "同一个应用上，用 GraphQL 字段回答同一份数据。"
-      },
+      "did": { "en": "Mounts GraphQL on the same application.", "zh": "在同一应用挂载 GraphQL 查询。" },
       "artifact": "{ greeting(name: \"Ada\") }"
     },
     {
       "n": "08",
       "lib": "moonrpc",
-      "did": {
-        "en": "Serves the same greeting over HTTP/2 cleartext.",
-        "zh": "同一句问候，再走一遍 h2c。"
-      },
+      "did": { "en": "Serves gRPC over HTTP/2 cleartext with reflection.", "zh": "通过 h2c 提供带反射的 gRPC 服务。" },
       "artifact": "SayHello · 23 octets"
     },
     {
       "n": "09",
       "lib": "moonmuse",
-      "did": {
-        "en": "Asks a model, through a template and a provider.",
-        "zh": "用模板和提供者调用模型。"
-      },
+      "did": { "en": "Renders prompt templates and calls model providers.", "zh": "渲染提示词模板并调用模型接口。" },
       "artifact": "no key, no network"
     }
   ],
-  "contentsTitle": {
-    "en": "The chapters",
-    "zh": "课程目录"
-  },
-  "contentsHint": {
-    "en": "all ten, end to end",
-    "zh": "十章，走完一遍"
-  },
+  "contentsTitle": { "en": "Chapters", "zh": "章节目录" },
+  "contentsHint": { "en": "01 - 10", "zh": "共 10 章" },
   "colophon": {
-    "en": "every output on these pages comes from a real run",
-    "zh": "本站每个输出都来自真实运行"
+    "en": "all outputs and code snippets are verified in CI",
+    "zh": "全站代码与输出均经 CI 实测核验"
   },
   "setup": {
-    "title": {
-      "en": "Before you start",
-      "zh": "开始之前"
-    },
-    "hint": {
-      "en": "the toolchain, the code, one run",
-      "zh": "工具链、代码、跑一次"
-    },
+    "title": { "en": "Setup", "zh": "环境准备" },
+    "hint": { "en": "toolchain, clone, test, run", "zh": "装工具链、拉代码、跑通" },
     "lead": {
-      "en": "The service is a native program: it listens on a port and links SQLite. You need the MoonBit toolchain and a C compiler — gcc or clang, or Visual Studio's on Windows.",
-      "zh": "这个服务是原生程序：它监听端口，并链接 SQLite。要装好 MoonBit 工具链和一个 C 编译器：gcc 或 clang，Windows 上用 Visual Studio 自带的。"
+      "en": "Requires the MoonBit CLI and a C compiler (`gcc`, `clang`, or MSVC on Windows) for native sockets and SQLite.",
+      "zh": "服务编译为原生二进制并链接 SQLite，需安装 MoonBit 工具链与 C 编译器（`gcc`、`clang` 或 Windows MSVC）。"
     },
     "next": {
-      "en": "If you see `pong`, follow the request into [chapter 01](ch01-service.html). To try a different API style, choose one below.",
-      "zh": "收到 `pong` 后，进入[第 01 章](ch01-service.html)追踪请求的处理过程。你也可以先在下方选择代码风格。"
+      "en": "Once `/ping` returns `pong`, continue to [chapter 01](ch01-service.html) or pick your preferred coding style below.",
+      "zh": "收到 `pong` 后即可进入[第 1 章](ch01-service.html)，也可先在下方切换偏好的代码范式。"
     },
     "install": {
-      "en": "1. Install MoonBit for your operating system. Open a fresh terminal when it finishes.",
-      "zh": "1. 按操作系统选一条安装命令，安装完成后重新打开终端。"
+      "en": "1. Install the MoonBit CLI, then reopen your terminal.",
+      "zh": "1. 安装 MoonBit 工具链，完成后重开终端。"
     },
     "installers": [
       {
@@ -256,8 +157,8 @@
       }
     ],
     "launch": {
-      "en": "2. Fetch the project, run the tests and leave the server running.",
-      "zh": "2. 下载项目，运行测试，启动服务后保留这个终端。"
+      "en": "2. Clone the repository, run tests, and start the server.",
+      "zh": "2. 克隆仓库，运行测试并启动服务。"
     },
     "server": {
       "type": "code",
@@ -272,8 +173,8 @@
       ]
     },
     "probe": {
-      "en": "3. Open a second terminal and check the reply. In Windows PowerShell, use `curl.exe`.",
-      "zh": "3. 再开一个终端，检查返回值。在 Windows PowerShell 中用 `curl.exe`。"
+      "en": "3. In a second terminal, probe `/ping` (use `curl.exe` in Windows PowerShell).",
+      "zh": "3. 另开终端请求 `/ping`（Windows PowerShell 请用 `curl.exe`）。"
     },
     "ping": {
       "type": "code",
@@ -289,25 +190,19 @@
     }
   },
   "styles": {
-    "title": {
-      "en": "Choose a coding style",
-      "zh": "选择代码写法"
-    },
-    "hint": {
-      "en": "Remembered in this tab",
-      "zh": "当前标签页内记忆选择"
-    },
+    "title": { "en": "Switch coding paradigms", "zh": "切换编程范式" },
+    "hint": { "en": "saved in this tab", "zh": "当前标签页自动记忆" },
     "lead": {
-      "en": "Start with annotations or choose a route style you already know. Compare the same handlers in [chapter 01](ch01-service.html#routes). Set [data models](ch02-spec.html#model) and [SQL queries](ch03-rows.html#query) separately in Code & views.",
-      "zh": "默认使用注解式。选一种熟悉的路由写法，到[第 01 章](ch01-service.html#routes)对照同一组处理函数。在「写法与视图」中可以单独设置[数据模型](ch02-spec.html#model)和 [SQL 查询](ch03-rows.html#query)。"
+      "en": "Annotations are the default across routes, ORM models, SQL queries, GraphQL, gRPC, and MCP. Switch styles inline or from Code & views in the top bar.",
+      "zh": "路由、ORM 模型、SQL 查询、GraphQL、gRPC 与 MCP 默认采用注解式，可在代码块上方或顶栏「写法与视图」随时切换为类式、函数式或配置驱动。"
     },
     "rows": [
       {
         "n": "01",
         "style": "annotation",
         "did": {
-          "en": "Mark a function with `#app.get`. The generator collects the handlers and writes the route registration code.",
-          "zh": "在处理函数上标注 `#app.get`。生成器会收集这些函数，写出路由注册代码。"
+          "en": "Default. Mark functions or structs with `#app.get`, `#orm.table`, `#sql.select`, `#gql.query`, `#rpc.service`, or `#mcp.tool`.",
+          "zh": "默认范式。用 `#app.get`、`#orm.table`、`#sql.select`、`#gql.query`、`#rpc.service` 或 `#mcp.tool` 声明，编译期生成注册代码。"
         },
         "artifact": "#app.get(\"/ping\")"
       },
@@ -315,8 +210,8 @@
         "n": "02",
         "style": "type",
         "did": {
-          "en": "Implement `View` on a type. Like a controller in NestJS, it can carry dependencies such as a connection or a cache.",
-          "zh": "为类型实现 `View`，像 NestJS 的控制器一样，在实例中持有连接、缓存等依赖。"
+          "en": "Implement `View` or `Provider` on a struct carrying dependencies (NestJS controller style).",
+          "zh": "为结构体实现 `View` 或 `Provider` 并持有连接与配置（NestJS 控制器风格）。"
         },
         "artifact": "impl @moonapi.View for Greeter"
       },
@@ -324,28 +219,22 @@
         "n": "03",
         "style": "function",
         "did": {
-          "en": "Call `app.get` with the path and its handler. This pattern will look familiar if you use Express, Fastify or Hono.",
-          "zh": "调用 `app.get` 关联路径和处理函数，写法类似 Express、Fastify 或 Hono。"
+          "en": "Wire paths, schemas, and handlers directly with `app.get` or builders (Express / Fastify / Hono style).",
+          "zh": "用 `app.get` 或构造器直接绑定路径与处理函数（Express / Fastify / Hono 风格）。"
         },
         "artifact": "app.get(\"/ping\", …)"
       },
       {
         "n": "04",
         "style": "",
-        "label": {
-          "en": "From a spec",
-          "zh": "描述生成"
-        },
+        "label": { "en": "Spec / SDL / YAML", "zh": "契约与配置驱动" },
         "did": {
-          "en": "In [chapter 02](ch02-spec.html#spec), start from a single `.api` file. Use `moonctl` to generate routes, types and a model.",
-          "zh": "在[第 02 章](ch02-spec.html#spec)，从一份 `.api` 文件出发，用 `moonctl` 生成路由、类型和模型。"
+          "en": "Generate models from `.api` (`moonctl`), parse GraphQL SDL, or assemble middleware from YAML (`moonzero`).",
+          "zh": "从 `.api` 生成模型（`moonctl`）、解析 GraphQL SDL，或由 YAML 配置装配服务（`moonzero`）。"
         },
-        "artifact": "greet.api"
+        "artifact": "greet.api · greet.proto"
       }
     ],
-    "pick": {
-      "en": "Routes",
-      "zh": "路由注册"
-    }
+    "pick": { "en": "Routes", "zh": "路由写法" }
   }
 }

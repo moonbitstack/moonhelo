@@ -5,24 +5,15 @@
   "parts": [
     {
       "id": "start",
-      "title": {
-        "en": "Getting started",
-        "zh": "开始"
-      }
+      "title": { "en": "Start", "zh": "起步" }
     },
     {
       "id": "core",
-      "title": {
-        "en": "The service",
-        "zh": "服务本体"
-      }
+      "title": { "en": "Core service", "zh": "核心服务" }
     },
     {
       "id": "edges",
-      "title": {
-        "en": "Going further",
-        "zh": "走得更远"
-      }
+      "title": { "en": "Production", "zh": "生产与总览" }
     }
   ],
   "chapters": [
@@ -31,179 +22,120 @@
       "num": "01",
       "part": "start",
       "ready": true,
-      "title": {
-        "en": "A service is a function",
-        "zh": "服务就是一个函数"
-      },
+      "title": { "en": "A service is a function", "zh": "服务就是一个函数" },
       "blurb": {
-        "en": "Three routes, one middleware, one real port. The smallest thing that answers.",
-        "zh": "三条路由、一个中间件、一个真实端口。先把最小的服务跑起来。"
+        "en": "Three routes, three registration styles, one middleware, and a live HTTP port.",
+        "zh": "三条路由、三种注册写法、一个中间件与真实 HTTP 端口。"
       },
-      "tags": [
-        "moonasgi",
-        "moonapi",
-        "mooncat"
-      ]
+      "tags": ["moonasgi", "moonapi", "mooncat"]
     },
     {
       "slug": "ch02-spec",
       "num": "02",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "One spec, one model",
-        "zh": "一份描述，一个模型"
-      },
+      "title": { "en": "One spec, one model", "zh": "一份描述，一个模型" },
       "blurb": {
-        "en": "Describe the data once; a generator writes the model the service persists through, and the build proves the two agree.",
-        "zh": "数据只写一遍，模型交给生成器；两者是否一致，由构建来保证。"
+        "en": "Generate the `moonorm` model from `greet.api` and lock zero drift in CI.",
+        "zh": "从 `greet.api` 生成 `moonorm` 模型，由 CI 锁定生成物零漂移。"
       },
-      "tags": [
-        "moonctl",
-        "moonorm"
-      ]
+      "tags": ["moonctl", "moonorm"]
     },
     {
       "slug": "ch03-rows",
       "num": "03",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "Rows and sessions",
-        "zh": "行与会话"
-      },
+      "title": { "en": "Rows and sessions", "zh": "行与会话" },
       "blurb": {
-        "en": "Write a row with a bound parameter, read it back through the generated model, then read it again through two other descriptions of the same table.",
-        "zh": "用绑定参数写一行，用生成的模型读回来，再用另外两种表定义各读一遍。"
+        "en": "Insert with bound parameters and read the same row four ways.",
+        "zh": "绑定参数写入数据，再用四种查询写法读取同一行。"
       },
-      "tags": [
-        "moonorm",
-        "moondb",
-        "moonsqlite"
-      ]
+      "tags": ["moonorm", "moondb", "moonsqlite"]
     },
     {
       "slug": "ch04-surfaces",
       "num": "04",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "A second surface",
-        "zh": "第二个入口"
-      },
+      "title": { "en": "OpenAPI and GraphQL", "zh": "OpenAPI 与 GraphQL" },
       "blurb": {
-        "en": "The same routes published as an OpenAPI document, and a GraphQL field mounted on the very same application.",
-        "zh": "同一批路由既是 OpenAPI 文档，也是同一个应用上挂的 GraphQL 字段。"
+        "en": "Derive OpenAPI from route metadata and mount GraphQL in three schema styles.",
+        "zh": "从路由自动导出 OpenAPI，并用三种写法在同一应用挂载 GraphQL。"
       },
-      "tags": [
-        "moonapi",
-        "moongql"
-      ]
+      "tags": ["moonapi", "moongql"]
     },
     {
       "slug": "ch05-rpc",
       "num": "05",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "A third surface",
-        "zh": "第三个入口"
-      },
+      "title": { "en": "gRPC and reflection", "zh": "gRPC 与服务反射" },
       "blurb": {
-        "en": "greet.Greeter over HTTP/2 cleartext with Server Reflection, so a client can find the service before it calls it.",
-        "zh": "greet.Greeter 走 h2c，带 Server Reflection，客户端可以先发现、再调用。"
+        "en": "Serve `greet.Greeter` over h2c with `#rpc` annotations, `.proto`, and Server Reflection.",
+        "zh": "通过 h2c 提供 `greet.Greeter`，对照 `#rpc` 注解、`.proto` 与服务反射。"
       },
-      "tags": [
-        "moonrpc"
-      ]
+      "tags": ["moonrpc", "moonproto"]
     },
     {
       "slug": "ch06-assembly",
       "num": "06",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "Assembly",
-        "zh": "装配"
-      },
+      "title": { "en": "Service assembly", "zh": "服务装配" },
       "blurb": {
-        "en": "Wrap the routed application in a service: configuration, the middleware chain, one access log line per call.",
-        "zh": "把路由装进服务：配置、中间件链、每次调用一行访问日志。"
+        "en": "Assemble middleware, route groups, and access logs by code or YAML config.",
+        "zh": "用代码或 YAML 配置装配中间件、路由分组与访问日志。"
       },
-      "tags": [
-        "moonzero"
-      ]
+      "tags": ["moonzero"]
     },
     {
       "slug": "ch07-stopping",
       "num": "07",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "Stopping well",
-        "zh": "优雅停下"
-      },
+      "title": { "en": "Graceful shutdown", "zh": "停机与检查点" },
       "blurb": {
-        "en": "Hooks in reverse order, a connection drained behind a GOAWAY, and a run that waits at a node for an answer.",
-        "zh": "钩子倒序执行、连接用 GOAWAY 排空、图停在某个节点等人回答。"
+        "en": "Reverse shutdown hooks, HTTP/2 `GOAWAY` draining, and `moonstate` checkpoints.",
+        "zh": "倒序退出钩子、HTTP/2 `GOAWAY` 排空与 `moonstate` 检查点恢复。"
       },
-      "tags": [
-        "moonstate",
-        "moonrpc"
-      ]
+      "tags": ["moonapi", "moonrpc", "moonstate"]
     },
     {
       "slug": "ch08-tour",
       "num": "08",
       "part": "core",
       "ready": true,
-      "title": {
-        "en": "The whole stack, once",
-        "zh": "全家桶，一次走完"
-      },
+      "title": { "en": "Nine libraries in one run", "zh": "九库同跑" },
       "blurb": {
-        "en": "Nine libraries, one greeting, no socket: what each layer contributes, in one program.",
-        "zh": "九个库、一句问候、不开端口：一次性看清每一层各自做了什么。"
+        "en": "Pass one greeting through nine libraries in memory without opening a port.",
+        "zh": "不开端口、不落磁盘，在内存里让同一句问候依次穿过九个库。"
       },
-      "tags": [
-        "nine-in-one"
-      ]
+      "tags": ["nine-in-one"]
     },
     {
       "slug": "ch09-edges",
       "num": "09",
       "part": "edges",
       "ready": true,
-      "title": {
-        "en": "What production adds",
-        "zh": "上生产还缺什么"
-      },
+      "title": { "en": "Production safeguards", "zh": "生产加固" },
       "blurb": {
-        "en": "What a service needs once it works: tokens, validated bodies, pagination, a transaction, background work, a stream, metrics.",
-        "zh": "服务能跑之后还缺的东西：令牌、校验、分页、事务、后台任务、流、指标。"
+        "en": "JWT auth, body validation, pagination, transactions, async queues, SSE, and metrics.",
+        "zh": "JWT 鉴权、请求体校验、分页、事务、异步队列、SSE 流与指标。"
       },
-      "tags": [
-        "moonapi",
-        "moonzero",
-        "moonp8s"
-      ]
+      "tags": ["moonapi", "moonzero", "moonp8s"]
     },
     {
       "slug": "ch10-map",
       "num": "10",
       "part": "edges",
       "ready": true,
-      "title": {
-        "en": "The map",
-        "zh": "地图"
-      },
+      "title": { "en": "Stack map and clients", "zh": "技术栈总图与客户端" },
       "blurb": {
-        "en": "Where every library sits, which one to reach for next, and how to add a layer without touching the ones below.",
-        "zh": "每个库在哪一层、接下来该看哪个、加一层怎样不惊动下面。"
+        "en": "Library boundaries, `/mcp` mounting, and external REST, GraphQL, gRPC, and MCP clients.",
+        "zh": "库职责边界、`/mcp` 挂载，以及 REST、GraphQL、gRPC、MCP 四种客户端调用。"
       },
-      "tags": [
-        "reference"
-      ]
+      "tags": ["moonfetch", "moonmcp"]
     }
   ]
 }

@@ -1,15 +1,15 @@
 ///|
 /// The `HelloRequest { string name = 1 }` wire bytes for `name`.
 pub fn hello_request(name : String) -> Bytes {
-  let w = @wire.Writer::new()
+  let w = @pwire.Writer::new()
   w.string_(1, name)
   w.to_bytes()
 }
 
 ///|
 /// Read `name` (field 1) out of a `HelloRequest`.
-pub fn parse_hello_request(body : Bytes) -> String raise @wire.Refused {
-  let r = @wire.Reader::new(body)
+pub fn parse_hello_request(body : Bytes) -> String raise @pwire.Refused {
+  let r = @pwire.Reader::new(body)
   let mut name = ""
   while !r.eof() {
     match r.read_tag() {
@@ -23,15 +23,15 @@ pub fn parse_hello_request(body : Bytes) -> String raise @wire.Refused {
 ///|
 /// The `HelloReply { string message = 1 }` wire bytes for `message`.
 pub fn hello_reply(message : String) -> Bytes {
-  let w = @wire.Writer::new()
+  let w = @pwire.Writer::new()
   w.string_(1, message)
   w.to_bytes()
 }
 
 ///|
 /// Read `message` (field 1) out of a `HelloReply`.
-pub fn parse_hello_reply(body : Bytes) -> String raise @wire.Refused {
-  let r = @wire.Reader::new(body)
+pub fn parse_hello_reply(body : Bytes) -> String raise @pwire.Refused {
+  let r = @pwire.Reader::new(body)
   let mut message = ""
   while !r.eof() {
     match r.read_tag() {

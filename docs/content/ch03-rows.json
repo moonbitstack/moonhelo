@@ -1,30 +1,22 @@
 {
   "num": "03",
-  "title": {
-    "en": "Rows and sessions",
-    "zh": "行与会话"
-  },
+  "title": { "en": "Rows and sessions", "zh": "行与会话" },
   "lead": {
-    "en": "A model says what a table is. A session is what you run it with: it renders a statement for one dialect, binds the values, and hands back rows. This chapter writes one row and reads it back three ways.",
-    "zh": "模型说表是什么；会话才是你拿来跑的东西：按一种方言渲染语句、绑定参数、把行交回来。这一章写一行，再用三种方式读回来。"
+    "en": "A driver speaks to one database engine; a `Session` renders SQL dialects, binds parameters, and decodes rows. Here we write one row and read it back four ways.",
+    "zh": "驱动负责对接具体数据库引擎，`Session` 负责 SQL 方言、参数绑定与行解码。本章写入一行数据，再用四种查询范式读回。"
   },
-  "foot": {
-    "en": "Chapter 03 of 10",
-    "zh": "第 03 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 03 of 10", "zh": "第 03 章 / 共 10 章" },
   "sections": [
     {
       "id": "open",
-      "title": {
-        "en": "Opening",
-        "zh": "打开"
-      },
+      "patterns": ["P01"],
+      "title": { "en": "Opening a session", "zh": "初始化会话" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Four lines of `serve_greet` are the whole database story: open a driver, wrap it in a session, run the generated migration, hand the session to the app.",
-            "zh": "`serve_greet` 里的四行就是数据库的全部故事：打开驱动、包成会话、跑生成的迁移、把会话交给应用。"
+            "en": "Open the SQLite driver, wrap it in `@moonorm.Session`, run the migration, and pass the session into the app:",
+            "zh": "打开 SQLite 驱动，封装为 `@moonorm.Session`，执行迁移并注入应用："
           }
         },
         {
@@ -41,24 +33,21 @@
         {
           "type": "p",
           "text": {
-            "en": "The split earns its keep. A driver speaks one engine and knows nothing about tables; a session knows the dialect and the model, and every fallible call raises `@moondb.DbError` at the call site instead of returning a quiet zero.",
-            "zh": "这个分工是有回报的。驱动只认一种引擎，不知道表；会话知道方言和模型，每个可能失败的调用都在调用点抛 `@moondb.DbError`，而不是悄悄返回一个零。"
+            "en": "Drivers implement `&@moondb.Driver`; sessions handle models and raise `@moondb.DbError` on failure.",
+            "zh": "驱动实现 `&@moondb.Driver` 统一接口，会话管理模型映射并在出错时抛出 `@moondb.DbError`。"
           }
         }
       ]
     },
     {
       "id": "write",
-      "title": {
-        "en": "A bound value",
-        "zh": "绑定，而不是拼接"
-      },
+      "title": { "en": "Parameterized writes", "zh": "参数化写入" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The insert is one statement and one parameter array. The name never reaches the SQL text, so no input can change the shape of the statement.",
-            "zh": "插入是一条语句加一个参数数组。name 从不进入 SQL 文本，任何输入都改不了语句的形状。"
+            "en": "`sess.execute` sends SQL and bound values separately so user input never alters SQL syntax:",
+            "zh": "`sess.execute` 将 SQL 模板与参数数组分离传递，避免字符串拼接注入："
           }
         },
         {
@@ -75,24 +64,21 @@
         {
           "type": "p",
           "text": {
-            "en": "`last_insert_id` is what makes a `201` possible without a second query: SQLite assigned the id, and the response echoes it.",
-            "zh": "`last_insert_id` 让 `201` 不必再查一次：id 是 SQLite 分配的，响应直接把它回出去。"
+            "en": "`res.last_insert_id` returns the SQLite row ID directly for the `201` response.",
+            "zh": "`res.last_insert_id` 直接返回 SQLite 分配的主键，无需二次查询即可构造 `201` 响应。"
           }
         }
       ]
     },
     {
       "id": "read",
-      "title": {
-        "en": "Typed rows",
-        "zh": "读回来的行"
-      },
+      "title": { "en": "Decoding typed rows", "zh": "强类型读取" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Reading goes back through the same model. `fetch_as` decodes every row, so the handler works with `User`, not with a bag of columns.",
-            "zh": "读取还是走同一个模型。`fetch_as` 把每一行都解码，处理函数拿到的是 `User`，不是一包列。"
+            "en": "`sess.fetch_as` decodes each matching row into `User`. An empty array maps cleanly to `404`:",
+            "zh": "`sess.fetch_as` 将查询结果解码为 `Array[User]`；空数组直接对应 `404`："
           }
         },
         {
@@ -105,28 +91,19 @@
               "code": "  let rows = try\n    sess.fetch_as(\n      @genmodel.User::model(),\n      @genmodel.User::model().select().eq(\"id\", @moondb.Value::Int(id)),\n    )"
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "An empty array is a `404` here, not a `User` full of defaults: the absence of a row is a case the type system makes you write down.",
-            "zh": "空数组在这里就是 `404`，而不是一个全是默认值的 `User`：行不存在这件事，类型系统逼你写出来。"
-          }
         }
       ]
     },
     {
       "id": "three",
-      "title": {
-        "en": "Who describes the table",
-        "zh": "表由谁来描述"
-      },
+      "patterns": ["P07", "P12"],
+      "title": { "en": "Model definitions", "zh": "两种表模型定义" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The next two examples use a small `note` table. Compare the annotated struct with a model whose column definitions and row decoder are written by hand. Both describe `id` and `text`.",
-            "zh": "接下来用一张小表 `note` 做对照。先看带注解的结构体，再看手写的列定义和行解码函数。两种模型描述的都是 `id` 和 `text`。"
+            "en": "On a `note(id, text)` table, compare the `#orm.table` struct against a hand-written `Model::new` with custom row codecs:",
+            "zh": "以 `note(id, text)` 表为例，对照 `#orm.table` 注解结构体与手写编解码函数的 `Model::new`："
           }
         },
         {
@@ -152,16 +129,14 @@
     },
     {
       "id": "query",
-      "title": {
-        "en": "Read the same row three ways",
-        "zh": "同一行数据，三种查询方式"
-      },
+      "patterns": ["P12"],
+      "title": { "en": "Read the same row four ways", "zh": "同一行数据，四种查询写法" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Look up note `1`. Switch between the mapper and the two models, then predict what each returns if you ask for a missing row.",
-            "zh": "查找 ID 为 `1` 的笔记。在 SQL 映射和两种模型之间切换，再试着预测找不到该行时各自会返回什么。"
+            "en": "Switch across the `#sql.select` mapper, generated model builder, manual model builder, and parameterized raw SQL:",
+            "zh": "在 `#sql.select` 注解、生成模型构造器、手写模型构造器与参数化原生 SQL 四种写法间切换："
           }
         },
         {
@@ -173,7 +148,7 @@
               "style": "annotation",
               "file": "src/examples/03-three-ways-data/main.mbt",
               "lang": "moonbit",
-              "code": "  let mapped = find_note(db, 1L)"
+              "code": "  // #sql.select(\"SELECT id, text FROM note WHERE id = #{id}\")\n  let mapped = find_note(db, 1L)"
             },
             {
               "style": "model",
@@ -186,18 +161,24 @@
               "file": "src/examples/03-three-ways-data/main.mbt",
               "lang": "moonbit",
               "code": "  let written = sess.fetch_as(\n    note_by_hand,\n    note_by_hand.select().eq(\"id\", @moondb.Value::Int(1)),\n  )"
+            },
+            {
+              "style": "sql",
+              "file": "src/examples/03-three-ways-data/main.mbt",
+              "lang": "moonbit",
+              "code": "  let raw = sess.query(\"SELECT id, text FROM note WHERE id = ?\", [\n    @moondb.Value::Int(1),\n  ])"
             }
           ],
           "note": {
-            "en": "For ID `1` every reader finds `first`. For a missing ID, the mapper returns `None` and both model queries return an empty array. [Run all three](#run).",
-            "zh": "查 ID `1` 时三种写法都读到 `first`。查不到时，SQL 映射返回 `None`，两种模型查询都返回空数组。[运行三种查询](#run)。"
+            "en": "All four return `first` for ID `1`. On a missing ID, `find_note` returns `None` and the three row queries return `[]`.",
+            "zh": "查 ID `1` 时四种写法均读到 `first`；查无此行时 `find_note` 返回 `None`，其余三种返回空数组。"
           }
         },
         {
           "type": "p",
           "text": {
-            "en": "The SQL mapper starts with this declaration in `models.mbt`. The build turns it into `find_note` in `mapper.g.mbt`. Compare the placeholder with the call to `db.query` below.",
-            "zh": "SQL 映射从 `models.mbt` 中的声明开始。构建时会在 `mapper.g.mbt` 中生成 `find_note`。对照下面的 `db.query`，看看占位符如何变成绑定参数。"
+            "en": "`#sql.select` turns a `declare fn` in `models.mbt` into `find_note` in `mapper.g.mbt`, binding `#{id}` to `?` and decoding columns by name:",
+            "zh": "`#sql.select` 将 `models.mbt` 中的 `declare fn` 展开为 `mapper.g.mbt` 里的 `find_note`，自动把 `#{id}` 转为绑定参数 `?` 并按列名解码："
           }
         },
         {
@@ -221,22 +202,12 @@
               "code": "fn find_note(db : &@moondb.Driver, id : Int64) -> Note? raise {\n  let rows = db.query(\n    \"SELECT id, text FROM note WHERE id = ?\", [@moondb.ToValue::to_value(id)]\n  )\n  match @mapper.optional(rows) {\n    Some(row) => \n      Some({ id: @mapper.column(row, \"id\"), text: @mapper.column(row, \"text\") })\n    None => None\n  }\n}"
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "That file is worth reading once: `#{id}` became a bound `?`, the row was read by column name, and a `T?` return meant `optional`. The generator made decisions, and every one of them is visible.",
-            "zh": "这个文件值得读一遍：`#{id}` 变成了绑定的 `?`，行按列名读取，返回 `T?` 就意味着 `optional`。生成器做了决定，而且每个决定都看得见。"
-          }
         }
       ]
     },
     {
       "id": "run",
-      "title": {
-        "en": "Run it",
-        "zh": "跑起来"
-      },
+      "title": { "en": "Run it", "zh": "运行" },
       "blocks": [
         {
           "type": "term",
@@ -246,71 +217,42 @@
               "out": [
                 "generated model : 1 first",
                 "written model   : 1 first",
-                "generated SQL   : first"
+                "generated SQL   : first",
+                "raw SQL         : first"
               ]
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "One in-memory database, one row, three readers, three identical answers. The choice between the forms is about maintenance, not behaviour.",
-            "zh": "一个内存数据库、一行数据、三个读取者、三个相同答案。写法之间的差别在维护成本，不在行为。"
-          }
         }
       ]
     },
     {
       "id": "try",
-      "title": {
-        "en": "Try it",
-        "zh": "动手改"
-      },
+      "title": { "en": "Exercises", "zh": "练习" },
       "blocks": [
         {
           "type": "try",
-          "title": {
-            "en": "Three changes, easiest first",
-            "zh": "三处改动，由易到难"
-          },
+          "title": { "en": "Three quick checks", "zh": "三项练习" },
           "items": [
             {
-              "en": "Add a second row and change the query to `eq` on `text`. Two of the three readers need no edit; find the one that does.",
-              "zh": "插第二行，把查询改成按 `text` 做 `eq`。三个读取者里有两个不用改，找出要改的那个。"
+              "en": "Insert a second row and filter by `text` instead of `id` across the query builder and `#sql.select`.",
+              "zh": "插入第二行数据，分别用查询构造器与 `#sql.select` 改为按 `text` 过滤。"
             },
             {
-              "en": "Wrap two inserts in `begin` / `commit` and make the second one fail. Neither row survives — and the test in this chapter still passes, which tells you it does not cover the transaction yet.",
-              "zh": "把两条插入包进 `begin` / `commit`，让第二条失败。两行都不会留下 —— 而本章的测试照样过，这说明它还没覆盖事务。"
+              "en": "Wrap two inserts in `sess.transaction` and force the second to fail; verify neither row persists.",
+              "zh": "用 `sess.transaction` 包裹两条插入并让第二条失败，验证整批回滚。"
             },
             {
-              "en": "Move the `#orm.table` struct into its own file and point `dev_build` at it. The generated model moves with it, and nothing that reads `Note::model()` notices.",
-              "zh": "把 `#orm.table` 的结构体挪到单独文件，把 `dev_build` 指过去。生成的模型跟着走，而所有读 `Note::model()` 的地方毫无察觉。"
+              "en": "Query missing ID `99` and verify `None` vs `[]` in `three_ways_wbtest.mbt`.",
+              "zh": "查询不存在的 ID `99`，在 `three_ways_wbtest.mbt` 中核对 `None` 与空数组返回。"
             }
           ]
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Open a database and say which of the four lines runs the migration.",
-              "zh": "打开数据库，并说出四行里哪一行跑迁移。"
-            },
-            {
-              "en": "Write an insert that binds its value, and explain what the alternative would have cost.",
-              "zh": "写一条绑定参数的插入，并说出拼接那种写法要付什么代价。"
-            },
-            {
-              "en": "Read a row through a generated model, a hand-written one, and a generated statement.",
-              "zh": "分别用生成的模型、手写的模型、生成的语句读同一行。"
-            },
-            {
-              "en": "Say when a `#sql.select` is the right tool and when the query builder is.",
-              "zh": "说出什么时候该用 `#sql.select`，什么时候该用查询构造器。"
-            }
+            { "en": "Execute parameterized SQL inserts and read `last_insert_id`.", "zh": "执行参数化 SQL 写入并获取 `last_insert_id`。" },
+            { "en": "Switch freely across `#sql.select`, generated models, manual models, and raw `sess.query`.", "zh": "在 `#sql.select` 注解、生成模型、手写模型与原生 `sess.query` 四种查询范式间切换。" }
           ]
         }
       ]

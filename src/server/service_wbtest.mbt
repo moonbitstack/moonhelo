@@ -60,3 +60,23 @@ test "json bodies keep their shape" {
   }
   assert_eq(detail, "field required: name")
 }
+
+///|
+test "graphql annotation, sdl and builder schemas agree" {
+  let annotated = @moongql.Schema::new()
+  let annotated_res = @moongql.Resolvers::new()
+  register(annotated, annotated_res)
+  let sdl = @moongql.Schema::of_sdl(
+    "type Query { greeting(name: String!): String! }",
+  )
+  let q = "{ greeting(name: \"Ada\") }"
+  let want = "{\"data\":{\"greeting\":\"Hello, Ada\"}}"
+  assert_eq(@moongql.execute(annotated, annotated_res, q).stringify(), want)
+  assert_eq(@moongql.execute(sdl, gql_resolvers(), q).stringify(), want)
+  assert_eq(
+    @moongql.execute(gql_schema(), gql_resolvers(), q).stringify(),
+    want,
+  )
+  ignore(annotated_gql_handler())
+  ignore(sdl_gql_handler())
+}

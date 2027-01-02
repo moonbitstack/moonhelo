@@ -1,433 +1,396 @@
 {
   "routes": {
-    "title": {
-      "en": "Routes",
-      "zh": "路由注册"
-    },
+    "title": { "en": "Routes", "zh": "路由写法" },
     "library": "moonapi",
     "lesson": "ch01-service#routes",
     "choices": {
       "annotation": {
-        "name": {
-          "en": "Annotations",
-          "zh": "注解式"
-        },
+        "name": { "en": "Annotations", "zh": "注解式" },
         "hint": {
-          "en": "Mark each handler with `#app.get`. The build generates `register(app)` for you.",
-          "zh": "用 `#app.get` 标出处理函数，构建时自动生成 `register(app)`。"
+          "en": "Mark handlers with `#app.get`; the build generates `register(app)`.",
+          "zh": "用 `#app.get` 标注处理函数，构建时生成 `register(app)`。"
         }
       },
       "type": {
-        "name": {
-          "en": "View type",
-          "zh": "类式视图"
-        },
+        "name": { "en": "View type", "zh": "类式视图" },
         "hint": {
-          "en": "Implement `View` on a type. A `Greeter` instance carries its greeting into the handler.",
-          "zh": "让类型实现 `View`。由 `Greeter` 实例保存问候语，处理请求时从实例中读取。"
+          "en": "Implement `View` on a struct holding dependencies, as in NestJS controllers.",
+          "zh": "为结构体实现 `View` 并持有依赖，类似 NestJS 控制器。"
         }
       },
       "function": {
-        "name": {
-          "en": "Function",
-          "zh": "函数式"
-        },
+        "name": { "en": "Function", "zh": "函数式" },
         "hint": {
-          "en": "Register a handler beside its path with `app.get`, as in Express, Fastify or Hono.",
-          "zh": "用 `app.get` 把路径和处理函数写在一起，适合熟悉 Express、Fastify 或 Hono 的读者。"
+          "en": "Bind path and handler directly with `app.get`, as in Express, Fastify, or Hono.",
+          "zh": "用 `app.get` 直接绑定路径与处理函数，类似 Express / Fastify / Hono。"
         }
       }
     }
   },
   "models": {
-    "title": {
-      "en": "Data models",
-      "zh": "数据模型"
-    },
+    "title": { "en": "Data models", "zh": "数据模型" },
     "library": "moonorm",
     "lesson": "ch02-spec#model",
     "choices": {
       "annotation": {
-        "name": {
-          "en": "Annotations",
-          "zh": "注解式"
-        },
+        "name": { "en": "Annotations", "zh": "注解式" },
         "hint": {
-          "en": "Start with a struct. `#orm.table` and `#orm.column` describe how its fields map to a table.",
-          "zh": "从结构体出发，用 `#orm.table` 和 `#orm.column` 描述字段与表的对应关系。"
+          "en": "Annotate a struct with `#orm.table` and `#orm.column`.",
+          "zh": "在结构体上标注 `#orm.table` 与 `#orm.column`。"
         }
       },
       "function": {
-        "name": {
-          "en": "Explicit model",
-          "zh": "显式建模"
-        },
+        "name": { "en": "Explicit model", "zh": "显式模型" },
         "hint": {
-          "en": "Read the field definitions and follow the decoder from each column to the record.",
-          "zh": "直接查看各列的定义，顺着解码函数看一行数据如何还原成记录。"
+          "en": "List columns and row decoders explicitly with `Model::from_fields` or `Model::new`.",
+          "zh": "用 `Model::from_fields` 或 `Model::new` 显式列出字段与行解码器。"
         }
       }
     }
   },
   "queries": {
-    "title": {
-      "en": "Reading rows",
-      "zh": "数据查询"
-    },
+    "title": { "en": "SQL queries", "zh": "数据查询" },
     "library": "moonorm · SQL",
     "lesson": "ch03-rows#query",
     "choices": {
       "annotation": {
-        "name": {
-          "en": "SQL mapper",
-          "zh": "SQL 注解"
-        },
+        "name": { "en": "SQL mapper", "zh": "SQL 注解" },
         "hint": {
-          "en": "Write SQL once in `#sql.select`. The generated function binds the ID and returns a `Note?`.",
-          "zh": "用 `#sql.select` 写查询。生成的函数绑定 ID，返回 `Note?`。"
+          "en": "Declare SQL in `#sql.select`; the build emits a typed `find_note`.",
+          "zh": "用 `#sql.select` 声明查询，构建时生成强类型 `find_note`。"
         }
       },
       "model": {
-        "name": {
-          "en": "Generated model",
-          "zh": "生成模型"
-        },
+        "name": { "en": "Generated model", "zh": "生成模型" },
         "hint": {
-          "en": "Build a filter on `Note::model()`. The session decodes matching rows into an `Array[Note]`.",
-          "zh": "在 `Note::model()` 上构造过滤条件，会话将匹配的行解码为 `Array[Note]`。"
+          "en": "Chain `Note::model().select().eq(...)` and decode `Array[Note]`.",
+          "zh": "在 `Note::model()` 上链式构造过滤条件，解码为 `Array[Note]`。"
         }
       },
       "manual": {
-        "name": {
-          "en": "Manual model",
-          "zh": "手写模型"
-        },
+        "name": { "en": "Manual model", "zh": "手写模型" },
         "hint": {
-          "en": "Apply the same filter to `note_by_hand`. Your own decoder reads each column.",
-          "zh": "把同一个过滤条件交给 `note_by_hand`，由手写的解码函数逐列读取。"
+          "en": "Run the same query builder against `note_by_hand`.",
+          "zh": "在手写模型 `note_by_hand` 上执行相同查询构造器。"
+        }
+      },
+      "sql": {
+        "name": { "en": "Raw SQL", "zh": "参数化 SQL" },
+        "hint": {
+          "en": "Pass `?` placeholders and bound values directly to `sess.query`.",
+          "zh": "向 `sess.query` 直接传入 `?` 占位符与绑定参数。"
         }
       }
     }
   },
-  "ui": {
-    "title": {
-      "en": "Rendering surface",
-      "zh": "渲染表面"
-    },
-    "library": "ui_render",
-    "lesson": "track-ui#split-preview",
+  "graphql": {
+    "title": { "en": "GraphQL schema", "zh": "GraphQL 定义" },
+    "library": "moongql",
+    "lesson": "ch04-surfaces#graphql",
     "choices": {
-      "dom": {
-        "name": {
-          "en": "DOM",
-          "zh": "DOM"
-        },
+      "annotation": {
+        "name": { "en": "Annotations", "zh": "注解式" },
         "hint": {
-          "en": "Read the counter as a document element with 12 individual segments.",
-          "zh": "把计数器看作一个页面元素，每一格都能单独更新。"
-        },
-        "lines": [
-          3,
-          4,
-          10
-        ]
-      },
-      "canvas": {
-        "name": {
-          "en": "Canvas",
-          "zh": "画布"
-        },
-        "hint": {
-          "en": "Draw the same meter as rectangles on a pixel surface.",
-          "zh": "把进度值投影成画布上的一组矩形。"
-        },
-        "lines": [
-          5,
-          6,
-          10
-        ]
-      },
-      "tty": {
-        "name": {
-          "en": "TTY",
-          "zh": "终端"
-        },
-        "hint": {
-          "en": "Represent each cell with a single glyph. Check what happens after 12.",
-          "zh": "每个终端单元格对应一个字符。观察计数超过 12 时的输出。"
-        },
-        "lines": [
-          8,
-          13,
-          16
-        ]
-      }
-    }
-  },
-  "ai": {
-    "title": {
-      "en": "Computation",
-      "zh": "计算方式"
-    },
-    "library": "ai_eval_dag",
-    "lesson": "track-ai#dag-cell",
-    "choices": {
-      "cells": {
-        "name": {
-          "en": "Reactive cells",
-          "zh": "响应式单元格"
-        },
-        "hint": {
-          "en": "Follow the dependencies. Temperature affects the score but leaves the sample mean alone.",
-          "zh": "顺着依赖关系观察。温度只影响评分，样本均值保持不变。"
-        },
-        "lines": [
-          3,
-          4,
-          10,
-          11
-        ]
-      },
-      "formula": {
-        "name": {
-          "en": "Derivation",
-          "zh": "公式推导"
-        },
-        "hint": {
-          "en": "Follow the same sample through the sum, mean and scaling factor. Only the final score is truncated to tenths of a percent.",
-          "zh": "依次查看求和、均值、缩放系数。评分在最后一步截断到百分数的小数点后一位。"
-        },
-        "lines": [
-          6,
-          7,
-          8,
-          10,
-          11,
-          12
-        ]
-      }
-    }
-  },
-  "stl": {
-    "title": {
-      "en": "Shortest path",
-      "zh": "最短路径"
-    },
-    "library": "Dijkstra",
-    "lesson": "track-stl#shortest-path",
-    "choices": {
-      "graph": {
-        "name": {
-          "en": "Graph",
-          "zh": "有向图"
-        },
-        "hint": {
-          "en": "Follow the gold path from node 0. Filled nodes have their final distances.",
-          "zh": "从节点 0 沿金色路径追踪。实心节点的最短距离已经确定。"
-        },
-        "lines": [
-          2,
-          3,
-          4,
-          5,
-          6
-        ]
-      },
-      "table": {
-        "name": {
-          "en": "Distance table",
-          "zh": "距离表"
-        },
-        "hint": {
-          "en": "Compare successive rows. A shorter route replaces the previous distance in the same column.",
-          "zh": "逐行对照。某一列的距离变小，就说明发现了一条更短的路径。"
-        },
-        "lines": [
-          13,
-          14,
-          15,
-          24,
-          25
-        ]
-      }
-    }
-  },
-  "game": {
-    "title": {
-      "en": "Simulation",
-      "zh": "模拟视角"
-    },
-    "library": "game_step_hash",
-    "lesson": "track-game#rollback-hash",
-    "choices": {
-      "scene": {
-        "name": {
-          "en": "Scene",
-          "zh": "场景"
-        },
-        "hint": {
-          "en": "One input changes velocity, then position. The sprite displays the resulting frame.",
-          "zh": "输入先改变速度，速度再改变位置。画面只负责显示结果。"
-        },
-        "lines": [
-          8,
-          9
-        ]
-      },
-      "trace": {
-        "name": {
-          "en": "Frame log",
-          "zh": "逐帧记录"
-        },
-        "hint": {
-          "en": "Compare the last few frames. Rewind to the same input and frame to recover the same hash.",
-          "zh": "逐帧对比位置、速度和哈希。回到相同的帧和输入，核对哈希是否一致。"
-        },
-        "lines": [
-          6,
-          10,
-          11
-        ]
-      }
-    }
-  },
-  "sys": {
-    "title": {
-      "en": "Device behavior",
-      "zh": "设备行为"
-    },
-    "library": "SimBus",
-    "lesson": "track-sys#simbus-fsm",
-    "choices": {
-      "bits": {
-        "name": {
-          "en": "Register",
-          "zh": "寄存器"
-        },
-        "hint": {
-          "en": "Read the register as eight bits. The state is shifted one position to the left.",
-          "zh": "从八个位读取寄存器的值。编码时将状态左移一位。"
-        },
-        "lines": [
-          10,
-          11
-        ]
-      },
-      "states": {
-        "name": {
-          "en": "State machine",
-          "zh": "状态机"
-        },
-        "hint": {
-          "en": "Look up the next state for each event. A read-only write leaves the device unchanged.",
-          "zh": "按事件查看下一个状态。尝试写只读位时，设备保持原状态。"
-        },
-        "lines": [
-          3,
-          4,
-          5,
-          6,
-          7
-        ]
-      }
-    }
-  },
-  "renderer": {
-    "title": {
-      "en": "Frame renderer",
-      "zh": "帧渲染后端"
-    },
-    "library": "mwcz",
-    "lesson": "track-ui#mwcz-dual",
-    "choices": {
-      "dual": {
-        "name": {
-          "en": "Dual",
-          "zh": "双后端"
-        },
-        "hint": {
-          "en": "Pass the same frame to both renderers. Each returns its own report.",
-          "zh": "把同一帧交给两个渲染器，分别读取它们的报告。"
+          "en": "Mark functions with `#gql.query`; the build emits `register(schema, resolvers)`.",
+          "zh": "用 `#gql.query` 标注函数，构建时生成 `register(schema, resolvers)`。"
         }
       },
-      "cpu": {
-        "name": {
-          "en": "CPU",
-          "zh": "CPU"
-        },
+      "sdl": {
+        "name": { "en": "SDL", "zh": "SDL 模式" },
         "hint": {
-          "en": "In CPU mode, follow the first match. Only the software renderer receives the frame.",
-          "zh": "使用 CPU 模式时，顺着第一个 match 阅读。只有软件渲染器收到这一帧。"
+          "en": "Parse a GraphQL SDL string with `Schema::of_sdl` and attach resolvers.",
+          "zh": "用 `Schema::of_sdl` 解析 SDL 文本并挂载解析器。"
         }
       },
-      "gpu": {
-        "name": {
-          "en": "GPU",
-          "zh": "GPU"
-        },
+      "function": {
+        "name": { "en": "Builder", "zh": "代码构造" },
         "hint": {
-          "en": "In GPU mode, the second match forwards the same frame to the GPU renderer.",
-          "zh": "使用 GPU 模式时，第二个 match 把同一帧交给 GPU 渲染器。"
+          "en": "Construct `Schema::new()` and `Resolvers::new()` in code.",
+          "zh": "用 `Schema::new()` 与 `Resolvers::new()` 在代码中组装。"
+        }
+      }
+    }
+  },
+  "rpc": {
+    "title": { "en": "gRPC service", "zh": "gRPC 服务" },
+    "library": "moonrpc",
+    "lesson": "ch05-rpc#handler",
+    "choices": {
+      "annotation": {
+        "name": { "en": "Annotations", "zh": "注解式" },
+        "hint": {
+          "en": "`#proto.message` and `#rpc.service` generate codecs, `register`, and reflection.",
+          "zh": "用 `#proto.message` 与 `#rpc.service` 生成编解码、注册函数与反射描述符。"
+        }
+      },
+      "spec": {
+        "name": { "en": "Proto spec", "zh": "Proto 描述" },
+        "hint": {
+          "en": "Keep the wire contract in `greet.proto`.",
+          "zh": "用 `greet.proto` 声明服务与消息契约。"
+        }
+      },
+      "function": {
+        "name": { "en": "Wire handler", "zh": "字节处理器" },
+        "hint": {
+          "en": "Register a `Bytes -> Bytes` handler directly on `GrpcServer`.",
+          "zh": "在 `GrpcServer` 上直接注册 `Bytes -> Bytes` 处理函数。"
+        }
+      }
+    }
+  },
+  "assembly": {
+    "title": { "en": "Service assembly", "zh": "服务装配" },
+    "library": "moonzero",
+    "lesson": "ch06-assembly#assemble",
+    "choices": {
+      "function": {
+        "name": { "en": "Builder", "zh": "代码装配" },
+        "hint": {
+          "en": "Chain `Server::new(conf, app).use_(...).to_asgi()` in code.",
+          "zh": "在代码中链式调用 `Server::new(conf, app).use_(...).to_asgi()`。"
+        }
+      },
+      "config": {
+        "name": { "en": "YAML config", "zh": "配置驱动" },
+        "hint": {
+          "en": "Load `RestConf::from_yaml` and build the middleware stack via `RestEngine`.",
+          "zh": "通过 `RestConf::from_yaml` 与 `RestEngine` 按配置文件装配中间件。"
+        }
+      }
+    }
+  },
+  "mcp": {
+    "title": { "en": "MCP tools", "zh": "MCP 工具" },
+    "library": "moonmcp",
+    "lesson": "track-ai#mcp-tool",
+    "choices": {
+      "annotation": {
+        "name": { "en": "Annotations", "zh": "注解式" },
+        "hint": {
+          "en": "Mark functions with `#mcp.tool`; JSON Schema is inferred from parameter types.",
+          "zh": "用 `#mcp.tool` 标注函数，按参数类型自动推导 JSON Schema。"
+        }
+      },
+      "type": {
+        "name": { "en": "Provider type", "zh": "类式提供者" },
+        "hint": {
+          "en": "Implement `Provider` on a struct to supply dynamic tools.",
+          "zh": "为结构体实现 `Provider`，按实例状态动态提供工具集。"
+        }
+      },
+      "function": {
+        "name": { "en": "Function", "zh": "函数式" },
+        "hint": {
+          "en": "Register a closure and explicit `input_schema` with `mcp.tool`.",
+          "zh": "调用 `mcp.tool` 直接传入闭包与显式 `input_schema`。"
         }
       }
     }
   },
   "client": {
-    "title": {
-      "en": "Calling a service",
-      "zh": "调用服务"
-    },
+    "title": { "en": "Service clients", "zh": "客户端协议" },
     "library": "greet",
     "lesson": "ch10-map#outside",
     "choices": {
-      "graphql": {
-        "name": {
-          "en": "GraphQL",
-          "zh": "GraphQL"
-        },
+      "rest": {
+        "name": { "en": "REST", "zh": "REST" },
         "hint": {
-          "en": "Select the greeting field with a query sent to /graphql.",
-          "zh": "向 /graphql 发送查询，选择 greeting 字段。"
+          "en": "Call JSON endpoints with `@moonfetch.Client`.",
+          "zh": "用 `@moonfetch.Client` 请求 JSON 接口。"
+        }
+      },
+      "graphql": {
+        "name": { "en": "GraphQL", "zh": "GraphQL" },
+        "hint": {
+          "en": "POST a GraphQL query to `/graphql`.",
+          "zh": "向 `/graphql` 发送查询语句。"
+        }
+      },
+      "grpc": {
+        "name": { "en": "gRPC", "zh": "gRPC" },
+        "hint": {
+          "en": "Invoke `/greet.Greeter/SayHello` over HTTP/2 with `Channel::unary`.",
+          "zh": "通过 `Channel::unary` 走 HTTP/2 调用 `/greet.Greeter/SayHello`。"
         }
       },
       "mcp": {
-        "name": {
-          "en": "MCP",
-          "zh": "MCP"
-        },
+        "name": { "en": "MCP", "zh": "MCP" },
         "hint": {
-          "en": "Pass the same name as a structured argument to the greet tool at /mcp.",
-          "zh": "连接 /mcp，将相同的名字作为结构化参数传给 greet 工具。"
+          "en": "Call the `greet` tool at `/mcp` with structured arguments.",
+          "zh": "连接 `/mcp`，传入结构化参数调用 `greet` 工具。"
         }
       }
     }
   },
+  "ui": {
+    "title": { "en": "Rendering surface", "zh": "渲染目标" },
+    "library": "ui_render",
+    "lesson": "track-ui#split-preview",
+    "choices": {
+      "dom": {
+        "name": { "en": "DOM", "zh": "DOM" },
+        "hint": {
+          "en": "Render the counter as a 12-segment DOM meter.",
+          "zh": "将计数渲染为 12 格 DOM 进度条。"
+        },
+        "lines": [3, 4, 10]
+      },
+      "canvas": {
+        "name": { "en": "Canvas", "zh": "画布" },
+        "hint": {
+          "en": "Draw the same meter on a 2D pixel canvas.",
+          "zh": "在 2D 像素画布上绘制同一进度条。"
+        },
+        "lines": [5, 6, 10]
+      },
+      "tty": {
+        "name": { "en": "TTY", "zh": "终端" },
+        "hint": {
+          "en": "Render one character per cell; check counts above 12.",
+          "zh": "每格输出一个字符，观察计数超过 12 时的截断。"
+        },
+        "lines": [8, 13, 16]
+      }
+    }
+  },
+  "renderer": {
+    "title": { "en": "Frame renderer", "zh": "渲染后端" },
+    "library": "mwcz",
+    "lesson": "track-ui#mwcz-dual",
+    "choices": {
+      "dual": {
+        "name": { "en": "Dual", "zh": "双后端" },
+        "hint": {
+          "en": "Send the frame to both CPU and GPU renderers and compare reports.",
+          "zh": "同一帧同时送入 CPU 与 GPU 渲染器并比对输出。"
+        }
+      },
+      "cpu": {
+        "name": { "en": "CPU", "zh": "CPU" },
+        "hint": {
+          "en": "Run only the software rasterizer.",
+          "zh": "仅运行纯 CPU 软件光栅后端。"
+        }
+      },
+      "gpu": {
+        "name": { "en": "GPU", "zh": "GPU" },
+        "hint": {
+          "en": "Run only the GPU command backend.",
+          "zh": "仅运行 GPU 着色器后端。"
+        }
+      }
+    }
+  },
+  "ai": {
+    "title": { "en": "Computation", "zh": "计算视图" },
+    "library": "ai_eval_dag",
+    "lesson": "track-ai#dag-cell",
+    "choices": {
+      "cells": {
+        "name": { "en": "Reactive cells", "zh": "单元格" },
+        "hint": {
+          "en": "Temperature updates `score` while `mean` stays unchanged.",
+          "zh": "调整温度只重算 `score`，`mean` 保持不变。"
+        },
+        "lines": [3, 4, 10, 11]
+      },
+      "formula": {
+        "name": { "en": "Derivation", "zh": "公式" },
+        "hint": {
+          "en": "Inspect sum, mean, scaling factor, and 0.1% truncation.",
+          "zh": "依次查看求和、均值、缩放系数与 0.1% 截断结果。"
+        },
+        "lines": [6, 7, 8, 10, 11, 12]
+      }
+    }
+  },
+  "stl": {
+    "title": { "en": "Shortest path", "zh": "最短路视图" },
+    "library": "Dijkstra",
+    "lesson": "track-stl#shortest-path",
+    "choices": {
+      "graph": {
+        "name": { "en": "Graph", "zh": "有向图" },
+        "hint": {
+          "en": "Gold edges mark the shortest tree; filled nodes are settled.",
+          "zh": "金边表示当前最短路树，实心节点表示距离已收敛。"
+        },
+        "lines": [2, 3, 4, 5, 6]
+      },
+      "table": {
+        "name": { "en": "Distance table", "zh": "距离表" },
+        "hint": {
+          "en": "Compare rows per step; highlighted cells were relaxed.",
+          "zh": "按步对比各列距离，高亮格为本步松弛更新项。"
+        },
+        "lines": [13, 14, 15, 24, 25]
+      }
+    }
+  },
+  "game": {
+    "title": { "en": "Simulation", "zh": "仿真视图" },
+    "library": "game_step_hash",
+    "lesson": "track-game#rollback-hash",
+    "choices": {
+      "scene": {
+        "name": { "en": "Scene", "zh": "场景" },
+        "hint": {
+          "en": "Input updates velocity, then position; the canvas draws the snapshot.",
+          "zh": "输入更新速度与位置，画布只绘制当前帧快照。"
+        },
+        "lines": [8, 9]
+      },
+      "trace": {
+        "name": { "en": "Frame log", "zh": "帧日志" },
+        "hint": {
+          "en": "Inspect frame, position, velocity, and FNV-1a state hash.",
+          "zh": "按帧核对位置、速度与 FNV-1a 状态哈希。"
+        },
+        "lines": [6, 10, 11]
+      }
+    }
+  },
+  "sys": {
+    "title": { "en": "Device behavior", "zh": "设备视图" },
+    "library": "SimBus",
+    "lesson": "track-sys#simbus-fsm",
+    "choices": {
+      "bits": {
+        "name": { "en": "Register", "zh": "寄存器位" },
+        "hint": {
+          "en": "View `0x04` as 8 bits; state is encoded at `state << 1`.",
+          "zh": "按 8 位观察 `0x04` 寄存器，状态编码在 `state << 1`。"
+        },
+        "lines": [10, 11]
+      },
+      "states": {
+        "name": { "en": "State machine", "zh": "状态迁移" },
+        "hint": {
+          "en": "Check next states per event; read-only writes are rejected.",
+          "zh": "查看各事件的下一状态，写只读位会被拒绝且状态不变。"
+        },
+        "lines": [3, 4, 5, 6, 7]
+      }
+    }
+  },
   "board": {
-    "title": {
-      "en": "Test target",
-      "zh": "测试目标"
-    },
+    "title": { "en": "Test target", "zh": "运行目标" },
     "library": "moontest",
     "lesson": "track-sys#bare-qemu",
     "choices": {
       "host": {
-        "name": {
-          "en": "Host",
-          "zh": "宿主机"
-        },
+        "name": { "en": "Host", "zh": "宿主机" },
         "hint": {
-          "en": "Run the cases on the host and collect console output in a ring buffer.",
-          "zh": "在宿主机运行用例，用环形缓冲区收集控制台输出。"
+          "en": "Run `BareCase` on the host and capture output in `RingConsoleSink`.",
+          "zh": "在宿主机运行 `BareCase`，用 `RingConsoleSink` 收集输出。"
         }
       },
       "qemu": {
-        "name": {
-          "en": "QEMU",
-          "zh": "QEMU"
-        },
+        "name": { "en": "QEMU", "zh": "QEMU" },
         "hint": {
-          "en": "Use the UART sink for output and the finisher for the exit status.",
-          "zh": "通过 UART 输出结果，使用 finisher 传递退出状态。"
+          "en": "Emit logs over `MmioUartSink` and exit via `SifiveFinisher`.",
+          "zh": "经 `MmioUartSink` 输出串口日志，通过 `SifiveFinisher` 退出。"
         }
       }
     }

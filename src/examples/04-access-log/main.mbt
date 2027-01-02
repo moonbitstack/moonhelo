@@ -11,6 +11,7 @@ async fn main {
   @moonlog_global.set_writer(line => lines.push(line))
   let app = @moonapi.App::new()
   app.get("/ping", _ctx => @moonapi.text(200, "pong"))
+  ignore(assemble_from_yaml(app))
   let asgi = @zero.Server::new(@zero.ServiceConf::new(name="greet"), app)
     .use_(@zero.logging)
     .to_asgi()

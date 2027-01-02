@@ -4,12 +4,20 @@
 // Native-only: real sockets have no JS/Wasm backend.
 supported_targets = "native"
 
+formatter(ignore: [ "forms.proto.g.mbt", "forms.g.mbt" ])
+
+dev_build(rule: "proto", input: "forms.mbt", output: "forms.proto.g.mbt")
+
+dev_build(rule: "rpc", input: "forms.mbt", output: "forms.g.mbt")
+
 import {
   "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/proto",
   "moonbitstack/moonproto/reflect",
-  "moonbitstack/moonproto/wire",
+  "moonbitstack/moonproto/wire" @pwire,
   "moonbitstack/moonrpc",
   "moonbitstack/moonrpc/net",
+  "moonbitstack/moonrpc/wire",
 }
 
 import {

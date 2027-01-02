@@ -25,7 +25,7 @@
   const langLabel = document.querySelector("[data-lang-current]");
   const langList = langMenu ? langMenu.querySelector(".lang__list") : null;
   const langOptions = langMenu ? [...langMenu.querySelectorAll("[data-lang-option]")] : [];
-  let lang = store.get("lang", "en");
+  let lang = store.get("lang", store.fallbackLang || "en");
   if (!languages.includes(lang)) lang = "en";
 
   const applyLang = (next) => {

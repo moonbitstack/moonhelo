@@ -1,30 +1,21 @@
 {
   "num": "07",
-  "title": {
-    "en": "Stopping well",
-    "zh": "优雅停下"
-  },
+  "title": { "en": "Graceful shutdown", "zh": "停机与检查点" },
   "lead": {
-    "en": "A service that starts must stop. Three layers of this stack stop the same way in spirit and differently in form: hooks in reverse, a connection drained rather than cut, and a run that waits for an answer it does not have.",
-    "zh": "会启动的服务必须会停下。这一栈里的三层，停法的精神相同、形式不同：钩子倒序执行、连接被排空而不是被切断、以及一次运行停在原地等一个它还没有的答案。"
+    "en": "Three layers handle teardown and suspension: `moonapi` runs shutdown hooks in reverse, `moonrpc` drains HTTP/2 streams with `GOAWAY`, and `moonstate` checkpoints paused workflows.",
+    "zh": "三层停机与挂起机制：`moonapi` 倒序执行退出钩子，`moonrpc` 发 `GOAWAY` 排空连接，`moonstate` 将挂起流程写入检查点。"
   },
-  "foot": {
-    "en": "Chapter 07 of 10",
-    "zh": "第 07 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 07 of 10", "zh": "第 07 章 / 共 10 章" },
   "sections": [
     {
       "id": "hooks",
-      "title": {
-        "en": "Hooks in reverse",
-        "zh": "钩子倒序"
-      },
+      "title": { "en": "Reverse shutdown hooks", "zh": "倒序退出钩子" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Startup hooks run in the order they were registered; shutdown hooks run backwards. That single rule is enough to make teardown correct if you register each hook beside the thing it opens.",
-            "zh": "启动钩子按注册顺序执行，关闭钩子倒着来。只要你把每个钩子写在它打开的那个东西旁边，这一条规则就足以让拆解顺序正确。"
+            "en": "`on_startup` hooks run in registration order; `on_shutdown` hooks run in reverse so resources release in LIFO order:",
+            "zh": "`on_startup` 按注册顺序执行，`on_shutdown` 按逆序执行，保证后打开的资源先释放："
           }
         },
         {
@@ -34,7 +25,7 @@
               "style": "function",
               "file": "src/examples/01-lifecycle/main.mbt",
               "lang": "moonbit",
-              "code": "  let app = @moonapi.App::new()\n  app.get(\"/greet\", _ctx => @moonapi.text(200, \"Bonjour, heke1228!\"))\n  app.on_startup(_state => log.push(\"open db\"))\n  app.on_startup(_state => log.push(\"warm cache\"))\n  // Shutdown hooks run in reverse of registration, so they are registered in the\n  // order the resources were opened: the cache goes first, the database last.\n  app.on_shutdown(_state => log.push(\"close db\"))\n  app.on_shutdown(_state => log.push(\"drop cache\"))"
+              "code": "  let app = @moonapi.App::new()\n  app.get(\"/greet\", _ctx => @moonapi.text(200, \"Bonjour, heke1228!\"))\n  app.on_startup(_state => log.push(\"open db\"))\n  app.on_startup(_state => log.push(\"warm cache\"))\n  app.on_shutdown(_state => log.push(\"close db\"))\n  app.on_shutdown(_state => log.push(\"drop cache\"))"
             }
           ]
         },
@@ -52,28 +43,18 @@
               ]
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The log is the proof: the cache is dropped before the database is closed, because that is the reverse of how they were opened.",
-            "zh": "日志就是证据：缓存先放下，数据库后关闭 —— 正好是它们被打开的顺序的逆序。"
-          }
         }
       ]
     },
     {
       "id": "drain",
-      "title": {
-        "en": "A connection, drained",
-        "zh": "连接，排空"
-      },
+      "title": { "en": "Draining HTTP/2 connections", "zh": "HTTP/2 连接排空" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Cutting a connection loses the calls in flight. A GOAWAY frame names the last stream the server accepted, so a client knows which calls were processed and which are safe to send elsewhere.",
-            "zh": "直接切断连接会丢掉在途的调用。GOAWAY 帧报出服务器接受的最后一个流，客户端因此知道哪些调用已被处理、哪些可以安全地发到别处。"
+            "en": "Dropping a TCP socket aborts in-flight RPCs. `H2Server::goaway` reports the highest accepted stream ID so clients finish active calls and retry newer ones elsewhere:",
+            "zh": "直接断开 TCP 会丢失在途 RPC。`H2Server::goaway` 返回已接收的最大流号，客户端据此等待在途请求结束并将后续请求发往新节点："
           }
         },
         {
@@ -86,28 +67,19 @@
               "code": "  let server = @moonrpc.H2Server::new()\n  server.register(\"/greet.Greeter/SayHello\", req => req)\n  let frames = server.goaway(server.highest_stream())"
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The frame count is one, the stream number is what the server last took, and the running calls are what the client must still wait for. Three numbers, and a client can make a decision.",
-            "zh": "帧数是一，流号是服务器最后接受的那个，还在跑的调用数就是客户端仍要等的东西。三个数字，客户端就能做决定。"
-          }
         }
       ]
     },
     {
       "id": "interrupt",
-      "title": {
-        "en": "A run that waits",
-        "zh": "会等的运行"
-      },
+      "patterns": ["P04"],
+      "title": { "en": "Checkpointed suspension", "zh": "检查点暂停与恢复" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The third way to stop is not stopping at all: a graph reaches a node that needs an answer from outside, and it parks there with everything it has written so far in a checkpoint.",
-            "zh": "第三种停法其实不是停：图走到一个需要外部答案的节点，就停在原地，把已经写下的东西都留在检查点里。"
+            "en": "When a `moonstate` node needs external input, it yields `Step::Interrupt`, saves a checkpoint under `thread`, and resumes from that node once `resume_with` provides the answer:",
+            "zh": "`moonstate` 节点需要外部输入时触发 `Step::Interrupt` 并按 `thread` 保存检查点；调用 `resume_with` 传入结果后从原节点继续执行："
           }
         },
         {
@@ -131,144 +103,69 @@
               "code": "  let done = graph.resume_with(thread, Json(\"release it\"))\n  println(\"moonstate: resumed -> \" + done.lines.join(\" -> \"))"
             }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "`Interrupted` is a value, not an exception to be swallowed: the state is on the error, so a caller can log what the run was asking. The answer resumes the same thread — a second graph would not see the checkpoint.",
-            "zh": "`Interrupted` 是一个值，不是拿来吞掉的异常：状态就在错误上，调用方可以记下这次运行在问什么。答案续在同一条线程上 —— 换一张图就看不到那个检查点了。"
-          }
         }
       ]
     },
     {
       "id": "why",
-      "title": {
-        "en": "What each one buys",
-        "zh": "各自换来什么"
-      },
+      "title": { "en": "Summary", "zh": "三层对比" },
       "blocks": [
         {
           "type": "table",
           "head": [
-            {
-              "en": "Layer",
-              "zh": "层"
-            },
-            {
-              "en": "Stops by",
-              "zh": "停法"
-            },
-            {
-              "en": "What the caller gets",
-              "zh": "调用方得到什么"
-            }
+            { "en": "Library", "zh": "库" },
+            { "en": "Mechanism", "zh": "机制" },
+            { "en": "Guarantee", "zh": "保证" }
           ],
           "rows": [
             [
-              {
-                "en": "moonapi",
-                "zh": "moonapi"
-              },
-              {
-                "en": "running shutdown hooks in reverse",
-                "zh": "倒序执行关闭钩子"
-              },
-              {
-                "en": "a release order that matches the acquisition order",
-                "zh": "与获取顺序相反的释放顺序"
-              }
+              { "en": "moonapi", "zh": "moonapi" },
+              { "en": "Reverse `on_shutdown` hooks", "zh": "倒序执行 `on_shutdown`" },
+              { "en": "Resources close in reverse acquisition order", "zh": "按资源获取逆序释放" }
             ],
             [
-              {
-                "en": "moonrpc",
-                "zh": "moonrpc"
-              },
-              {
-                "en": "sending GOAWAY with the last stream",
-                "zh": "带最后流号发 GOAWAY"
-              },
-              {
-                "en": "a list of calls that were processed and calls to re-issue",
-                "zh": "哪些调用处理过、哪些要重发"
-              }
+              { "en": "moonrpc", "zh": "moonrpc" },
+              { "en": "`GOAWAY` with `highest_stream()`", "zh": "带最大流号发送 `GOAWAY`" },
+              { "en": "In-flight streams complete; unstarted calls retry safely", "zh": "在途流正常收尾，未处理流安全重试" }
             ],
             [
-              {
-                "en": "moonstate",
-                "zh": "moonstate"
-              },
-              {
-                "en": "parking at a node with a checkpoint",
-                "zh": "停在节点并留下检查点"
-              },
-              {
-                "en": "a question, and a run that continues after it is answered",
-                "zh": "一个问题，以及答完之后能续上的运行"
-              }
+              { "en": "moonstate", "zh": "moonstate" },
+              { "en": "`Interrupted` + thread checkpoint", "zh": "`Interrupted` 与线程检查点" },
+              { "en": "Paused state resumes without blocking a worker thread", "zh": "等待外部确认期间不占用工作线程" }
             ]
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "None of the three blocks forever. Each hands the decision to the layer above, which is what makes a stop look like an ordinary code path instead of a timeout.",
-            "zh": "三者都不会永久阻塞。每一个都把决定交给上面一层 —— 于是「停下」看起来像一条普通代码路径，而不是一次超时。"
-          }
         }
       ]
     },
     {
       "id": "try",
-      "title": {
-        "en": "Try it",
-        "zh": "动手改"
-      },
+      "title": { "en": "Exercises", "zh": "练习" },
       "blocks": [
         {
           "type": "try",
-          "title": {
-            "en": "Three changes, easiest first",
-            "zh": "三处改动，由易到难"
-          },
+          "title": { "en": "Three quick checks", "zh": "三项练习" },
           "items": [
             {
-              "en": "Swap the two shutdown hooks and run the example again. The log still reads correctly in reverse — and then tell me which of the two results you would rather debug at three in the morning.",
-              "zh": "把两个关闭钩子对调，再跑一次。日志按逆序读仍然通顺 —— 然后说说，凌晨三点你更愿意 debug 哪一个结果。"
+              "en": "Swap the two `on_shutdown` calls in `01-lifecycle` and observe how DB closes before cache.",
+              "zh": "对调 `01-lifecycle` 中的两个 `on_shutdown`，观察数据库早于缓存关闭的输出变化。"
             },
             {
-              "en": "Ask `goaway` for a stream number lower than the last one accepted. The frame says less than the truth; work out what a client would re-issue that it should not.",
-              "zh": "让 `goaway` 用一个比最后接受值更小的流号。帧里说的比事实少，想想客户端会因此重发哪些本不该重发的东西。"
+              "en": "Pass a lower stream ID to `server.goaway` and trace which streams a client would treat as unprocessed.",
+              "zh": "向 `server.goaway` 传入更小的流号，分析客户端会将哪些流判定为未执行。"
             },
             {
-              "en": "Resume the graph twice. The second call finds no checkpoint in that thread; decide whether that should be an error or a no-op, and say why.",
-              "zh": "把同一张图续跑两次。第二次在那条线程上找不到检查点；判断这该是错误还是空操作，并说出理由。"
+              "en": "Call `graph.resume_with` a second time on the same `thread` and inspect the returned error.",
+              "zh": "对同一 `thread` 二次调用 `graph.resume_with`，查看无待恢复检查点时的错误返回。"
             }
           ]
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Say why shutdown hooks run in reverse, and register a pair correctly.",
-              "zh": "说出关闭钩子为什么倒序，并正确注册一对钩子。"
-            },
-            {
-              "en": "Explain what a client learns from a GOAWAY frame.",
-              "zh": "解释客户端从 GOAWAY 帧里知道了什么。"
-            },
-            {
-              "en": "Stop a run at a node and continue it from its checkpoint.",
-              "zh": "让运行停在某个节点，再从检查点继续。"
-            },
-            {
-              "en": "Pick the right one of the three for a given failure.",
-              "zh": "给定一种故障，从三者中选对的那一个。"
-            }
+            { "en": "Pair `on_startup` and `on_shutdown` hooks in matching order.", "zh": "成对注册 `on_startup` 与 `on_shutdown` 生命周期钩子。" },
+            { "en": "Drain multiplexed HTTP/2 connections cleanly with `GOAWAY`.", "zh": "使用 `GOAWAY` 无损排空 HTTP/2 连接。" },
+            { "en": "Pause and resume stateful workflows via `moonstate` checkpoints.", "zh": "通过 `moonstate` 检查点挂起并恢复有状态流程。" }
           ]
         }
       ]

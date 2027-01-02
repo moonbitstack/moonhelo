@@ -534,6 +534,37 @@ test("route, model and query choices coexist across chapters and code copies fol
   await goto("ch03-rows.html#query");
   await expect(source("queries")).toContainText("note_by_hand");
   await expect(source("models")).toContainText("note_by_hand");
+  await select("queries", "sql");
+  await expect(source("queries")).toContainText("sess.query");
+
+  await goto("ch04-surfaces.html#graphql");
+  await expect(source("graphql")).toContainText("#gql.query");
+  await select("graphql", "sdl");
+  await expect(source("graphql")).toContainText("Schema::of_sdl");
+  await select("graphql", "function");
+  await expect(source("graphql")).toContainText("Schema::new()");
+
+  await goto("ch05-rpc.html#handler");
+  await expect(source("rpc")).toContainText("#rpc.service");
+  await select("rpc", "spec");
+  await expect(source("rpc")).toContainText("service Greeter");
+  await select("rpc", "function");
+  await expect(source("rpc")).toContainText("fn say_hello");
+
+  await goto("ch06-assembly.html#assemble");
+  await expect(source("assembly")).toContainText("Server::new");
+  await select("assembly", "config");
+  await expect(source("assembly")).toContainText("RestConf::from_yaml");
+
+  await goto("ch10-map.html#outside");
+  await expect(source("mcp")).toContainText("#mcp.tool");
+  await select("mcp", "type");
+  await expect(source("mcp")).toContainText("impl @moonmcp.Provider");
+  await select("mcp", "function");
+  await expect(source("mcp")).toContainText("mcp.tool");
+  await expect(source("client")).toContainText("@moonfetch.Client::new");
+  await select("client", "grpc");
+  await expect(source("client")).toContainText("ch.unary");
 });
 
 test("switching explanations preserves every live state and highlights the matching lines", async ({

@@ -28,4 +28,6 @@ async test "one line per call, and the level gates the write" {
   ignore(client.get("/ping"))
   assert_eq(lines.length(), 0)
   @moonlog_global.set_level(@moonlog.info)
+  let yaml_client = @testing.Client::new(assemble_from_yaml(app))
+  assert_eq(yaml_client.get("/ping").status, 200)
 }

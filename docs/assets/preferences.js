@@ -32,7 +32,9 @@ const preferences = (() => {
     if (color === "system") delete root.dataset.theme;
     else root.dataset.theme = color;
   };
-  root.lang = root.dataset.lang = get("lang") === "zh" ? "zh" : "en";
+  const fallbackLang =
+    typeof navigator !== "undefined" && /^zh\b/i.test(navigator.language || "") ? "zh" : "en";
+  root.lang = root.dataset.lang = get("lang", fallbackLang) === "zh" ? "zh" : "en";
   let zone = get("tz", browserTz);
   try {
     new Intl.DateTimeFormat("en", { timeZone: zone });
@@ -40,5 +42,5 @@ const preferences = (() => {
     zone = browserTz;
   }
   theme(mode, zone);
-  return { get, set, theme, mode, zone, browserTz };
+  return { get, set, theme, mode, zone, browserTz, fallbackLang };
 })();

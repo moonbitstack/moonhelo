@@ -1,316 +1,142 @@
 {
   "num": "10",
-  "title": {
-    "en": "The map",
-    "zh": "地图"
-  },
+  "title": { "en": "Stack map and clients", "zh": "技术栈总图与客户端" },
   "lead": {
-    "en": "Ten chapters, one service, nine libraries. What is left is the part a course cannot finish for you: knowing which library answers which question, where the seams are, and what this repository deliberately did not build.",
-    "zh": "十章、一个服务、九个库。剩下的是课程没法替你做完的那部分：知道哪个库回答哪个问题、缝在哪里、以及这个仓库故意没做什么。"
+    "en": "Quick reference for library boundaries, replaceable interfaces, scope limits, `/mcp` tool mounting, and external REST, GraphQL, gRPC, and MCP clients.",
+    "zh": "后端栈速查：各库职责边界、替换接缝、示例留白、`/mcp` 工具挂载，以及 REST、GraphQL、gRPC、MCP 四种客户端调用。"
   },
-  "foot": {
-    "en": "Chapter 10 of 10",
-    "zh": "第 10 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 10 of 10", "zh": "第 10 章 / 共 10 章" },
   "sections": [
     {
       "id": "nine",
-      "title": {
-        "en": "Nine libraries, nine questions",
-        "zh": "九个库，九个问题"
-      },
+      "title": { "en": "Library index", "zh": "核心库职责" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "Each library answers one question, and the question is the way to remember which one to reach for. The order below is the order a request meets them.",
-            "zh": "每个库回答一个问题，记住问题就记住了该找谁。下面的顺序，就是一次请求遇到它们的顺序。"
-          }
-        },
         {
           "type": "table",
           "head": [
-            {
-              "en": "Library",
-              "zh": "库"
-            },
-            {
-              "en": "The question it answers",
-              "zh": "它回答的问题"
-            },
-            {
-              "en": "Reach for it when",
-              "zh": "什么时候找它"
-            }
+            { "en": "Library", "zh": "库" },
+            { "en": "Responsibility", "zh": "核心职责" },
+            { "en": "Use when", "zh": "适用场景" }
           ],
           "rows": [
             [
-              {
-                "en": "moonctl",
-                "zh": "moonctl"
-              },
-              {
-                "en": "What does the spec say?",
-                "zh": "描述里写了什么？"
-              },
-              {
-                "en": "a `.api` file already describes the service and the types",
-                "zh": "已经有 `.api` 描述着服务和类型"
-              }
+              { "en": "moonctl", "zh": "moonctl" },
+              { "en": "`.api` parser and code generator", "zh": "`.api` 解析与脚手架生成" },
+              { "en": "Generating models, migrations, and route skeletons", "zh": "从接口描述生成模型、迁移与路由骨架" }
             ],
             [
-              {
-                "en": "moonasgi",
-                "zh": "moonasgi"
-              },
-              {
-                "en": "What is a request, as a value?",
-                "zh": "请求作为一个值是什么？"
-              },
-              {
-                "en": "you write a layer that has to run under any host",
-                "zh": "要写一层，且它得能在任何宿主下跑"
-              }
+              { "en": "moonasgi", "zh": "moonasgi" },
+              { "en": "`Scope` / `Request` / `Response` / `AsgiApp`", "zh": "`Scope` / `Request` / `Response` / `AsgiApp` 契约" },
+              { "en": "Writing transport-agnostic HTTP apps or middleware", "zh": "编写与底层传输无关的 HTTP 应用或中间件" }
             ],
             [
-              {
-                "en": "moonapi",
-                "zh": "moonapi"
-              },
-              {
-                "en": "Which handler answers this path?",
-                "zh": "这条路径由谁回答？"
-              },
-              {
-                "en": "routes, typed bodies, an OpenAPI document from the same tree",
-                "zh": "路由、带类型的请求体、由同一棵树生成的 OpenAPI 文档"
-              }
+              { "en": "moonapi", "zh": "moonapi" },
+              { "en": "Routing, schema validation, SSE, OpenAPI 3.1", "zh": "路由、参数校验、SSE 与 OpenAPI 3.1" },
+              { "en": "Building REST APIs with `#app.get`, `View`, or `app.get`", "zh": "用注解式、类式视图或函数式构建 HTTP 接口" }
             ],
             [
-              {
-                "en": "moonzero",
-                "zh": "moonzero"
-              },
-              {
-                "en": "What does a service add around an app?",
-                "zh": "服务在应用外面加了什么？"
-              },
-              {
-                "en": "middleware, config, route options, graceful shutdown",
-                "zh": "中间件、配置、路由选项、优雅停止"
-              }
+              { "en": "moonzero", "zh": "moonzero" },
+              { "en": "Service config, groups, JWT, metrics, resilience", "zh": "服务配置、分组、JWT、指标与容错中间件" },
+              { "en": "Assembling deployable services by code or YAML", "zh": "按代码或 YAML 配置装配微服务治理栈" }
             ],
             [
-              {
-                "en": "moonorm",
-                "zh": "moonorm"
-              },
-              {
-                "en": "How does a row become a value?",
-                "zh": "一行怎么变成值？"
-              },
-              {
-                "en": "models, sessions, statements, transactions, migrations",
-                "zh": "模型、会话、语句、事务、迁移"
-              }
+              { "en": "moonorm", "zh": "moonorm" },
+              { "en": "`#orm.table`, `#sql.select`, query builder, migrations", "zh": "`#orm.table`、`#sql.select`、查询构造器与迁移" },
+              { "en": "Mapping SQL rows, sessions, and transactions", "zh": "强类型表映射、会话与数据库事务" }
             ],
             [
-              {
-                "en": "moondb",
-                "zh": "moondb"
-              },
-              {
-                "en": "What does a database owe a caller?",
-                "zh": "数据库对调用方欠什么？"
-              },
-              {
-                "en": "you write a driver, or code that must not care which one",
-                "zh": "要写驱动，或写不该关心是哪个驱动的代码"
-              }
+              { "en": "moondb", "zh": "moondb" },
+              { "en": "`Driver`, `Row`, `Value`, and `DbError` traits", "zh": "`Driver`、`Row`、`Value` 与 `DbError` 接口" },
+              { "en": "Writing engine-agnostic database code or drivers", "zh": "编写跨数据库引擎的数据访问层或驱动" }
             ],
             [
-              {
-                "en": "moonsqlite",
-                "zh": "moonsqlite"
-              },
-              {
-                "en": "Where do the bytes actually go?",
-                "zh": "字节最后落在哪？"
-              },
-              {
-                "en": "a file on disk, no server to run",
-                "zh": "一个磁盘文件，不用起服务器"
-              }
+              { "en": "moonsqlite", "zh": "moonsqlite" },
+              { "en": "Embedded SQLite driver", "zh": "嵌入式 SQLite 驱动" },
+              { "en": "Single-file local or in-memory SQL storage", "zh": "单文件本地持久化或内存数据库单测" }
             ],
             [
-              {
-                "en": "mooncat",
-                "zh": "mooncat"
-              },
-              {
-                "en": "Who owns the socket?",
-                "zh": "socket 归谁？"
-              },
-              {
-                "en": "you want native HTTP without another runtime",
-                "zh": "想要原生 HTTP，又不想再拉一个运行时"
-              }
+              { "en": "mooncat", "zh": "mooncat" },
+              { "en": "Native HTTP/1.1 & WebSocket server", "zh": "原生 HTTP/1.1 与 WebSocket 服务器" },
+              { "en": "Serving any `AsgiApp` over native sockets", "zh": "在原生端口上直接运行 `AsgiApp`" }
             ],
             [
-              {
-                "en": "moongql",
-                "zh": "moongql"
-              },
-              {
-                "en": "Can the same data be asked for by shape?",
-                "zh": "同一份数据能不能按形状问？"
-              },
-              {
-                "en": "a client wants fields, not endpoints",
-                "zh": "客户端想要字段，而不是接口"
-              }
+              { "en": "moongql", "zh": "moongql" },
+              { "en": "GraphQL schema, SDL, `#gql` annotations, GraphiQL", "zh": "GraphQL Schema、SDL、`#gql` 注解与 GraphiQL" },
+              { "en": "Exposing typed field queries on an existing app", "zh": "在既有应用上提供按字段裁剪的 GraphQL 查询" }
+            ],
+            [
+              { "en": "moonrpc", "zh": "moonrpc" },
+              { "en": "gRPC over HTTP/2, `#rpc` annotations, reflection, Thrift/Connect", "zh": "HTTP/2 gRPC、`#rpc` 注解、服务反射与多 RPC 协议" },
+              { "en": "Typed binary RPCs and streaming services", "zh": "强类型二进制 RPC 与流式通信" }
+            ],
+            [
+              { "en": "moonmcp", "zh": "moonmcp" },
+              { "en": "MCP tools, resources, prompts (`#mcp` / `Provider` / builder)", "zh": "MCP 工具、资源与提示词（注解 / 类式 / 函数式）" },
+              { "en": "Exposing service capabilities to AI agents", "zh": "将服务能力暴露为智能体可调用的标准工具" }
             ]
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "`moonrpc` and `moonmuse` sit beside this list rather than in it: the first answers the same question over a different wire, the second answers a question that is not about data at all. Chapter 8 runs all eleven lines through one program if you want them side by side.",
-            "zh": "`moonrpc` 和 `moonmuse` 在这张表旁边而不是表里：前者用另一根线回答同一个问题，后者回答的根本不是数据的问题。想把它们并排看，第 8 章用一个程序跑了十一行。"
-          }
         }
       ]
     },
     {
       "id": "seams",
-      "title": {
-        "en": "Where the seams are",
-        "zh": "缝在哪里"
-      },
+      "patterns": ["P01", "P02"],
+      "title": { "en": "Replaceable boundaries", "zh": "四条替换接缝" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "Every chapter in this course changed one seam and left the others alone. There are four of them, and each is a value rather than an inheritance: you can build one by hand, hand it to the next layer, and nothing above or below needs to know.",
-            "zh": "这门课每一章只动一条缝，其余不动。缝有四条，每一条都是一个值而不是一层继承：你可以自己造一个，交给下一层，上面和下面都不需要知道。"
-          }
-        },
         {
           "type": "table",
           "head": [
-            {
-              "en": "Seam",
-              "zh": "缝"
-            },
-            {
-              "en": "The value that crosses it",
-              "zh": "跨过它的值"
-            },
-            {
-              "en": "What can be replaced behind it",
-              "zh": "后面可以换掉什么"
-            }
+            { "en": "Boundary", "zh": "边界" },
+            { "en": "Shared contract", "zh": "交界类型" },
+            { "en": "Swappable implementations", "zh": "可无损替换项" }
           ],
           "rows": [
             [
-              {
-                "en": "spec → code",
-                "zh": "描述 → 代码"
-              },
-              {
-                "en": "`@moonctl.parse` and the text it writes",
-                "zh": "`@moonctl.parse` 和它写出的文本"
-              },
-              {
-                "en": "the generator, or the model written by hand",
-                "zh": "生成器，或者手写的模型"
-              }
+              { "en": "Spec -> Model", "zh": "描述 -> 模型" },
+              { "en": "`@moonorm.Model[T]`", "zh": "`@moonorm.Model[T]`" },
+              { "en": "`moonctl` `.api`, `#orm.table`, or hand-written `Model::new`", "zh": "`moonctl` 生成、`#orm.table` 注解或手写 `Model::new`" }
             ],
             [
-              {
-                "en": "app → transport",
-                "zh": "应用 → 传输"
-              },
-              {
-                "en": "`AsgiApp`",
-                "zh": "`AsgiApp`"
-              },
-              {
-                "en": "mooncat for a socket, a test client for none",
-                "zh": "要 socket 就用 mooncat，不要就用测试客户端"
-              }
+              { "en": "App -> Transport", "zh": "应用 -> 传输" },
+              { "en": "`@moonasgi.AsgiApp`", "zh": "`@moonasgi.AsgiApp`" },
+              { "en": "`mooncat` TCP listener or `@testing.Client` in memory", "zh": "`mooncat` 真实端口或 `@testing.Client` 内存直调" }
             ],
             [
-              {
-                "en": "model → database",
-                "zh": "模型 → 数据库"
-              },
-              {
-                "en": "`&@moondb.Driver`",
-                "zh": "`&@moondb.Driver`"
-              },
-              {
-                "en": "SQLite here, Postgres or MySQL behind the same session",
-                "zh": "这里是 SQLite，同一个会话后面换 Postgres 或 MySQL"
-              }
+              { "en": "ORM -> Database", "zh": "ORM -> 数据库" },
+              { "en": "`&@moondb.Driver`", "zh": "`&@moondb.Driver`" },
+              { "en": "`moonsqlite`, `moonpostgres`, or `moonmysql`", "zh": "`moonsqlite`、`moonpostgres` 或 `moonmysql`" }
             ],
             [
-              {
-                "en": "app → surface",
-                "zh": "应用 → 入口"
-              },
-              {
-                "en": "the same handler, mounted twice",
-                "zh": "同一个处理器，挂两次"
-              },
-              {
-                "en": "REST, GraphQL and gRPC answering one function",
-                "zh": "REST、GraphQL、gRPC 回答同一个函数"
-              }
+              { "en": "Domain -> Protocol", "zh": "业务 -> 协议" },
+              { "en": "Plain MoonBit functions", "zh": "纯 MoonBit 业务函数" },
+              { "en": "REST, GraphQL, gRPC, and MCP sharing one listener/process", "zh": "同一进程同时挂接 REST、GraphQL、gRPC 与 MCP" }
             ]
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The tests in this repository live on those seams rather than on the handlers: a request through a real socket, a row through a real table, a gRPC call discovered by reflection. That is why a version skew between two libraries shows up here as a red build instead of as a bug report.",
-            "zh": "这个仓库的测试守的是这些缝，而不是处理器：请求走真 socket，行走真表，gRPC 先反射发现再调用。所以两个库之间的版本错位，在这里表现为一次红的构建，而不是一张 bug 单。"
-          }
         }
       ]
     },
     {
       "id": "not",
-      "title": {
-        "en": "What this repository does not build",
-        "zh": "这个仓库没做什么"
-      },
+      "title": { "en": "Intentional scope limits", "zh": "示例留白" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "A course that only shows what works is a brochure. These are the parts left out on purpose, so that the parts included stay readable.",
-            "zh": "只展示能跑的部分，那是宣传册。下面这些是故意留白的，好让写出来的部分还读得下去。"
-          }
-        },
         {
           "type": "list",
           "items": [
             {
-              "en": "No authorization model. A token is checked; who the caller is and what they may do is a separate design.",
-              "zh": "没有权限模型。令牌被校验了；调用者是谁、能做什么，是另一套设计。"
+              "en": "**RBAC / ABAC**: JWT verifies identity; fine-grained authorization belongs to domain policy.",
+              "zh": "**细粒度权限**：示例仅校验 JWT 身份，角色与资源授权由业务策略决定。"
             },
             {
-              "en": "No migration history. `migrate` creates the table; changing a column in place is what moonorm's migration package is for.",
-              "zh": "没有迁移历史。`migrate` 只建表；原地改列是 moonorm 的迁移包负责的事。"
+              "en": "**Schema diff migrations**: `migrate` runs `CREATE TABLE IF NOT EXISTS`; multi-version diffs live in `moonorm/migrate`.",
+              "zh": "**多版本迁移历史**：示例仅建表，结构演进与版本升降级由 `moonorm/migrate` 提供。"
             },
             {
-              "en": "No pool tuning and no health checks. Both exist in the stack; neither is what this course is about.",
-              "zh": "没有连接池调优，也没有健康检查。两样在栈里都有，但都不是这门课的主题。"
+              "en": "**Connection pooling**: SQLite runs embedded; pooled network drivers pair with `moonpool`.",
+              "zh": "**连接池调优**：嵌入式 SQLite 直接读写，网络数据库搭配 `moonpool` 管理连接池。"
             },
             {
-              "en": "No deployment. The module is pinned to native because it listens on a socket and links SQLite; shipping the binary is a platform decision, not a library one.",
-              "zh": "没有部署。模块钉在 native，因为它监听 socket 又链接 SQLite；怎么发这个二进制是平台的决定，不是库的决定。"
+              "en": "**Container packaging**: The binary targets `native`; image packaging and TLS termination sit at deployment.",
+              "zh": "**部署封装**：本仓产出 `native` 可执行文件，镜像打包与边缘 TLS 留给部署环境。"
             }
           ]
         }
@@ -318,16 +144,14 @@
     },
     {
       "id": "outside",
-      "title": {
-        "en": "From the outside",
-        "zh": "从外面调"
-      },
+      "patterns": ["P01", "P07", "P12"],
+      "title": { "en": "Mounting MCP and calling all four protocols", "zh": "挂载 MCP 与四协议客户端联调" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Every chapter called the service from inside the module. `src/examples/06-clients` calls it the way another program would, over a real socket, and adds a layer on the way: an MCP endpoint on the same listener, so an agent can ask for the same greeting.",
-            "zh": "前面各章都是在模块内部调这个服务。`src/examples/06-clients` 照别的程序的方式，经真实的套接字从外面调；顺带加了一层：在同一个监听上挂一个 MCP 端点，让智能体也能要到同一句问候。"
+            "en": "`src/examples/06-clients` mounts an MCP server at `/mcp` via `@dispatch.mount` without editing `src/server/`, and defines the `greet` tool in three switchable styles:",
+            "zh": "`src/examples/06-clients` 通过 `@dispatch.mount` 在 `/mcp` 前缀挂载 MCP 服务（原后端代码零改动），支持三种工具定义范式："
           }
         },
         {
@@ -342,10 +166,14 @@
           ]
         },
         {
+          "type": "example",
+          "key": "mcp"
+        },
+        {
           "type": "p",
           "text": {
-            "en": "`@dispatch.mount` picks an application by path prefix: `/mcp` goes to the MCP server, everything else to the service the chapters built, which does not change by a line. The clients are moonfetch for HTTP and GraphQL and moonmcp's own client for the tool:",
-            "zh": "`@dispatch.mount` 按路径前缀选应用：`/mcp` 交给 MCP 服务，其余交给前面各章搭起来的服务，那边一行不改。客户端是 moonfetch（HTTP 与 GraphQL）和 moonmcp 自带的客户端（调工具）："
+            "en": "Switch across REST, GraphQL, gRPC, and MCP client calls against the running service:",
+            "zh": "切换对照外部客户端对 REST、GraphQL、gRPC 与 MCP 四种协议的调用代码："
           }
         },
         {
@@ -373,151 +201,57 @@
     },
     {
       "id": "next",
-      "title": {
-        "en": "Where to go next",
-        "zh": "接下来看哪"
-      },
+      "title": { "en": "Next steps", "zh": "下一步去向" },
       "blocks": [
         {
           "type": "table",
           "head": [
-            {
-              "en": "If you want",
-              "zh": "如果你想要"
-            },
-            {
-              "en": "Read",
-              "zh": "就看"
-            },
-            {
-              "en": "Because",
-              "zh": "因为"
-            }
+            { "en": "Goal", "zh": "目标" },
+            { "en": "Packages", "zh": "推荐包" },
+            { "en": "Focus", "zh": "切入点" }
           ],
           "rows": [
             [
-              {
-                "en": "an agent to call this service",
-                "zh": "让 agent 调用这个服务"
-              },
-              {
-                "en": "moonmcp, `src/examples/06-clients`",
-                "zh": "moonmcp，`src/examples/06-clients`"
-              },
-              {
-                "en": "the same handlers, described as tools",
-                "zh": "同一批处理器，描述成工具"
-              }
+              { "en": "Expose tools to AI agents", "zh": "向智能体暴露工具" },
+              { "en": "`moonmcp`", "zh": "`moonmcp`" },
+              { "en": "`#mcp.tool` annotations and Streamable HTTP / stdio", "zh": "`#mcp.tool` 注解与 HTTP / stdio 双传输" }
             ],
             [
-              {
-                "en": "metrics, tracing and profiles in one place",
-                "zh": "指标、追踪、profile 一处看"
-              },
-              {
-                "en": "moonp8s, moontel",
-                "zh": "moonp8s、moontel"
-              },
-              {
-                "en": "what `ServerMetrics` already renders, and the tracer beside it",
-                "zh": "`ServerMetrics` 渲染的那一套，和旁边的 tracer"
-              }
+              { "en": "Metrics, spans, and traces", "zh": "指标与分布式追踪" },
+              { "en": "`moonp8s`, `moontel`, `moonlens`", "zh": "`moonp8s`、`moontel`、`moonlens`" },
+              { "en": "Prometheus exposition and W3C `traceparent` spans", "zh": "Prometheus 抓取与 W3C `traceparent` 链路关联" }
             ],
             [
-              {
-                "en": "generated migrations from the models you have",
-                "zh": "从手上的模型生成迁移"
-              },
-              {
-                "en": "moonorm/migrate",
-                "zh": "moonorm/migrate"
-              },
-              {
-                "en": "diff the schema, then emit the operations",
-                "zh": "对比 schema，再输出操作"
-              }
+              { "en": "Postgres or MySQL storage", "zh": "切换 Postgres 或 MySQL" },
+              { "en": "`moonpostgres`, `moonmysql`, `moonorm`", "zh": "`moonpostgres`、`moonmysql`、`moonorm`" },
+              { "en": "Same `Session` and models over network drivers", "zh": "复用同一套 `Session` 与模型定义" }
             ],
             [
-              {
-                "en": "a Postgres or MySQL deployment",
-                "zh": "换 Postgres 或 MySQL"
-              },
-              {
-                "en": "moonpostgres, moonorm",
-                "zh": "moonpostgres、moonorm"
-              },
-              {
-                "en": "the same session over another driver",
-                "zh": "同一个会话换一个驱动"
-              }
+              { "en": "Durable workflows", "zh": "持久化状态机与审批流" },
+              { "en": "`moonstate`", "zh": "`moonstate`" },
+              { "en": "Checkpointed supersteps and `Interrupt` resume", "zh": "超步检查点与 `Interrupt` 人工恢复" }
             ],
             [
-              {
-                "en": "state that outlives a restart",
-                "zh": "能活过重启的状态"
-              },
-              {
-                "en": "moonstate",
-                "zh": "moonstate"
-              },
-              {
-                "en": "a run that stops at a node and continues from it",
-                "zh": "停在某个节点、再从那里继续的运行"
-              }
-            ],
-            [
-              {
-                "en": "jobs, discovery, breakers and config",
-                "zh": "定时任务、服务发现、熔断与配置"
-              },
-              {
-                "en": "moontask, moonsd, moonward, moonknob",
-                "zh": "moontask、moonsd、moonward、moonknob"
-              },
-              {
-                "en": "the cloud-native governance layer around a service",
-                "zh": "围绕服务的云原生治理层"
-              }
+              { "en": "Jobs, discovery, breakers, config", "zh": "调度、发现、熔断与配置" },
+              { "en": "`moontask`, `moonsd`, `moonward`, `moonknob`", "zh": "`moontask`、`moonsd`、`moonward`、`moonknob`" },
+              { "en": "Multi-replica microservice governance", "zh": "多副本服务治理组件" }
             ]
           ]
         },
         {
           "type": "p",
           "text": {
-            "en": "Beyond the backend course, five sibling tracks cover the rest of the stack: [Frontend & UI](track-ui.html), [AI & scientific](track-ai.html), [Data structures & graphs](track-stl.html), [Game engine & rollback](track-game.html), and [Systems, registers & protocols](track-sys.html).",
-            "zh": "后端主线之外，其余五个轨道覆盖栈的另一面：[前端与界面](track-ui.html)、[智能与科学计算](track-ai.html)、[数据结构与图算法](track-stl.html)、[游戏引擎与回滚联机](track-game.html)与[底层驱动、寄存器与协议](track-sys.html)。"
-          }
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The repository is the rest of the map: `src/examples/` has one program per idea, `src/server/` is the service the chapters build, and `README.md` lists the libraries in the order a request meets them. Every code block in this course is compiled or matched verbatim against source in CI, so a page that drifts from the code fails the build before it reaches you.",
-            "zh": "仓库就是地图的其余部分：`src/examples/` 一个想法一个程序，`src/server/` 是各章搭起来的那个服务，`README.md` 按请求经过的顺序列着各库。这门课里每个代码块都在 CI 里实编或逐行比对源码，所以页面一旦和代码脱节，在到你手里之前构建就已经红了。"
+            "en": "Continue into the five sibling tracks: [Frontend & UI](track-ui.html), [AI & scientific](track-ai.html), [Data structures & graphs](track-stl.html), [Game engine & rollback](track-game.html), and [Systems, registers & protocols](track-sys.html).",
+            "zh": "继续探索其余五条教程轨：[前端与界面](track-ui.html)、[智能与科学计算](track-ai.html)、[数据结构与图算法](track-stl.html)、[游戏引擎与回滚联机](track-game.html)与[底层驱动、寄存器与裸机](track-sys.html)。"
           }
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Name the library by the question you have, not by the feature you want.",
-              "zh": "用你手上的问题去找库，而不是用你想要的功能。"
-            },
-            {
-              "en": "Point at the seam a change belongs on, and say what crosses it.",
-              "zh": "指出一处改动该落在哪条缝上，并说出跨过它的是什么值。"
-            },
-            {
-              "en": "Say which parts of a stack are the application's job and which are the platform's.",
-              "zh": "说出一套栈里哪些是应用的事、哪些是平台的事。"
-            },
-            {
-              "en": "Start a service of your own from the same four values.",
-              "zh": "用同样的四个值起一个你自己的服务。"
-            }
+            { "en": "Pick the right package for each boundary across HTTP, SQL, RPC, GraphQL, and MCP.", "zh": "按职责边界选用 HTTP、SQL、RPC、GraphQL 与 MCP 各层模块。" },
+            { "en": "Swap drivers, transports, or coding paradigms without rewriting business logic.", "zh": "在不改业务逻辑的前提下切换驱动、传输层或编程范式。" },
+            { "en": "Call one service from REST, GraphQL, gRPC, and MCP clients.", "zh": "从 REST、GraphQL、gRPC 与 MCP 四类客户端联调同一服务。" }
           ]
         }
       ]

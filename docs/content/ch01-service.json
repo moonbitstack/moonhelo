@@ -1,37 +1,29 @@
 {
   "num": "01",
-  "title": {
-    "en": "A service is a function",
-    "zh": "服务就是一个函数"
-  },
+  "title": { "en": "A service is a function", "zh": "服务就是一个函数" },
   "lead": {
-    "en": "Before the generator, the database and the second protocol, there is one thing to get right: a function that takes a request and returns a response. Everything else is added around it.",
-    "zh": "在生成器、数据库和第二个协议之前，先把一件事做对：一个吃进请求、吐出响应的函数。其余都是围绕它加上去的。"
+    "en": "A service takes a request and returns a response. Routing, middleware, and HTTP transport wrap that single contract.",
+    "zh": "服务接收请求、返回响应。路由、中间件与 HTTP 传输层都建立在这一个函数契约之上。"
   },
-  "foot": {
-    "en": "Chapter 01 of 10",
-    "zh": "第 01 章 / 共 10 章"
-  },
+  "foot": { "en": "Chapter 01 of 10", "zh": "第 01 章 / 共 10 章" },
   "sections": [
     {
       "id": "contract",
-      "title": {
-        "en": "The contract",
-        "zh": "契约"
-      },
+      "patterns": ["P01"],
+      "title": { "en": "The ASGI contract", "zh": "ASGI 契约" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "An ASGI application is a function of three things: a **scope** describing the request, a **receive** that hands over the body as events, and a **send** that takes the response back the same way. That is the whole contract. Every server and framework in this stack speaks it, and nothing above it knows whether the bytes arrived over HTTP/1.1, HTTP/2 or a websocket.",
-            "zh": "ASGI 应用就是一个函数，参数有三样：描述这次请求的 **scope**，把请求体当作事件交给你的 **receive**，以及按同样方式送走响应的 **send**。契约就只有这些。这一栈里的服务器和框架都按它说话，而它上面的代码不必知道字节来自 HTTP/1.1、HTTP/2 还是 WebSocket。"
+            "en": "An ASGI app takes three arguments: `scope` (request metadata), `receive` (inbound body events), and `send` (outbound response events). Application code stays independent of HTTP/1.1, HTTP/2, or WebSocket framing.",
+            "zh": "ASGI 应用接收三个参数：`scope`（请求元数据）、`receive`（入站消息流）与 `send`（出站响应流）。上层业务无需关心底层走的是 HTTP/1.1、HTTP/2 还是 WebSocket。"
           }
         },
         {
           "type": "p",
           "text": {
-            "en": "This repository has one entry point, and everything the service does is visible from it:",
-            "zh": "本仓库只有一个入口，服务所做的每件事都能从这里看出去："
+            "en": "Here is the service entry point:",
+            "zh": "服务入口如下："
           }
         },
         {
@@ -41,38 +33,38 @@
               "style": "function",
               "file": "src/server/service.mbt",
               "lang": "moonbit",
-              "code": "/// Open the database, run the migration, serve until the task is cancelled.\npub async fn serve_greet(\n  host~ : String = \"127.0.0.1\",\n  port~ : Int32 = 12000,\n  db_path~ : String = \"greet.db\",\n) -> Unit {\n  let db = @sqlite.SqliteDriver::open(db_path)\n  let sess = @moonorm.Session::new(db)\n  @genmodel.user_up(sess) |> ignore\n  @mooncat.serve(assemble(sess), host~, port~)\n}"
+              "code": "pub async fn serve_greet(\n  host~ : String = \"127.0.0.1\",\n  port~ : Int32 = 12000,\n  db_path~ : String = \"greet.db\",\n) -> Unit {\n  let db = @sqlite.SqliteDriver::open(db_path)\n  let sess = @moonorm.Session::new(db)\n  @genmodel.user_up(sess) |> ignore\n  @mooncat.serve(assemble(sess), host~, port~)\n}"
             }
           ]
         },
         {
           "type": "p",
           "text": {
-            "en": "Six lines, and four of them are about a database this chapter has not reached. The line that matters today is the last one: `assemble` builds an application, and `@mooncat.serve` puts it on a socket. Neither knows what the routes are.",
-            "zh": "六行代码，其中四行在说这一章还没碰到的数据库。今天要紧的是最后一行：`assemble` 造出一个应用，`@mooncat.serve` 把它放到端口上。两者都不知道里面有哪些路由。"
+            "en": "The first three lines open SQLite and run migrations. The last line starts the server: `assemble` builds the `AsgiApp`, and `@mooncat.serve` binds the socket.",
+            "zh": "前三行打开 SQLite 并执行建表迁移；最后一行启动服务：`assemble` 组装 `AsgiApp`，`@mooncat.serve` 监听端口。"
           }
         }
       ]
     },
     {
       "id": "routes",
-      "title": {
-        "en": "Two routes, three styles",
-        "zh": "两条路由，三种写法"
-      },
+      "patterns": ["P07", "P12"],
+      "title": { "en": "Two routes, three styles", "zh": "两条路由，三种写法" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "An application is a value. Routes are added to it, and the document that describes them is derived from the same calls — there is no second place to keep in sync.",
-            "zh": "应用是一个值。路由一条条加上去，描述这些路由的文档也从同一批调用推出来 —— 没有第二处需要同步。"
+            "en": "`moonapi` supports three equivalent route styles, and derives the OpenAPI document directly from route metadata.",
+            "zh": "`moonapi` 提供三种等价路由写法，并从路由声明直接导出 OpenAPI 文档，无需维护两套定义。"
           }
         },
         {
           "type": "code",
+          "paradigm": "routes",
+          "default": "annotation",
           "note": {
-            "en": "Run `moon run src/examples/02-three-styles --target native`. All three return `200 pong` for `/ping` and `200 hello, Ada` for `/greet/Ada`.",
-            "zh": "运行 `moon run src/examples/02-three-styles --target native`。三种写法访问 `/ping` 都返回 `200 pong`，访问 `/greet/Ada` 都返回 `200 hello, Ada`。"
+            "en": "Run `moon run src/examples/02-three-styles --target native`. All three return `200 pong` on `/ping` and `200 hello, Ada` on `/greet/Ada`.",
+            "zh": "运行 `moon run src/examples/02-three-styles --target native`。三种写法对 `/ping` 均返回 `200 pong`，对 `/greet/Ada` 均返回 `200 hello, Ada`。"
           },
           "variants": [
             {
@@ -93,38 +85,33 @@
               "lang": "moonbit",
               "code": "pub fn function_app() -> @moonapi.App {\n  let app = @moonapi.App::new()\n  app.get(\"/ping\", ctx => ping(ctx), summary=\"health check\")\n  app.get(\"/greet/{id}\", ctx => greet_one(ctx), summary=\"greet one name\")\n  app\n}\n\nfn greet_one(ctx : @moonapi.Context) -> @moonasgi.Response {\n  @moonapi.text(200, \"hello, \" + ctx.param(\"id\").unwrap_or(\"?\"))\n}"
             }
-          ],
-          "paradigm": "routes",
-          "default": "annotation"
+          ]
         },
         {
           "type": "p",
           "text": {
-            "en": "Follow `/greet/{id}` in each version. With annotations, the route sits above the function, much like a NestJS route decorator. The view keeps `greeting` on a value that can also hold a connection or cache. With functions, the path and handler meet in a single call.",
-            "zh": "对照三种写法中的 `/greet/{id}`。注解式把路径写在处理函数上方，位置类似 NestJS 的路由装饰器。类式视图将 `greeting` 放在实例上，也可以用同样方式持有连接或缓存。函数式则直接在一次调用中关联路径与处理函数。"
+            "en": "Annotations place `#app.get` above each handler. View types store dependencies such as DB pools or caches on a struct (NestJS controller style). Function calls bind path and handler inline (Express / Fastify / Hono style).",
+            "zh": "注解式把 `#app.get` 写在函数上方；类式视图在结构体实例中持有连接池或缓存（类似 NestJS 控制器）；函数式用一次调用直接绑定路径与回调（类似 Express / Fastify / Hono）。"
           }
         },
         {
           "type": "p",
           "text": {
-            "en": "A path parameter is written `{id}`, and its value arrives through `ctx.param`. The `summary` you pass here is the text a reader sees in the API document, because the document is generated from these calls.",
-            "zh": "路径参数写成 `{id}`，值从 `ctx.param` 取。这里传的 `summary` 就是 API 文档里读者看到的那句话 —— 文档由这些调用生成，不是另写的。"
+            "en": "Path parameters use `{id}` and read from `ctx.param(\"id\")`. The `summary` argument populates `/openapi.json`.",
+            "zh": "路径参数写为 `{id}`，通过 `ctx.param(\"id\")` 读取；`summary` 参数直接写入 `/openapi.json`。"
           }
         }
       ]
     },
     {
       "id": "middleware",
-      "title": {
-        "en": "One middleware",
-        "zh": "一个中间件"
-      },
+      "title": { "en": "Middleware", "zh": "中间件" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "A middleware takes the next step and returns a new one. It sees the request on the way in and the response on the way out, which is enough to stamp an identifier on every answer without any route knowing it exists.",
-            "zh": "中间件接收「下一步」，返回一个新的下一步。它在入口看到请求，在出口看到响应，因此能给每个响应盖一个标识，而任何路由都不知道它存在。"
+            "en": "Middleware wraps `next(req)` to inspect requests or modify responses across all routes.",
+            "zh": "中间件包裹 `next(req)`，在入口读取请求、在出口补充响应头。"
           }
         },
         {
@@ -141,197 +128,105 @@
         {
           "type": "p",
           "text": {
-            "en": "The header is prepended, so a route that sets its own `x-request-id` keeps it. Once the service runs, the check is one flag: `curl -i` a route that knows nothing about middleware.",
-            "zh": "新头是插在最前面的，路由自己设了 `x-request-id` 时不会被覆盖。服务跑起来后，验证只要一个参数：对一条完全不知道中间件的路由用 `curl -i`。"
+            "en": "Prepending `x-request-id` preserves any route-specific header set downstream. Verify with `curl -i localhost:12000/ping`.",
+            "zh": "头部插在数组前端，不会覆盖路由自行设置的同名头。可用 `curl -i localhost:12000/ping` 验证。"
           }
         }
       ]
     },
     {
       "id": "run",
-      "title": {
-        "en": "Run it",
-        "zh": "跑起来"
-      },
+      "title": { "en": "Run it", "zh": "运行" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "From the repository root. The first command builds and starts the binary on port 12000; the rest are a client.",
-            "zh": "在仓库根目录执行。第一条命令编译并启动二进制，端口 12000；后面几条是客户端。"
+            "en": "Start the binary on port `12000`, then query it from another terminal.",
+            "zh": "在 `12000` 端口启动服务，另开终端发送请求。"
           }
         },
         {
           "type": "term",
           "steps": [
-            {
-              "cmd": "moon run src/cmd/greet-server --target native",
-              "out": []
-            },
-            {
-              "cmd": "curl -s localhost:12000/ping",
-              "out": [
-                "pong"
-              ]
-            },
-            {
-              "cmd": "curl -s -XPOST localhost:12000/users -d '{\"name\":\"Curl\"}'",
-              "out": [
-                "{\"id\":1,\"name\":\"Curl\"}"
-              ]
-            },
-            {
-              "cmd": "curl -s localhost:12000/users/1",
-              "out": [
-                "{\"id\":1,\"name\":\"Curl\"}"
-              ]
-            }
+            { "cmd": "moon run src/cmd/greet-server --target native", "out": [] },
+            { "cmd": "curl -s localhost:12000/ping", "out": ["pong"] },
+            { "cmd": "curl -s -XPOST localhost:12000/users -d '{\"name\":\"Curl\"}'", "out": ["{\"id\":1,\"name\":\"Curl\"}"] },
+            { "cmd": "curl -s localhost:12000/users/1", "out": ["{\"id\":1,\"name\":\"Curl\"}"] }
           ]
         },
         {
           "type": "note",
-          "title": {
-            "en": "The same thing without a socket",
-            "zh": "不占端口也一样"
-          },
+          "title": { "en": "In-process testing", "zh": "免端口内存测试" },
           "text": {
-            "en": "`App::handle` takes the same request value and returns the same response, through the same middleware. The tests use it; so can you, when starting a server is more ceremony than the question deserves.",
-            "zh": "`App::handle` 收同样的请求值、返回同样的响应，走的也是同一套中间件。测试用它；当起一个服务器比问题本身还麻烦时，你也可以用。"
+            "en": "`App::handle` runs the exact same router and middleware chain in memory without opening a socket.",
+            "zh": "`App::handle` 在内存中直接运行同一套路由与中间件，单测无需绑定端口。"
           }
         }
       ]
     },
     {
       "id": "what",
-      "title": {
-        "en": "What just happened",
-        "zh": "刚才发生了什么"
-      },
+      "title": { "en": "Layer roles", "zh": "分层职责" },
       "blocks": [
-        {
-          "type": "p",
-          "text": {
-            "en": "Four libraries took part in that one request, and each had exactly one job:",
-            "zh": "这一次请求里有四个库参与，每个只做一件事："
-          }
-        },
         {
           "type": "table",
           "head": [
-            {
-              "en": "Layer",
-              "zh": "层"
-            },
-            {
-              "en": "Library",
-              "zh": "库"
-            },
-            {
-              "en": "Its job here",
-              "zh": "在这里做的事"
-            }
+            { "en": "Layer", "zh": "层级" },
+            { "en": "Library", "zh": "库" },
+            { "en": "Role", "zh": "职责" }
           ],
           "rows": [
             [
-              {
-                "en": "Transport",
-                "zh": "传输"
-              },
-              {
-                "en": "mooncat",
-                "zh": "mooncat"
-              },
-              {
-                "en": "Accepted the connection, parsed HTTP, turned it into a scope, and wrote the response back.",
-                "zh": "接连接、解析 HTTP、变成 scope，再把响应写回去。"
-              }
+              { "en": "Transport", "zh": "传输" },
+              { "en": "mooncat", "zh": "mooncat" },
+              { "en": "Accepts TCP sockets, parses HTTP, and writes responses.", "zh": "接入 TCP 连接、解析 HTTP 并写回响应字节。" }
             ],
             [
-              {
-                "en": "Contract",
-                "zh": "契约"
-              },
-              {
-                "en": "moonasgi",
-                "zh": "moonasgi"
-              },
-              {
-                "en": "Defines the request and response values that both sides of the boundary pass.",
-                "zh": "定义边界两侧传递的请求与响应值。"
-              }
+              { "en": "Contract", "zh": "契约" },
+              { "en": "moonasgi", "zh": "moonasgi" },
+              { "en": "Shared `Request`, `Response`, and `AsgiApp` types.", "zh": "定义跨层共享的 `Request`、`Response` 与 `AsgiApp`。" }
             ],
             [
-              {
-                "en": "Routing",
-                "zh": "路由"
-              },
-              {
-                "en": "moonapi",
-                "zh": "moonapi"
-              },
-              {
-                "en": "Matched the path, bound the parameter, ran the middleware, produced the body.",
-                "zh": "匹配路径、绑定参数、跑中间件、产出响应体。"
-              }
+              { "en": "Routing", "zh": "路由" },
+              { "en": "moonapi", "zh": "moonapi" },
+              { "en": "Matches paths, extracts params, runs middleware, builds OpenAPI.", "zh": "匹配路径、提取参数、执行中间件并生成 OpenAPI。" }
             ],
             [
-              {
-                "en": "Assembly",
-                "zh": "装配"
-              },
-              {
-                "en": "moonzero",
-                "zh": "moonzero"
-              },
-              {
-                "en": "Wrapped the routed application in a service that logs one line per call.",
-                "zh": "把路由装进服务，每次调用记一行日志。"
-              }
+              { "en": "Assembly", "zh": "装配" },
+              { "en": "moonzero", "zh": "moonzero" },
+              { "en": "Adds service config and access logging around the router.", "zh": "围绕路由器装配服务配置与访问日志。" }
             ]
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The database appears in `serve_greet` but not in this table: nothing here has read or written a row yet. That is chapter 2.",
-            "zh": "数据库出现在 `serve_greet` 里，却不在表里：这一章还没有读写任何一行。那是第 2 章的事。"
-          }
         }
       ]
     },
     {
       "id": "try",
-      "title": {
-        "en": "Try it",
-        "zh": "动手改"
-      },
+      "title": { "en": "Exercises", "zh": "练习" },
       "blocks": [
         {
           "type": "try",
-          "title": {
-            "en": "Three changes, easiest first",
-            "zh": "三处改动，由易到难"
-          },
+          "title": { "en": "Three quick checks", "zh": "三项练习" },
           "items": [
             {
-              "en": "Change `\"pong\"` to `\"pong!\"` and run the tests. One goes red, and it is not the one you edited — find it and read what it asserts. That is the loop the rest of the course runs on.",
-              "zh": "把 `\"pong\"` 改成 `\"pong!\"`，然后跑测试。有一条会红，而且不是你刚改的那条 —— 找到它，读它断言了什么。后面每一章都在跑这个循环。"
+              "en": "Change `\"pong\"` to `\"pong!\"` and run `moon test --target native` to see which integration test catches the change.",
+              "zh": "将 `\"pong\"` 改为 `\"pong!\"` 并运行 `moon test --target native`，查看命中的集成测试。"
             },
             {
-              "en": "Add `GET /health` that answers `{\"ok\":true}`, then fetch `/openapi.json` and find it there. You did not write any documentation.",
-              "zh": "加一条 `GET /health`，返回 `{\"ok\":true}`，再去 `/openapi.json` 里找它。你一行文档都没写。"
+              "en": "Add `GET /health` returning `{\"ok\":true}`, then confirm it appears automatically in `/openapi.json`.",
+              "zh": "添加返回 `{\"ok\":true}` 的 `GET /health`，确认它自动出现在 `/openapi.json` 中。"
             },
             {
-              "en": "Ask for `DELETE /ping`. It answers 405, not 404, and carries an `Allow` header. Work out which layer decided that, and why a client cares about the difference.",
-              "zh": "请求 `DELETE /ping`。它返回 405 而不是 404，还带一个 `Allow` 头。想想是哪一层决定的，以及客户端为什么在意这个区别。"
+              "en": "Send `DELETE /ping` and inspect the `405` status and `Allow` header.",
+              "zh": "请求 `DELETE /ping`，检查返回的 `405` 状态码与 `Allow` 响应头。"
             }
           ]
         },
         {
           "type": "code",
           "note": {
-            "en": "The route the first exercise asks for. `scripts/check_site_code.py` compiles this block with the two lines above it, so the page cannot teach code that does not build.",
-            "zh": "第一道练习要加的路由。`scripts/check_site_code.py` 会把它和上面的两行一起编译，所以页面上不会出现编不过的代码。"
+            "en": "`scripts/check_site_code.py` type-checks this standalone snippet during CI.",
+            "zh": "`scripts/check_site_code.py` 会在 CI 中独立编译校验这段代码。"
           },
           "variants": [
             {
@@ -346,35 +241,12 @@
         },
         {
           "type": "know",
-          "title": {
-            "en": "You can now",
-            "zh": "你现在会了"
-          },
+          "title": { "en": "Takeaways", "zh": "本章要点" },
           "items": [
-            {
-              "en": "Run the service, call it over a real socket, and read the answer.",
-              "zh": "把服务跑起来、用真实端口调用它，并读懂返回。"
-            },
-            {
-              "en": "Say which of the four layers handled one request, and what each of them did.",
-              "zh": "说出一次请求经过了哪四层，每层各做了什么。"
-            },
-            {
-              "en": "Write the same route three ways, and say why you would reach for each.",
-              "zh": "把同一条路由用三种写法写出来，并说出各自该在什么时候用。"
-            },
-            {
-              "en": "Find the test that a one-word change breaks.",
-              "zh": "改一个字，找出因此变红的那个测试。"
-            }
+            { "en": "Start `greet-server` and call it over HTTP.", "zh": "编译启动 `greet-server` 并通过 HTTP 调用。" },
+            { "en": "Switch between `#app.get` annotations, `View` types, and `app.get` functions.", "zh": "在 `#app.get` 注解、`View` 类型与 `app.get` 函数三种路由范式间切换。" },
+            { "en": "Test routes in memory through `App::handle`.", "zh": "用 `App::handle` 在内存中单测路由与中间件。" }
           ]
-        },
-        {
-          "type": "p",
-          "text": {
-            "en": "The service so far has no memory. Chapter 2 gives it one, and the generator writes the part that touches the database.",
-            "zh": "到这里的服务还没有记忆。第 2 章给它一份，并且由生成器来写碰数据库的那部分。"
-          }
         }
       ]
     }

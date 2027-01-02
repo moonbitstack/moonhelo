@@ -2,50 +2,41 @@
   "id": "sys",
   "num": "T6",
   "mode": "simbus",
-  "title": {
-    "en": "Systems, registers & protocols track",
-    "zh": "底层驱动、寄存器与裸机轨"
-  },
+  "title": { "en": "Systems, registers & protocols track", "zh": "底层驱动、寄存器与裸机轨" },
   "lead": {
-    "en": "Low-level driver and bare-metal track focused on phantom-permission registers, SVD/IP-XACT PAC generation, MMIO peripheral drivers, DMA buffer layouts, virtual SimBus testing, and QEMU bring-up.",
-    "zh": "底层驱动与裸机开发实战轨：聚焦幻影权限寄存器、SVD/IP-XACT PAC 代码生成、MMIO 外设驱动、DMA 缓冲布局、虚拟 SimBus 单测与 QEMU 裸机启动验证。"
+    "en": "Type-checked MMIO registers, SVD/IP-XACT PAC generation, DMA ring layouts, virtual SimBus tests, and QEMU bare-metal runners.",
+    "zh": "类型受控 MMIO 寄存器、SVD/IP-XACT 代码生成、DMA 描述符布局、SimBus 仿真单测与 QEMU 裸机运行。"
   },
-  "foot": {
-    "en": "Track 6 · Drivers, Registers & Bare-Metal",
-    "zh": "第六轨 · 底层驱动、寄存器与裸机"
-  },
+  "foot": { "en": "Track 6 · Drivers, Registers & Bare-Metal", "zh": "第六轨 · 底层驱动、寄存器与裸机" },
   "paradigm": "sys",
   "sections": [
     {
       "id": "registers",
       "patterns": ["P06", "P04", "P12"],
-      "title": {
-        "en": "Driver and bare-metal stack",
-        "zh": "驱动与裸机底座"
-      },
+      "title": { "en": "Driver and bare-metal packages", "zh": "驱动与裸机核心包" },
       "blocks": [
         {
           "type": "table",
           "head": [
             { "en": "Package", "zh": "包" },
-            { "en": "Guarantee", "zh": "保证" },
-            { "en": "Verification", "zh": "验证方式" }
+            { "en": "Capability", "zh": "能力" },
+            { "en": "Verification", "zh": "校验手段" }
           ],
           "rows": [
             [
               { "en": "`moonreg`", "zh": "`moonreg`" },
-              { "en": "Phantom `Reg[Access, T]`, `BitFlags`, SVD/IP-XACT PAC generation", "zh": "幻影权限 `Reg[Access, T]`、`BitFlags` 与 SVD/IP-XACT PAC 生成" },
-              { "en": "Read-only writes rejected by `compile_fail` tests & SMT overlap checks", "zh": "只读误写由 `compile_fail` 拦截，位域重叠由 SMT 校验" }
+              { "en": "Phantom `Reg[Access, T]`, `BitFlags`, SVD/IP-XACT PAC codegen", "zh": "幻影权限 `Reg[Access, T]`、`BitFlags` 与 SVD/IP-XACT PAC 生成" },
+              { "en": "`compile_fail` RO guards and SMT bitfield overlap checks", "zh": "`compile_fail` 拦截只读误写，SMT 校验位域零重叠" }
             ],
             [
               { "en": "`moontest/bare`", "zh": "`moontest/bare`" },
-              { "en": "No-OS bare-metal test runner (`BareCase`, `MmioUartSink`, `SifiveFinisher`)", "zh": "无操作系统裸机测试运行器（`BareCase`、`MmioUartSink`、`SifiveFinisher`）" },
-              { "en": "Dual-check against `SimBus` and QEMU", "zh": "`SimBus` 与 QEMU 双印证" }
+              { "en": "No-OS test runner (`BareCase`, `MmioUartSink`, `SifiveFinisher`)", "zh": "无操作系统测试运行器（`BareCase`、`MmioUartSink`、`SifiveFinisher`）" },
+              { "en": "Identical suite on host `SimBus` and QEMU", "zh": "宿主机 `SimBus` 与 QEMU 双端对测" }
             ],
             [
               { "en": "`moonvar/slice`", "zh": "`moonvar/slice`" },
-              { "en": "Bounded zero-copy `MutByteSlice` and `BytesView` DMA buffers", "zh": "有界零拷贝 `MutByteSlice` 与 `BytesView` DMA 缓冲区" },
-              { "en": "Alignment, bounds, and endian round-trip checks", "zh": "对齐、边界与字节序往返核验" }
+              { "en": "Bounded zero-copy `MutByteSlice` and `BytesView` DMA buffers", "zh": "有界零拷贝 `MutByteSlice` 与 `BytesView` DMA 缓冲" },
+              { "en": "Alignment, bounds, and endian checks", "zh": "对齐、容量边界与字节序校验" }
             ]
           ]
         }
@@ -54,16 +45,13 @@
     {
       "id": "phantom-mmio",
       "patterns": ["P06"],
-      "title": {
-        "en": "Phantom capability registers and bitfields",
-        "zh": "幻影权限寄存器与位域"
-      },
+      "title": { "en": "Phantom-typed register access", "zh": "幻影权限寄存器" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Hardware datasheets classify each register as read-only (`RO`), write-only (`WO`), or read-write (`RW`). Encoding that permission in a phantom type parameter turns accidental writes to status registers into compile-time errors before any board is flashed.",
-            "zh": "芯片手册将寄存器分为只读（`RO`）、只写（`WO`）与读写（`RW`）。把该权限编码为幻影类型参数后，误写状态寄存器会在上板前直接被编译器拦截。"
+            "en": "Encoding datasheet permissions (`RO`, `WO`, `RW`) in a phantom type parameter rejects writes to read-only status registers at compile time:",
+            "zh": "将芯片手册中的读写权限（`RO`、`WO`、`RW`）编码为幻影类型参数，误写只读状态寄存器会在编译期直接报错："
           }
         },
         {
@@ -74,7 +62,7 @@
               "file": "guide/phantom_reg.mbt",
               "lang": "moonbit",
               "check": "skip",
-              "code": "// Register markers: only RW/WO accept write(), only RW/RO accept read().\n// struct Reg[Access, T] { addr : UInt64 }\n// let status : Reg[RO, UInt32] = { addr: 0x1000_0004UL }\n// let ctrl   : Reg[RW, UInt32] = { addr: 0x1000_0000UL }\n// status.write(bus, 1U)  // rejected by compile_fail negative test"
+              "code": "// struct Reg[Access, T] { addr : UInt64 }\n// let status : Reg[RO, UInt32] = { addr: 0x1000_0004UL }\n// let ctrl   : Reg[RW, UInt32] = { addr: 0x1000_0000UL }\n// status.write(bus, 1U)  // compile error (covered by compile_fail test)"
             }
           ]
         }
@@ -83,16 +71,13 @@
     {
       "id": "svd-pac",
       "patterns": ["P07", "P13"],
-      "title": {
-        "en": "SVD / IP-XACT parsing, PAC generation, and SMT checks",
-        "zh": "SVD / IP-XACT 解析、PAC 生成与 SMT 校验"
-      },
+      "title": { "en": "SVD / IP-XACT codegen and SMT layout checks", "zh": "SVD / IP-XACT 生成与 SMT 布局核验" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Hand-transcribing hundreds of register offsets is error-prone. `moonreg` parses vendor SVD or IP-XACT XML directly, prints ASCII bit rulers for visual inspection, runs SMT solvers to prove zero overlapping bitfields or registers, and generates a typed Peripheral Access Crate (PAC).",
-            "zh": "手抄数百个寄存器偏移极易出错。`moonreg` 直接解析厂商 SVD 或 IP-XACT XML，打印 ASCII 位尺辅助核对，调用 SMT 求解器证明位域与寄存器零重叠，再生成类型化外设访问层（PAC）。"
+            "en": "`moonreg` parses vendor SVD or IP-XACT XML, checks bitfields and register offsets for overlaps via SMT, and emits a typed Peripheral Access Crate (PAC):",
+            "zh": "`moonreg` 解析厂商 SVD 或 IP-XACT XML，调用 SMT 求解器验证位域与寄存器地址无重叠，并生成强类型外设访问层（PAC）："
           }
         },
         {
@@ -112,16 +97,13 @@
     {
       "id": "mmio-driver",
       "patterns": ["P01", "P04"],
-      "title": {
-        "en": "Writing a portable MMIO driver over MmioBus",
-        "zh": "基于 MmioBus 编写可移植 MMIO 驱动"
-      },
+      "title": { "en": "Portable drivers over MmioBus", "zh": "基于 MmioBus 的可移植驱动" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "Never hardcode volatile pointer casts inside peripheral logic. Accepting `&@spec.MmioBus` lets the exact same UART, GPIO, or timer driver talk to real silicon in bare-metal builds and to `@moonreg.sim_from_device` (`@sim.SimBus`) in fast host unit tests, including burst FIFO helpers `read_fifo_slice` and `write_fifo_slice`.",
-            "zh": "不要在外设逻辑里硬编码裸指针读写。接收 `&@spec.MmioBus` 后，同一份 UART、GPIO 或定时器驱动在裸机上访问真实硬件，在宿主机单测里直接对接 `@moonreg.sim_from_device`（`@sim.SimBus`），并复用 `read_fifo_slice` 与 `write_fifo_slice` 批量传输辅助函数。"
+            "en": "Drivers take `&@spec.MmioBus` instead of raw volatile pointers, running unchanged against silicon MMIO on board and `@moonreg.sim_from_device` (`SimBus`) in host tests:",
+            "zh": "驱动函数接收 `&@spec.MmioBus` 接口而非裸指针，上板时读写硬件 MMIO，宿主机单测时直接对接 `@moonreg.sim_from_device`（`SimBus`）："
           }
         },
         {
@@ -141,20 +123,18 @@
     {
       "id": "simbus-fsm",
       "patterns": ["P04", "P06"],
-      "title": {
-        "en": "SimBus register state machine",
-        "zh": "SimBus 寄存器状态机"
-      },
+      "title": { "en": "SimBus sandbox source", "zh": "SimBus 状态机源码" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "The interactive control runs `sys_simbus_step` from `engine/src/sys.mbt`. States `Idle(0)`, `Open(1)`, and `Closed(2)` map cleanly to shifted register bits while event `9` models a refused write to a read-only field.",
-            "zh": "页首交互控件运行 `engine/src/sys.mbt` 的 `sys_simbus_step`。`Idle(0)`、`Open(1)` 与 `Closed(2)` 映射为移位后的寄存器值，事件 `9` 模拟对只读字段写入被拒。"
+            "en": "The lab above runs `sys_simbus_step` from `engine/src/sys.mbt`. `Idle(0)`, `Open(1)`, and `Closed(2)` shift into `reg[0x04]`, while event `9` rejects a read-only write:",
+            "zh": "页首实验运行 `engine/src/sys.mbt` 的 `sys_simbus_step`：`Idle(0)`、`Open(1)`、`Closed(2)` 左移编码进 `reg[0x04]`，事件 `9` 模拟只读位写入被拒："
           }
         },
         {
           "type": "code",
+          "focus": "sys",
           "variants": [
             {
               "style": "function",
@@ -163,41 +143,37 @@
               "check": "quote",
               "code": "#export_name(\"sys_simbus_step\")\npub fn sys_simbus_step(state : Int, ev : Int) -> String {\n  let next = match (state, ev) {\n    (0, 1) => 1\n    (1, 2) => 2\n    (2, 0) => 0\n    _ => state\n  }\n  let name = if next == 0 { \"Idle\" } else if next == 1 { \"Open\" } else { \"Closed\" }\n  let ro_err = if ev == 9 { \" | RO write refused\" } else { \"\" }\n  \"state=\\{name}(\\{next}) reg[0x04]=\\{next << 1}\\{ro_err}\"\n}"
             }
-          ],
-          "focus": "sys"
+          ]
         }
       ]
     },
     {
       "id": "dma-layout",
       "patterns": ["P13", "P09"],
-      "title": {
-        "en": "DMA buffer alignment and descriptor layout",
-        "zh": "DMA 缓冲对齐与描述符布局"
-      },
+      "title": { "en": "DMA descriptor layout", "zh": "DMA 描述符布局" },
       "blocks": [
         {
           "type": "table",
           "head": [
             { "en": "Field", "zh": "字段" },
-            { "en": "Width / Offset", "zh": "宽度 / 偏移" },
-            { "en": "Driver invariant", "zh": "驱动不变量" }
+            { "en": "Width / Offset", "zh": "位宽 / 偏移" },
+            { "en": "Invariant", "zh": "驱动不变量" }
           ],
           "rows": [
             [
               { "en": "`addr`", "zh": "`addr`" },
               { "en": "`UInt64` @ `+0x00`", "zh": "`UInt64` @ `+0x00`" },
-              { "en": "Aligned to cache line / hardware DMA granularity", "zh": "按缓存行或硬件 DMA 粒度对齐" }
+              { "en": "Aligned to cache line / DMA granularity", "zh": "按缓存行或 DMA 粒度对齐" }
             ],
             [
               { "en": "`len`", "zh": "`len`" },
               { "en": "`UInt32` @ `+0x08`", "zh": "`UInt32` @ `+0x08`" },
-              { "en": "Bounded by `@slice.MutByteSlice` capacity", "zh": "受限于 `@slice.MutByteSlice` 容量" }
+              { "en": "Clamped to `@slice.MutByteSlice` capacity", "zh": "不超过 `@slice.MutByteSlice` 容量上限" }
             ],
             [
               { "en": "`flags`", "zh": "`flags`" },
               { "en": "`UInt32` @ `+0x0C`", "zh": "`UInt32` @ `+0x0C`" },
-              { "en": "Written last as ownership handoff bit (little-endian)", "zh": "小端序最后写入归属标志位以交接所有权" }
+              { "en": "Little-endian ownership bit written last", "zh": "小端序最后写入归属位以移交硬件" }
             ]
           ]
         }
@@ -206,20 +182,18 @@
     {
       "id": "bare-qemu",
       "patterns": ["P12", "P13"],
-      "title": {
-        "en": "Bare-metal bring-up, QEMU runner, and Z3 bounds",
-        "zh": "裸机启动、QEMU 测试运行与 Z3 界限"
-      },
+      "title": { "en": "Host vs QEMU bare-metal runners", "zh": "宿主机与 QEMU 双目标运行" },
       "blocks": [
         {
           "type": "p",
           "text": {
-            "en": "`moontest/bare` runs the same `Array[BareCase]` twice: first on the host with `RingConsoleSink` (`run_bare_suite`), then inside QEMU with `MmioUartSink` and `SifiveFinisher` (`run_bare_qemu`) so hardware MMIO behavior matches the virtual model.",
-            "zh": "`moontest/bare` 将同一批 `Array[BareCase]` 运行两次：先在宿主机配合 `RingConsoleSink`（`run_bare_suite`），再在 QEMU 中配合 `MmioUartSink` 与 `SifiveFinisher`（`run_bare_qemu`）校验真实 MMIO 行为与虚拟模型一致。"
+            "en": "Switch between running `Array[BareCase]` on the host via `RingConsoleSink` and inside QEMU via `MmioUartSink` + `SifiveFinisher`:",
+            "zh": "切换对照同一套 `Array[BareCase]` 在宿主机（`RingConsoleSink`）与 QEMU（`MmioUartSink` + `SifiveFinisher`）上的运行入口："
           }
         },
         {
           "type": "code",
+          "paradigm": "board",
           "variants": [
             {
               "style": "host",
@@ -236,17 +210,16 @@
               "code": "let uart = @bare.MmioUartSink::new(bus, base=0x1000_0000UL)\nlet qemu_rc = @bare.run_bare_qemu(cases, uart, finisher)"
             }
           ],
-          "paradigm": "board",
           "note": {
-            "en": "Illustrative setup. Supply your own cases, bus and finisher.",
-            "zh": "接线示意。请使用项目中的用例、总线和退出设备。"
+            "en": "Pass your board's `cases`, `bus`, and `finisher` values.",
+            "zh": "按目标板卡传入对应的 `cases`、`bus` 与 `finisher`。"
           }
         },
         {
           "type": "p",
           "text": {
-            "en": "Before hardware flashing or QEMU runs, `src/laws/laws.mbt` states the valid `SimBus` state range as a pure predicate checked by `moon prove`.",
-            "zh": "在上板或跑 QEMU 之前，`src/laws/laws.mbt` 把合法 `SimBus` 状态区间写成纯谓词并交给 `moon prove` 核验。"
+            "en": "`src/laws/laws.mbt` checks valid `SimBus` state bounds statically with `moon prove`:",
+            "zh": "`src/laws/laws.mbt` 用 `moon prove` 静态核验 `SimBus` 合法状态区间："
           }
         },
         {
@@ -265,10 +238,7 @@
     },
     {
       "id": "try",
-      "title": {
-        "en": "Verify and try it",
-        "zh": "验证与动手改"
-      },
+      "title": { "en": "Run and verify", "zh": "运行与练习" },
       "blocks": [
         {
           "type": "term",
@@ -279,42 +249,33 @@
         },
         {
           "type": "try",
-          "title": { "en": "Four driver exercises", "zh": "四处底层驱动练习" },
+          "title": { "en": "Four driver exercises", "zh": "四项驱动练习" },
           "items": [
             {
-              "en": "Step the SimBus sandbox through `(0, 1) -> (1, 2) -> (2, 0)` and verify `reg[0x04]` shifts as `2 -> 4 -> 0`.",
-              "zh": "在页首 SimBus 沙盒依次走通 `(0, 1) -> (1, 2) -> (2, 0)`，确认 `reg[0x04]` 按 `2 -> 4 -> 0` 变化。"
+              "en": "Step the lab through `Open -> Close -> Clear` and confirm `reg[0x04]` moves `2 -> 4 -> 0`.",
+              "zh": "在沙盒中依次点击打开、关闭、清零，确认 `reg[0x04]` 按 `2 -> 4 -> 0` 移位。"
             },
             {
-              "en": "Send event `9` to verify the read-only register guard refuses the write without changing `state`.",
-              "zh": "输入事件 `9`，确认只读寄存器保护拒绝写入且不改变当前 `state`。"
+              "en": "Click `Write RO` (`ev = 9`) and confirm `state` and `reg[0x04]` stay unchanged.",
+              "zh": "点击 `写只读位`（`ev = 9`），确认拒绝写入且状态保持不变。"
             },
             {
-              "en": "Add an overlapping bitfield in a `verify_fields_smt` call and confirm the SMT check returns `false`.",
-              "zh": "在 `verify_fields_smt` 调用中人为制造重叠位域，确认 SMT 校验返回 `false`。"
+              "en": "Pass overlapping bit ranges to `verify_fields_smt` and confirm it returns `false`.",
+              "zh": "向 `verify_fields_smt` 传入重叠位域，确认 SMT 校验返回 `false`。"
             },
             {
-              "en": "Run a UART `BareCase` suite against `RingConsoleSink` first, then switch the sink to `MmioUartSink` on `SimBus` or QEMU.",
-              "zh": "先对 `RingConsoleSink` 跑通 UART `BareCase` 用例，再切换到对接 `SimBus` 或 QEMU 的 `MmioUartSink`。"
+              "en": "Run a UART `BareCase` suite on `RingConsoleSink` first, then switch to `MmioUartSink`.",
+              "zh": "先在 `RingConsoleSink` 上跑通串口 `BareCase`，再切换至 `MmioUartSink`。"
             }
           ]
         },
         {
           "type": "know",
-          "title": { "en": "You can now", "zh": "你现在会了" },
+          "title": { "en": "Takeaways", "zh": "本轨要点" },
           "items": [
-            {
-              "en": "Encode register permissions in phantom types and reject illegal writes before flashing.",
-              "zh": "用幻影类型编码寄存器权限，在上板前拦截非法写入。"
-            },
-            {
-              "en": "Parse SVD/IP-XACT specs, verify bitfields with SMT, and generate typed PAC layers.",
-              "zh": "解析 SVD/IP-XACT 描述、用 SMT 核验位域零重叠并生成类型化 PAC。"
-            },
-            {
-              "en": "Write portable `&@spec.MmioBus` drivers with bounded DMA layouts and verify them on both `SimBus` and QEMU.",
-              "zh": "编写基于 `&@spec.MmioBus` 与有界 DMA 布局的可移植驱动，并在 `SimBus` 与 QEMU 双端印证。"
-            }
+            { "en": "Reject illegal register writes at compile time with phantom types.", "zh": "用幻影权限类型在编译期拦截非法寄存器写入。" },
+            { "en": "Generate typed PAC layers from SVD/IP-XACT after SMT overlap verification.", "zh": "经 SMT 无重叠校验后从 SVD/IP-XACT 生成强类型 PAC。" },
+            { "en": "Run one `&@spec.MmioBus` driver suite across host `SimBus` and QEMU.", "zh": "同一套 `&@spec.MmioBus` 驱动同时在宿主机 `SimBus` 与 QEMU 上验证。" }
           ]
         }
       ]

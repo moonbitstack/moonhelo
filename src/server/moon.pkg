@@ -6,6 +6,10 @@
 // Native-only: it serves over async HTTP and links SQLite through FFI.
 supported_targets = "native"
 
+formatter(ignore: [ "forms.g.mbt" ])
+
+dev_build(rule: "gql", input: "forms.mbt", output: "forms.g.mbt")
+
 import {
   "moonbitstack/moonapi",
   "moonbitstack/moonasgi",
@@ -14,7 +18,7 @@ import {
   "moonbitstack/moondb",
   "moonbitstack/moonsqlite" @sqlite,
   "moonbitstack/mooncat",
-  "moonbitstack/moongql" @gql,
+  "moonbitstack/moongql",
   "moonbitstack/moonjson",
   "moonbitstack/moonhelo/genmodel",
   "moonbitlang/core/encoding/utf8",

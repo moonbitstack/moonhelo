@@ -5,12 +5,12 @@
       "name": { "en": "Narrow Waist IR", "zh": "窄腰中间表示" },
       "lineage": "Bridge (GoF)",
       "summary": {
-        "en": "Separate producers and backends across one small orthogonal value such as AsgiApp, Row, or Scene.",
-        "zh": "以一个极小的正交载体（如 AsgiApp、Row、Scene）解耦生产端与后端实现，消除 M×N 胶水。"
+        "en": "Connect frontends and backends through one small shared value (`AsgiApp`, `Row`, `Frame`).",
+        "zh": "用极小共享载体（`AsgiApp`、`Row`、`Frame`）隔离前后端，消除 M×N 适配胶水。"
       },
       "warn": {
-        "en": "Do not leak driver-specific flags into the shared waist type.",
-        "zh": "不要把特定驱动的私有字段塞进公共窄腰类型。"
+        "en": "Keep backend-specific flags out of the shared waist type.",
+        "zh": "禁止把特定后端私有字段塞进公共窄腰类型。"
       }
     },
     {
@@ -18,12 +18,12 @@
       "name": { "en": "Open Custom Seam", "zh": "开放 Custom 接缝" },
       "lineage": "Strategy / Abstract Factory (GoF)",
       "summary": {
-        "en": "Expose pub(open) traits and a Custom constructor so third-party implementations plug in beside built-ins.",
-        "zh": "通过 pub(open) trait 与 Custom 扩展入口，让第三方实现与内置实现平起平坐。"
+        "en": "Use `pub(open) trait` and `Custom` hooks so user implementations plug in like built-ins.",
+        "zh": "开放 `pub(open) trait` 与 `Custom` 入口，第三方实现与内置实现走同一契约。"
       },
       "warn": {
-        "en": "Avoid closed enums on axes meant for community plugins.",
-        "zh": "不要在需要生态扩展的轴上写死封闭枚举。"
+        "en": "Do not seal extensible axes behind closed enums.",
+        "zh": "可扩展维度禁止写死为封闭枚举。"
       }
     },
     {
@@ -31,12 +31,12 @@
       "name": { "en": "Orthogonal Ext Field", "zh": "正交泛型扩展槽" },
       "lineage": "Decorator Variant",
       "summary": {
-        "en": "Carry an ext : Ext slot on extensible structs/enums so callers attach metadata without wrapper layers.",
-        "zh": "在可扩展结构体/枚举上预留 ext : Ext，避免为了附着状态层层套壳。"
+        "en": "Reserve `ext : Ext` on core structs so callers attach state without wrapper layers.",
+        "zh": "在核心结构体预留 `ext : Ext` 泛型槽，免套壳挂载自定义状态。"
       },
       "warn": {
-        "en": "Keep core invariants independent of whatever Ext holds.",
-        "zh": "核心不变量不得依赖 Ext 里的任意内容。"
+        "en": "Core invariants must not depend on `Ext`.",
+        "zh": "核心不变量不得依赖 `Ext` 内容。"
       }
     },
     {
@@ -44,12 +44,12 @@
       "name": { "en": "Sans-I/O State Machine", "zh": "Sans-I/O 纯状态机" },
       "lineage": "State (GoF) + Pure Core",
       "summary": {
-        "en": "Feed bytes and events in, get actions and frames out; sockets and timers stay at the edge.",
-        "zh": "输入字节与事件、输出动作与帧；套接字与定时器全部留在边界外。"
+        "en": "Take bytes and events in, emit frames and actions out; keep sockets and clocks at the edge.",
+        "zh": "输入字节与事件，输出帧与动作；套接字和时钟留在边界外。"
       },
       "warn": {
-        "en": "Do not hide blocking reads or wall-clock calls inside protocol transitions.",
-        "zh": "不要在协议状态迁移内隐藏阻塞读或系统时钟调用。"
+        "en": "Never perform blocking I/O or wall-clock reads inside transitions.",
+        "zh": "状态迁移内禁止阻塞读写或读取系统时钟。"
       }
     },
     {
@@ -57,12 +57,12 @@
       "name": { "en": "Explicit Precedence Lattice", "zh": "显式优先级格" },
       "lineage": "Chain of Responsibility (GoF)",
       "summary": {
-        "en": "Merge defaults, config files, and env overrides with a single deterministic conflict rule (@moonknob).",
-        "zh": "用单一可判定的覆盖与冲突规则（@moonknob）归并默认值、配置文件与环境变量。"
+        "en": "Merge defaults, config files, and env overrides with one deterministic rule (`@moonknob`).",
+        "zh": "用单一确定规则（`@moonknob`）归并默认值、配置文件与环境变量。"
       },
       "warn": {
-        "en": "Never scatter ad-hoc fallback branches across handlers.",
-        "zh": "不要在各处理器里散落临时的兜底优先级分支。"
+        "en": "Do not scatter ad-hoc fallback branches across handlers.",
+        "zh": "禁止在业务代码中散落临时回退分支。"
       }
     },
     {
@@ -70,25 +70,25 @@
       "name": { "en": "Typed Capability Phantom", "zh": "幻影权限类型" },
       "lineage": "Type-State / Proxy",
       "summary": {
-        "en": "Encode read/write/bounded permissions in phantom type parameters so invalid register writes fail to compile.",
-        "zh": "用幻影类型参数编码读写与边界权限，把非法寄存器写入提前到编译期拦截。"
+        "en": "Encode `RO`/`WO`/`RW` in phantom type parameters to reject illegal register writes at compile time.",
+        "zh": "用幻影类型参数编码 `RO`/`WO`/`RW`，在编译期拦截非法寄存器写入。"
       },
       "warn": {
-        "en": "Pair every permission marker with a compile_fail negative test.",
-        "zh": "每个权限标记都应配套 compile_fail 负向编译测试。"
+        "en": "Cover permission markers with `compile_fail` tests.",
+        "zh": "权限标记需配齐 `compile_fail` 负向测试。"
       }
     },
     {
       "id": "P07",
-      "name": { "en": "Generation Gap", "zh": "生成缺口隔离" },
+      "name": { "en": "Generation Gap", "zh": "生成物隔离" },
       "lineage": "Codegen + Template Method",
       "summary": {
-        "en": "Emit generated code into *.g.mbt and keep hand-written logic beside it so regeneration stays lossless.",
-        "zh": "把生成物隔离在 *.g.mbt，手写逻辑另放同包文件，确保重跑生成永不覆盖业务代码。"
+        "en": "Write generated code to `*.g.mbt` and keep hand-written logic in sibling files.",
+        "zh": "生成代码写入 `*.g.mbt`，手写逻辑放同包独立文件，重跑生成不丢业务代码。"
       },
       "warn": {
-        "en": "Never hand-edit *.g.mbt; guard with git diff --exit-code in CI.",
-        "zh": "禁止手改 *.g.mbt，并在 CI 里用 git diff --exit-code 锁死零漂移。"
+        "en": "Never edit `*.g.mbt` by hand; verify with `git diff --exit-code` in CI.",
+        "zh": "禁止手改 `*.g.mbt`，CI 用 `git diff --exit-code` 锁死一致性。"
       }
     },
     {
@@ -96,12 +96,12 @@
       "name": { "en": "Generational Handle Arena", "zh": "世代句柄池" },
       "lineage": "Flyweight / Handle Table",
       "summary": {
-        "en": "Store graph/ECS nodes in dense arrays addressed by (index, generation) handles to prevent stale aliases.",
-        "zh": "用紧凑数组 +（下标，世代号）句柄替代裸指针环，消除悬空引用并利于缓存局部性。"
+        "en": "Address dense arrays with `(index, generation)` handles instead of cyclic pointers.",
+        "zh": "用紧凑数组与 `(index, generation)` 句柄替代指针环，防悬空引用。"
       },
       "warn": {
-        "en": "Always validate generation before mutating the slot.",
-        "zh": "写入槽位前务必校验世代号。"
+        "en": "Check generation before reading or mutating a slot.",
+        "zh": "读写槽位前必须核验世代号。"
       }
     },
     {
@@ -109,25 +109,25 @@
       "name": { "en": "Fast/Slow Path Split", "zh": "快慢路径拆分" },
       "lineage": "Strategy / Proxy",
       "summary": {
-        "en": "Keep the hot loop allocation-free and push logging, retries, and cold recovery off to the slow path.",
-        "zh": "热路径保持零分配与确定耗时，把日志、重试与冷恢复剥离到慢路径。"
+        "en": "Keep hot loops allocation-free and move logging, retries, and recovery to the slow path.",
+        "zh": "热循环保持零分配，把日志、重试与恢复移到慢路径。"
       },
       "warn": {
-        "en": "Measure before optimizing so the split stays simple.",
-        "zh": "先量化再拆分，避免无收益的复杂度。"
+        "en": "Benchmark before splitting paths.",
+        "zh": "先实测瓶颈再拆分路径。"
       }
     },
     {
       "id": "P10",
-      "name": { "en": "Reactive DAG Cell", "zh": "响应式有向无环单元格" },
+      "name": { "en": "Reactive DAG Cell", "zh": "响应式 DAG 单元格" },
       "lineage": "Observer (GoF) + Topological Eval",
       "summary": {
-        "en": "Recompute dependent scientific cells in topological order so notebooks have zero hidden state.",
-        "zh": "按拓扑序重算下游科学计算单元格，根除笔记本隐藏状态错乱。"
+        "en": "Recompute dependent cells in topological order with no hidden mutable state.",
+        "zh": "按拓扑序重算下游单元格，消除隐藏可变状态。"
       },
       "warn": {
-        "en": "Reject cycles statically before executing the graph.",
-        "zh": "执行图前必须静态检测并拒绝环路。"
+        "en": "Detect and reject cycles before evaluation.",
+        "zh": "执行前静态检测并拒绝环路。"
       }
     },
     {
@@ -135,12 +135,12 @@
       "name": { "en": "Deterministic Rollback Snapshot", "zh": "确定性回滚快照" },
       "lineage": "Memento (GoF) + Command",
       "summary": {
-        "en": "Capture fixed-step world state and replay inputs so remote peers converge to identical hashes.",
-        "zh": "捕获定长帧世界状态并按输入重放，让远端对端收敛到完全一致的状态哈希。"
+        "en": "Step fixed-dt world snapshots and replay inputs so peers converge to the same state hash.",
+        "zh": "定步长推进快照并重放输入，保证各端收敛到同一状态哈希。"
       },
       "warn": {
-        "en": "Eliminate non-deterministic map iteration and wall clocks from simulation ticks.",
-        "zh": "仿真帧内禁止引入非确定性遍历与墙钟时间。"
+        "en": "Ban wall clocks and unordered map iteration inside simulation ticks.",
+        "zh": "仿真帧内禁用系统时钟与无序哈希遍历。"
       }
     },
     {
@@ -148,12 +148,12 @@
       "name": { "en": "Dual-Surface Proof", "zh": "双面等价互证" },
       "lineage": "Composite + Differential Testing",
       "summary": {
-        "en": "Verify hand-written models, generated models, and SQL queries agree on identical rows and misses.",
-        "zh": "在同一批行与缺失用例上校验手写模型、生成模型与 SQL 查询输出完全一致。"
+        "en": "Assert annotation, builder, and manual forms produce identical outputs on hits and misses.",
+        "zh": "在同一批命中与缺失用例上断言注解、构造器与手写实现输出一致。"
       },
       "warn": {
-        "en": "Self-written mocks never replace an independent wire or reference check.",
-        "zh": "自写桩不能替代独立参照或真线互通校验。"
+        "en": "Test against real drivers or wire peers, not self-written mocks.",
+        "zh": "用真实驱动或跨语言端点对测，不用自写假桩充数。"
       }
     },
     {
@@ -161,12 +161,12 @@
       "name": { "en": "Bounded Resource Envelope", "zh": "有界资源包络" },
       "lineage": "Bulkhead / Guard",
       "summary": {
-        "en": "Clamp limits, offsets, body sizes, and timeouts at ingress with explicit Z3-checked invariants.",
-        "zh": "在入口对分页、请求体与超时显式定界，并用 Z3 形式化证明关键边界不变量。"
+        "en": "Clamp page sizes, offsets, payloads, and timeouts at ingress with Z3-checked bounds.",
+        "zh": "在入口对分页、负载与超时显式限界，并用 Z3 证明边界不变量。"
       },
       "warn": {
-        "en": "Never trust raw query integers directly in SQL or memory allocation.",
-        "zh": "禁止把原始查询整数直接送入 SQL 或内存分配。"
+        "en": "Never pass unclamped external integers to SQL or allocators.",
+        "zh": "禁止将未限界的外部整数直接传入 SQL 或内存分配。"
       }
     }
   ]
